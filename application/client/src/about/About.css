@@ -1,0 +1,93 @@
+.about-container {
+  min-height: 100vh;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+
+  background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+  padding: 3rem 2rem;
+  color: white;
+  font-family: "Segoe UI", Arial, sans-serif;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+}
+
+
+.about-header {
+  text-align: center;
+  margin-bottom: 3rem;
+}
+
+.main-title {
+  font-size: 3rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  margin-bottom: 0.4rem;
+}
+
+.subtitle {
+  font-size: 1.3rem;
+  opacity: 0.9;
+  margin-bottom: 0.3rem;
+}
+
+.meta {
+  font-size: 1rem;
+  opacity: 0.75;
+}
+
+
+.team-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, 220px);
+  gap: 2rem;
+
+  max-width: 1200px;
+  margin: 0 auto;
+
+  justify-content: center; 
+}
+
+.team-card {
+  background-color: rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  padding: 1rem;
+  text-align: center;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.35);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.team-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.5);
+}
+
+.team-photo {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 10px;
+  margin-bottom: 0.8rem;
+  background-color: #ccc;
+}
+
+
+.team-name {
+  all: unset;
+  margin-top: 0.6rem;
+
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: white;
+
+  cursor: pointer;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.team-name:hover {
+  transform: scale(1.08);
+  opacity: 0.85;
+}
