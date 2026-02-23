@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import "./gobindpreet.css";
-import brucenePic from "../Gobindpreet.jpg";
+import brucenePic from "./Gobindpreet.jpg";
 
 function Gobindpreet() {
   const navigate = useNavigate();
@@ -20,6 +20,8 @@ function Gobindpreet() {
 
           <p>
             ......................................
+            Computer Science student at San Francisco State University.
+            I wish to be a part of cyber security or game development. 
             .....................................
           </p>
 

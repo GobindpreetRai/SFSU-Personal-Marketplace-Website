@@ -5,7 +5,7 @@ import Bruce from "./Bruce.jpg";
 import Jason from "./Jason.jpg";
 import Valentine from "./Valentine.jpg";
 import Elton from "./Elton.jpg";
-import Gobindpreet from "./Gobindpreet.jpg";
+import Gobindpreet from "./members/Gobindpreet.jpg";
 import Tayjon from "./Tayjon.jpg";
 
 
