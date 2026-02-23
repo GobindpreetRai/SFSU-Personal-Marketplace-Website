@@ -12,14 +12,14 @@ import Tayjon from "./Tayjon.jpg";
 function About() {
   const navigate = useNavigate();
 
-  const teamMembers = [
+const teamMembers = [
   { name: "Sofiene", img: sofiene, route: "/sofiene" },
-  { name: "Bruce", img: Bruce },
-  { name: "Jason", img: Jason },
-  { name: "Valentine", img: Valentine },
-  { name: "Elton", img: Elton },
-  { name: "Gobindpreet", img: Gobindpreet },
-  { name: "Tayjon", img: Tayjon },
+  { name: "Bruce", img: Bruce, route: "/bruce" },
+  { name: "Jason", img: Jason, route: "/jason" },
+  { name: "Valentine", img: Valentine, route: "/valentine" },
+  { name: "Elton", img: Elton, route: "/elton" },
+  { name: "Gobindpreet", img: Gobindpreet, route: "/gobindpreet" },
+  { name: "Tayjon", img: Tayjon, route: "/tayjon" },
 ];
 
   return (

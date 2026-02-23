@@ -1,0 +1,40 @@
+import { useNavigate } from "react-router-dom";
+import "./tayjon.css";
+import TayjonPic from "../Tayjon.jpg";
+
+function Tayjon() {
+  const navigate = useNavigate();
+
+  return (
+    <div className="profile-wrapper">
+
+      <button className="back-button" onClick={() => navigate("/")}>
+        ← Back to About
+      </button>
+
+      <div className="profile-container">
+        <img src={TayjonPic} alt="Tayjon" className="profile-image" />
+
+        <div className="profile-content">
+          <h1>Tayjon</h1>
+
+          <p>
+            ......................................
+            .....................................
+          </p>
+
+          <a
+            href=""
+            target="_blank"
+            rel="noopener noreferrer"
+            className="profile-link"
+          >
+            GitHub Profile
+          </a>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default Tayjon;
