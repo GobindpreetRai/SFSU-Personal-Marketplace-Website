@@ -24,7 +24,7 @@ function Tayjon() {
           </p>
 
           <a
-            href=""
+            href="https://github.com/tjhax/tjhax"
             target="_blank"
             rel="noopener noreferrer"
             className="profile-link"
