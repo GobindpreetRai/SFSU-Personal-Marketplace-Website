@@ -19,12 +19,12 @@ function Valentine() {
           <h1>Valentine</h1>
 
           <p>
-            ......................................
-            .....................................
+            Hello! I am a third year CS major and the team lead for Group 09.<br/>
+            I'm currently working in business informatics at Circe Healtchare Solutions. <br/>
           </p>
 
           <a
-            href=""
+            href="https://github.com/RussianGravy"
             target="_blank"
             rel="noopener noreferrer"
             className="profile-link"

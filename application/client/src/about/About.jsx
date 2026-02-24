@@ -2,11 +2,11 @@ import { useNavigate } from "react-router-dom";
 import "./About.css";
 import sofiene from "./sofiene.jpg";
 import Bruce from "./Bruce.jpg";
-import Jason from "./Jason.jpg";
+import Jason from "./Jason.jpeg";
 import Valentine from "./Valentine.jpg";
 import Elton from "./Elton.jpg";
 import Gobindpreet from "./members/Gobindpreet.jpg";
-import Tayjon from "./Tayjon.jpg";
+import Tayjon from "./Tayjon.PNG";
 
 
 function About() {

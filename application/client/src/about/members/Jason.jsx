@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import "./jason.css";
-import JasonPic from "../Jason.jpg";
+import JasonPic from "../Jason.jpeg";
 
 function Jason() {
   const navigate = useNavigate();
