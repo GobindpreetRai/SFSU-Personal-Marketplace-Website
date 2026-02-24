@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import "./tayjon.css";
-import TayjonPic from "../Tayjon.PNG";
+import TayjonPic from "../Tayjon-photo.PNG";
 
 function Tayjon() {
   const navigate = useNavigate();

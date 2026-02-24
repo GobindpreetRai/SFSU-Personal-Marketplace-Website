@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import "./gobindpreet.css";
-import brucenePic from "./Gobindpreet.jpg";
+import gobindpreetPhoto from "../gobindpreet-photo.png";
 
 function Gobindpreet() {
   const navigate = useNavigate();
@@ -13,7 +13,7 @@ function Gobindpreet() {
       </button>
 
       <div className="profile-container">
-        <img src={brucenePic} alt="bruce" className="profile-image" />
+        <img src={gobindpreetPhoto} alt="Gobindpreet" className="profile-image" />
 
         <div className="profile-content">
           <h1>Gobindpreet</h1>
@@ -26,7 +26,7 @@ function Gobindpreet() {
           </p>
 
           <a
-            href="https://github.com/sofienebaba"
+            href="https://github.com/"
             target="_blank"
             rel="noopener noreferrer"
             className="profile-link"

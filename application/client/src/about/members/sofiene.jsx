@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import "./sofiene.css";
-import sofienePic from "../sofiene.jpg";
+import sofienePic from "../sofiene-photo.jpg";
 
 function Sofiene() {
   const navigate = useNavigate();

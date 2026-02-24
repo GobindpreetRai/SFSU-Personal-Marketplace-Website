@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import "./bruce.css";
-import brucenePic from "../bruce.jpg";
+import brucenePic from "../Bruce-Photo.jpg";
 
 function Bruce() {
   const navigate = useNavigate();

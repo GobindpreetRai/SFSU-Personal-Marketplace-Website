@@ -1,12 +1,12 @@
 import { useNavigate } from "react-router-dom";
 import "./About.css";
-import sofiene from "./sofiene.jpg";
-import Bruce from "./Bruce.jpg";
-import Jason from "./Jason.jpeg";
-import Valentine from "./Valentine.jpg";
-import Elton from "./Elton.jpg";
-import Gobindpreet from "./members/Gobindpreet.jpg";
-import Tayjon from "./Tayjon.PNG";
+import sofiene from "./sofiene-photo.jpg";
+import Bruce from "./Bruce-Photo.jpg";
+import Jason from "./Jason-photo.jpeg";
+import Valentine from "./Valentine-photo.jpg";
+import Elton from "./Elton-photo.jpg";
+import Gobindpreet from "./gobindpreet-photo.png";
+import Tayjon from "./Tayjon-photo.PNG";
 
 
 function About() {
