@@ -21,14 +21,17 @@ const app = express();
 const clientDistPath = path.join(
   __dirname,
   "..",
-  "csc648-sp26-145-team09",
-  "application",
   "client",
   "dist"
 );
 
 // Serve static assets (JS/CSS/images) from Vite build
 app.use(express.static(clientDistPath));
+
+//Status code for home page
+app.get('/', (req, res) => {
+  res.status(200).send('Everything is working');
+});
 
 // IMPORTANT: For React Router routes like /about, serve index.html for any non-API route
 app.get("*", (req, res) => {

@@ -1,13 +1,13 @@
 import { Routes, Route } from "react-router-dom";
 import About from "./about/About";
 
-import Sofiene from "./about/members/Sofiene";
-import Bruce from "./about/members/Bruce";
-import Jason from "./about/members/Jason";
-import Valentine from "./about/members/Valentine";
-import Elton from "./about/members/Elton";
-import Gobindpreet from "./about/members/Gobindpreet";
-import Tayjon from "./about/members/Tayjon";
+import Sofiene from "./about/members/sofiene.jsx";
+import Bruce from "./about/members/Bruce.jsx";
+import Jason from "./about/members/Jason.jsx";
+import Valentine from "./about/members/Valentine.jsx";
+import Elton from "./about/members/Elton.jsx";
+import Gobindpreet from "./about/members/Gobindpreet.jsx";
+import Tayjon from "./about/members/Tayjon.jsx";
 
 function App() {
   return (
