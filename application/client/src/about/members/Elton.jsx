@@ -23,7 +23,7 @@ Hello friends, I'm Elton!
           </p>
 
           <a
-            href="https://github.com/"
+            href="https://github.com/Elton0000"
             target="_blank"
             rel="noopener noreferrer"
             className="profile-link"
