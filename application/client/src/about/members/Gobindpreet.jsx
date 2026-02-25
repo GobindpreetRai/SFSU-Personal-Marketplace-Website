@@ -26,7 +26,7 @@ function Gobindpreet() {
           </p>
 
           <a
-            href="https://github.com/sofienebaba"
+            href="https://github.com/GobindpreetRai"
             target="_blank"
             rel="noopener noreferrer"
             className="profile-link"
