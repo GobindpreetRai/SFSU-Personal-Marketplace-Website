@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import "./jason.css";
-import JasonPic from "../Jason.jpg";
+import JasonPic from "../Jason-photo.jpeg";
 
 function Jason() {
   const navigate = useNavigate();
@@ -19,12 +19,13 @@ function Jason() {
           <h1>Jason</h1>
 
           <p>
-            ......................................
-            .....................................
+            Hello my name is Jason I am Computer Science major 
+            at SFSU, graduating next semester here to work as 
+            a team with my peers.
           </p>
 
           <a
-            href="https://github.com/sofienebaba"
+            href="https://github.com/Arbeedjason"
             target="_blank"
             rel="noopener noreferrer"
             className="profile-link"

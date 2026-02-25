@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import "./elton.css";
-import brucenePic from "../Elton.jpg";
+import EltonPic from "../Elton-photo.jpg";
 
 function Elton() {
   const navigate = useNavigate();
@@ -13,18 +13,17 @@ function Elton() {
       </button>
 
       <div className="profile-container">
-        <img src={brucenePic} alt="bruce" className="profile-image" />
+        <img src={EltonPic} alt="Elton" className="profile-image" />
 
         <div className="profile-content">
           <h1>Elton</h1>
 
           <p>
-            ......................................
-            .....................................
+Hello friends, I'm Elton!
           </p>
 
           <a
-            href="https://github.com/sofienebaba"
+            href="https://github.com/"
             target="_blank"
             rel="noopener noreferrer"
             className="profile-link"

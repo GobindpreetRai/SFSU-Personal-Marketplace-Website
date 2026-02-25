@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import "./tayjon.css";
-import TayjonPic from "../Tayjon.jpg";
+import TayjonPic from "../Tayjon-photo.PNG";
 
 function Tayjon() {
   const navigate = useNavigate();
@@ -19,12 +19,12 @@ function Tayjon() {
           <h1>Tayjon</h1>
 
           <p>
-            ......................................
-            .....................................
+            Hello! My name is Tayjon, but I go by TJ I am graduating
+            this semester :). 
           </p>
 
           <a
-            href=""
+            href="https://github.com/tjhax/tjhax"
             target="_blank"
             rel="noopener noreferrer"
             className="profile-link"
