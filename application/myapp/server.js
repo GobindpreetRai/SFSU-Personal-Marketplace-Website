@@ -38,5 +38,18 @@ app.get("*", (req, res) => {
   res.sendFile(path.join(clientDistPath, "index.html"));
 });
 
+app.get("/login", (req, res) => {
+  res.sendFile(path.join(clientDistPath, "login.html"));
+});
+
+app.get("/register", (req, res) => {
+  res.sendFile(path.join(clientDistPath, "register.html"));
+});
+
+app.get("/about", (req, res) => {
+  res.sendFile(path.join(clientDistPath, "about.html"));
+});
+
+
 const PORT = 3000;
 app.listen(PORT, "0.0.0.0", () => console.log(`Server on ${PORT}`));
