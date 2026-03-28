@@ -1,13 +1,10 @@
 const express = require('express');
 const router = express.Router();
+const pool = require('../database/database.js'); // or wherever your pool is defined
 
-// app.get("/login", (req, res) => {
-//   res.sendFile(path.join(clientDistPath, "login.html"));
-// });
-
-// app.get("/register", (req, res) => {
-//   res.sendFile(path.join(clientDistPath, "register.html"));
-// });
+router.get("/login", (req, res) => {
+  res.sendFile(path.join(clientDistPath, "login.html"));
+});
 
 // app.get("/about", (req, res) => {
 //   res.sendFile(path.join(clientDistPath, "about.html"));
@@ -17,5 +14,36 @@ const router = express.Router();
 // app.get("*", (req, res) => {
 //   res.sendFile(path.join(clientDistPath, "index.html"));
 // });
+
+router.post('/register', async (req, res) => {
+    //Request to register a user from frontend
+    const {username, password, sfsu_email} = req.body;
+    
+    //If any are null, send status code back and error with json message
+    if (!username || !password || !sfsu_email) {
+        return res.status(400).json({ error: 'username, password, sfsu email are required.' });
+    }
+
+    //mysql stuff
+    try {
+        const [result] = await pool.query(
+        `INSERT INTO users (username, email, password) VALUES (?, ?, ?)`,
+        [username, password, sfsu_email]
+        );
+
+        return res.status(201).json({
+        message:  'Registration successful.', 
+        user_id:  result.insertId,
+        username,
+        email,
+        });
+
+    } catch (err) {
+        console.error('[register]', err);
+        return res.status(500).json({ error: 'Server error. Please try again later.' });
+    }
+});
+
+module.exports = router;
 
 

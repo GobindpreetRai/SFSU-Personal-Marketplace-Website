@@ -3,6 +3,7 @@ const path = require("path");
 
 const app = express();
 
+
 const userRoutes = require('./routes/routes.js');
 
 // Adjust this path to wherever your Vite client dist folder is:
@@ -16,12 +17,16 @@ const clientDistPath = path.join(
 // Serve static assets (JS/CSS/images) from Vite build
 app.use(express.static(clientDistPath));
 
+app.use(express.json());
+
 // //Status code for home page
 app.get('/', (req, res) => {
   res.status(200).send('Everything is working');
 });
 
 app.use('/routes', userRoutes);
+
+
 
 const PORT = 3000;
 app.listen(PORT, "0.0.0.0", () => console.log(`Server on ${PORT}`));
