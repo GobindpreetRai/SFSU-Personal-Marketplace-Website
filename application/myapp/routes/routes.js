@@ -6,15 +6,6 @@ router.get("/login", (req, res) => {
   res.sendFile(path.join(clientDistPath, "login.html"));
 });
 
-// app.get("/about", (req, res) => {
-//   res.sendFile(path.join(clientDistPath, "about.html"));
-// });
-
-// // IMPORTANT: For React Router routes like /about, serve index.html for any non-API route
-// app.get("*", (req, res) => {
-//   res.sendFile(path.join(clientDistPath, "index.html"));
-// });
-
 router.post('/register', async (req, res) => {
     //Request to register a user from frontend
     const {username, password, sfsu_email} = req.body;
@@ -45,7 +36,7 @@ router.post('/register', async (req, res) => {
         //Is there a user with this username and email in the database?
         "SELECT username FROM users WHERE email = ? OR username = ?",
         //ignores case sensitivity, usernames and emails must be distinct
-        [email.toLowerCase(), username]
+        [sfsu_email.toLowerCase(), username]
     );
 
     if (rows.length > 0) {
@@ -71,6 +62,41 @@ router.post('/register', async (req, res) => {
         return res.status(500).json({ error: 'Server error. Please try again later.' });
     }
 });
+
+router.post('/login', async (req, res) => {
+    //Attempt to log in
+    const {sfsu_email, password} = req.body;
+
+    if(!sfsu_email || !password) {
+        return res.status(400).json({error: "Email and password are required."})
+    }
+
+    try {
+        const [rows] = await pool.query(
+        //Checking our user_id, name, and email columns from the "users" table in the database 
+        // to see if there is one registered based on email and password,
+        // if so we are able to login
+        "SELECT user_id, username, sfsu_email, role FROM users WHERE email = ? AND password = ?",
+        //Tries to match email and password with what is found from query results
+        [sfsu_email.toLowerCase(), password] 
+        );
+
+        if (rows.length === 0) {
+            //Query finds no matches
+            return res.status(401).json({ error: "Invalid email or password." });
+        }
+
+        return res.status(200).json({
+            message: 'Login successful.',
+            user: rows[0],
+        });
+    }
+    catch (err) {
+        console.error('[login]', err);
+        //mysql is down and returns server error for developer to see. Client never sees this.
+        return res.status(500).json({ error: 'Server error. Please try again later.' });
+    }
+    });
 
 module.exports = router;
 
