@@ -8,7 +8,7 @@ function Valentine() {
   return (
     <div className="profile-wrapper">
 
-      <button className="back-button" onClick={() => navigate("/")}>
+      <button className="back-button" onClick={() => navigate("/about")}>
         ← Back to About
       </button>
 

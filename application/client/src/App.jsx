@@ -1,5 +1,7 @@
 import { Routes, Route } from "react-router-dom";
+import Home from "./home/Home";
 import About from "./about/About";
+import Listings from "./listings/Listings";
 
 import Sofiene from "./about/members/sofiene.jsx";
 import Bruce from "./about/members/Bruce.jsx";
@@ -12,7 +14,9 @@ import Tayjon from "./about/members/Tayjon.jsx";
 function App() {
   return (
     <Routes>
-      <Route path="/" element={<About />} />
+      <Route path="/" element={<Home />} />
+      <Route path="/about" element={<About />} />
+      <Route path="/listings" element={<Listings />} />
 
       <Route path="/sofiene" element={<Sofiene />} />
       <Route path="/bruce" element={<Bruce />} />
