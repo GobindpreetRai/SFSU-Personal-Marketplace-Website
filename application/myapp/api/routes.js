@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const pool = require('../database/database.js'); // or wherever your pool is defined
+const pool = require('../database/database'); // or wherever your pool is defined
 
 router.get("/login", (req, res) => {
   res.sendFile(path.join(clientDistPath, "login.html"));

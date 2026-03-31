@@ -1,11 +1,11 @@
+// require('dotenv').config();
 const express = require("express");
 const path = require("path");
-
 const app = express();
 
 
-const userRoutes = require('./routes/routes.js');
-const listingRoutes = require('./routes/listing.js');
+const userRoutes = require('./api/routes');
+const listingRoutes = require('./api/listings');
 
 // Adjust this path to wherever your Vite client dist folder is:
 const clientDistPath = path.join(
@@ -25,8 +25,8 @@ app.get('/', (req, res) => {
   res.status(200).send('Everything is working');
 });
 
-app.use('/routes', userRoutes);
-app.use('/routes/listings', listingRoutes);
+app.use('/api', userRoutes);
+app.use('/api/listings', listingRoutes);
 
 const PORT = 3000;
 app.listen(PORT, "0.0.0.0", () => console.log(`Server on ${PORT}`));

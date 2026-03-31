@@ -1,10 +1,11 @@
 const express = require('express');
 const router = express.Router();
-const pool = require('../database/database.js'); // or wherever your pool is defined
+const pool = require('../database/database'); // or wherever your pool is defined
 
 // "/" is actually GET routes/listings/
 router.get("/", async (req, res) => {
     try {
+        console.log("HELLO");
         const [rows] = await pool.query(
             `SELECT listing_id, seller_id, title, description, tags, status, created_at
             FROM listings
@@ -18,12 +19,13 @@ router.get("/", async (req, res) => {
     }
     catch (err) {
         console.error('[register]', err);
-        return res.status(500).json({ error: 'Server error. Please try again later.' });
+                console.log("HELEEEEEEELO");
+
+        return res.status(500).json({ error: 'Server error. Please try again laterRRRRRRRR1.' });
     }
 });
 
 router.get("/search", async (req, res) => {
-
     const {query, tag} = req.query;
 
     try {
@@ -56,7 +58,7 @@ router.get("/search", async (req, res) => {
  
     }catch (err) {
       console.error('[listings search]', err);
-      return res.status(500).json({ error: 'Server error. Please try again later.' });
+      return res.status(500).json({ error: 'Server error. Please try again later2.' });
     }
 });
 
@@ -84,7 +86,7 @@ router.get('/:id', async (req, res) => {
  
   } catch (err) {
     console.error('[listings GET one]', err);
-    return res.status(500).json({ error: 'Server error. Please try again later.' });
+    return res.status(500).json({ error: 'Server error. Please try again later3.' });
   }
 });
 
