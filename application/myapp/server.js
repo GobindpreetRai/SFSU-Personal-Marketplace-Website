@@ -5,6 +5,7 @@ const app = express();
 
 
 const userRoutes = require('./routes/routes.js');
+const listingRoutes = require('./routes/listing.js');
 
 // Adjust this path to wherever your Vite client dist folder is:
 const clientDistPath = path.join(
@@ -25,8 +26,7 @@ app.get('/', (req, res) => {
 });
 
 app.use('/routes', userRoutes);
-
-
+app.use('/routes/listings', listingRoutes);
 
 const PORT = 3000;
 app.listen(PORT, "0.0.0.0", () => console.log(`Server on ${PORT}`));
