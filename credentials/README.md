@@ -7,7 +7,7 @@
 
 # Below is a list of items required. Missing items will causes points to be deducted from multiple milestone submissions.
 
-1. Server URL or IP: <strong>http://52.53.127.102/</strong>
+1. Server URL or IP: <strong>http://54.177.182.16/</strong>
 2. SSH username: <strong>ubuntu</strong>
 3. SSH password or key. <strong>( mykey&#46;pem )</strong>
     <br> If a ssh key is used please upload the key to the credentials folder.
