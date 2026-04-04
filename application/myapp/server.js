@@ -7,6 +7,7 @@ const app = express();
 const userRoutes = require('./api/routes');
 const listingRoutes = require('./api/listings');
 
+app.use(express.json());
 // Adjust this path to wherever your Vite client dist folder is:
 const clientDistPath = path.join(
   __dirname,
@@ -18,7 +19,7 @@ const clientDistPath = path.join(
 // Serve static assets (JS/CSS/images) from Vite build
 app.use(express.static(clientDistPath));
 
-app.use(express.json());
+
 
 // //Status code for home page
 app.get('/', (req, res) => {
