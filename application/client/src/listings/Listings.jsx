@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./Listings.css";
 import sfsuLogo from "../home/sfsu-logo.jpg";
@@ -7,19 +7,11 @@ import keyboard from "../home/Keyboard.jpg";
 import bicycle from "../home/bicycle.jpg";
 import smallChair from "../home/smallChair.jpg";
 
-const allListings = [
-  { id: 1, title: "Intro to Econ Textbook", description: "Great condition, includes all notes and highlights.", price: 25, verified: false, condition: "Used", category: "Textbooks", img: introBook },
-  { id: 2, title: "Small Desk Chair", description: "Basic back chair, minimum wear and tear, good additions.", price: 40, verified: false, condition: "Used", category: "Dorm Furniture", img: smallChair },
-  { id: 3, title: "Gaming Keyboard", description: "Comes with all accessories and in great working condition.", price: 55, verified: true, condition: "New", category: "Electronics", img: keyboard },
-  { id: 4, title: "Bicycle", description: "Great fit for dorm lifestyles and easy campus rides.", price: 120, verified: true, condition: "Used", category: "Daily Needs", img: bicycle },
-  { id: 5, title: "Calculus Textbook", description: "Covering all standard topics, lightly used.", price: 35, verified: true, condition: "Used", category: "Textbooks", img: introBook },
-  { id: 6, title: "DSLR Lens", description: "Free from scratches, great for photography class.", price: 35, verified: false, condition: "New", category: "Electronics", img: keyboard },
-  { id: 7, title: "More Tools", description: "Various basic tools for dorm repairs.", price: 33, verified: true, condition: "New", category: "Daily Needs", img: bicycle },
-  { id: 8, title: "Additional Furniture", description: "Good condition, easy to move around dorm.", price: 10, verified: true, condition: "Used", category: "Dorm Furniture", img: smallChair },
-];
+const listingImages = [introBook, smallChair, keyboard, bicycle];
 
 function Listings() {
   const navigate = useNavigate();
+  const [allListings, setAllListings] = useState([]);
   const [sortBy, setSortBy] = useState("default");
   const [priceRange, setPriceRange] = useState(1000);
   const [listingType, setListingType] = useState("all");
@@ -27,6 +19,32 @@ function Listings() {
   const [conditionUsed, setConditionUsed] = useState(false);
   const [inStock, setInStock] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+
+  useEffect(() => {
+    const loadListings = async () => {
+      try {
+        const response = await fetch("/api/listings");
+        const data = await response.json();
+
+        setAllListings(
+          (data.listings || []).map((item, index) => ({
+            id: item.listing_id,
+            title: item.title,
+            description: item.description,
+            price: Number(item.price),
+            verified: false,
+            condition: "Used",
+            category: item.tags || "",
+            img: listingImages[index % listingImages.length],
+          }))
+        );
+      } catch (error) {
+        console.error("Failed to fetch listings", error);
+      }
+    };
+
+    loadListings();
+  }, []);
 
   const handleApplyFilters = () => {
     // filters are already reactive; this button is a visual cue
