@@ -25,6 +25,7 @@ function Listings() {
       try {
         const response = await fetch("/api/listings");
         const data = await response.json();
+        console.log(data);
 
         setAllListings(
           (data.listings || []).map((item, index) => ({
