@@ -2,7 +2,8 @@
 const express = require("express");
 const path = require("path");
 const app = express();
-
+const cors = require('cors');
+app.use(cors());
 
 const userRoutes = require('./api/routes');
 const listingRoutes = require('./api/listings');
