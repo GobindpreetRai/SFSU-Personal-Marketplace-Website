@@ -21,7 +21,7 @@ async function filterTag(tag) {
 
 async function filterQuery(query) {
     return pool.query(
-            `SELECT listing_id, seller_id, title, description, tags, status, created_at
+            `SELECT listing_id, seller_id, title, description, tags, status, price
              FROM listings
              WHERE title LIKE ? AND status = 'active'
              ORDER BY price`,
@@ -29,11 +29,12 @@ async function filterQuery(query) {
     );
 }
 
-async function identify(listingId) {
+async function idQuery(listingId) {
     return pool.query(
-            `SELECT listing_id, seller_id, title, description, tags, status, created_at
+            `SELECT listing_id, seller_id, title, description, tags, status, price
             FROM listings
             WHERE listing_id = ?`,
+            [listingId]
     );
 }
 
@@ -41,5 +42,5 @@ module.exports = {
     getListing, 
     filterQuery,
     filterTag,
-    identify,
+    idQuery,
 }

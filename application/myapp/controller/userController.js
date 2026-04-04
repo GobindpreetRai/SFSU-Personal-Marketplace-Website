@@ -25,12 +25,7 @@ async function register(req, res) {
       }
       
       //Checking for duplicate usernames and emails
-      const [rows] = await pool.query(
-          //Is there a user with this username and email in the database?
-          "SELECT username FROM users WHERE sfsu_email = ? OR username = ?",
-          //ignores case sensitivity, usernames and emails must be distinct
-          [sfsu_email.toLowerCase(), username]
-      );
+      const [rows] = await userModel.duplicateCheck(username,sfsu_email);
   
       if (rows.length > 0) {
         return res.status(409).json({ error: "Email or username already in use." });
@@ -51,4 +46,33 @@ catch (err) {
 }
 }
 
-module.exports = { register };
+async function login(req,res) {
+    const {sfsu_email, password} = req.body;
+    if(!sfsu_email || !password) {
+        return res.status(400).json({error: "Email and password are required."})
+    }
+
+    try {
+        const [rows] = await userModel.loginUser(sfsu_email,password);
+        if (rows.length === 0) {
+            //Query finds no matches
+            return res.status(401).json({ error: "Invalid email or password." });
+        }
+        return res.status(200).json({
+        message: 'Login successful.',
+        user: {
+        user: rows[0].user_id,
+        username: rows[0].username,
+        sfsu_email: rows[0].sfsu_email,
+        check_role: rows[0].check_role,
+        },
+        });
+    }
+    catch (err) {
+        console.error('[login]', err);
+        //mysql is down and returns server error for developer to see. Client never sees this.
+        return res.status(500).json({ error: 'Server error. Please try again later.' });
+    }
+
+}
+module.exports = { register, login };

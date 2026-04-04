@@ -18,13 +18,15 @@ async function search(req, res) {
     const {query, tag} = req.query;
     let rows;
     try {
+        //URL Query not empty
         if (query) {
             rows = await listingModel.filterQuery(query);
         }
+        //Clicking on tag to pull up listings? Frontend decision
         else {
             rows = await listingModel.filterTag(tag);  
         }
-        
+        //checking if these are truly equal
         if (rows.length === 0) {
         return res.status(404).json({ error: 'No listings found.' });
         }
@@ -36,4 +38,25 @@ async function search(req, res) {
     } 
 }
 
-module.exports = {viewListing, search}
+async function idSearch(req, res){
+    const listingId = parseInt(req.params.id, 10);
+
+    //If listing ID is null, error message
+    if (isNaN(listingId)) {
+        return res.status(400).json({ error: 'Invalid listing ID.' });
+    }
+
+  try {
+    const [rows] = await listingModel.idQuery(listingId);
+    if (rows.length === 0) {
+    return res.status(404).json({ error: 'Listing not found.' });
+    }
+    return res.status(200).json({ listing: rows[0] });
+  }
+  catch (err) {
+    console.error('[listings GET one]', err);
+    return res.status(500).json({ error: 'Server error. Please try again later3.' });
+  }
+}
+
+module.exports = {viewListing, search, idSearch}
