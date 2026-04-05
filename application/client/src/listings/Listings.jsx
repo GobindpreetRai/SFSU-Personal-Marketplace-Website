@@ -1,16 +1,9 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import "./Listings.css";
-import sfsuLogo from "../home/sfsu-logo.jpg";
-import introBook from "../home/IntroBook.jpg";
-import keyboard from "../home/Keyboard.jpg";
-import bicycle from "../home/bicycle.jpg";
-import smallChair from "../home/smallChair.jpg";
-
-const listingImages = [introBook, smallChair, keyboard, bicycle];
+import Navbar from "../components/Navbar";
+import Footer from "../components/Footer";
 
 function Listings() {
-  const navigate = useNavigate();
   const [allListings, setAllListings] = useState([]);
   const [sortBy, setSortBy] = useState("default");
   const [priceRange, setPriceRange] = useState(1000);
@@ -28,15 +21,13 @@ function Listings() {
         console.log(data);
 
         setAllListings(
-          (data.listings || []).map((item, index) => ({
+          (data.listings || []).map((item) => ({
             id: item.listing_id,
             title: item.title,
             description: item.description,
             price: Number(item.price),
-            verified: false,
             condition: "Used",
             category: item.tags || "",
-            img: listingImages[index % listingImages.length],
           }))
         );
       } catch (error) {
@@ -65,21 +56,7 @@ function Listings() {
   return (
     <div className="listings-page">
 
-      {/* ── Navbar ── */}
-      <nav className="listings-navbar">
-        <div className="navbar-logo" onClick={() => navigate("/")}>
-          <img src={sfsuLogo} alt="SFSU Logo" className="navbar-logo-img" />
-        </div>
-        <div className="navbar-links">
-          <button className="nav-link" onClick={() => navigate("/")}>Home</button>
-          <div className="nav-dropdown">
-            <button className="nav-link active">Categories ▾</button>
-          </div>
-          <button className="nav-link disabled" disabled>My Listings</button>
-          <button className="nav-link">Post a Listing</button>
-          <button className="nav-link login" onClick={() => navigate("/login")}>Log In</button>
-        </div>
-      </nav>
+      <Navbar />
 
       {/* ── Search Bar ── */}
       <div className="listings-search-section">
@@ -169,7 +146,6 @@ function Listings() {
             ) : (
               filtered.map((item) => (
                 <div className="product-card" key={item.id}>
-                  <img src={item.img} alt={item.title} className="product-img" />
                   <h3 className="product-title">{item.title}</h3>
                   <p className="product-desc">{item.description}</p>
                   <div className="product-footer">
@@ -184,25 +160,7 @@ function Listings() {
 
       </div>
 
-      {/* ── Footer ── */}
-      <footer className="listings-footer">
-        <div className="footer-col">
-          <p className="footer-heading">ABOUT US</p>
-          <button className="footer-link" onClick={() => navigate("/about")}>About</button>
-        </div>
-        <div className="footer-col">
-          <p className="footer-heading">HOW IT WORKS</p>
-          <span className="footer-link">Contents</span>
-        </div>
-        <div className="footer-col">
-          <p className="footer-heading">SUPPORT</p>
-          <span className="footer-link">Page</span>
-        </div>
-        <div className="footer-col">
-          <p className="footer-heading">SFSU COMMUNITY LINKS</p>
-          <span className="footer-link">Contact</span>
-        </div>
-      </footer>
+      <Footer />
 
     </div>
   );

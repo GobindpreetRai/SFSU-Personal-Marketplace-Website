@@ -1,0 +1,38 @@
+/* ── Shared Footer ── */
+.shared-footer {
+  background: #1a1a1a;
+  color: #ccc;
+  display: flex;
+  justify-content: center;
+  gap: 4rem;
+  padding: 2rem;
+  margin-top: auto;
+  flex-wrap: wrap;
+}
+
+.shared-footer-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.shared-footer-heading {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #ffffff;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin: 0 0 0.3rem 0;
+}
+
+.shared-footer-link {
+  all: unset;
+  cursor: pointer;
+  font-size: 0.82rem;
+  color: #aaa;
+  transition: color 0.2s ease;
+}
+
+.shared-footer-link:hover {
+  color: #ffffff;
+}
