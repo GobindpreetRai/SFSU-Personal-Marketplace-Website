@@ -32,7 +32,7 @@ function Home() {
         const items = (data.listings || []).slice(0, 4).map((item) => ({
           id: item.listing_id,
           title: item.title,
-          description: item.description,
+          category: item.tags || "",
           price: Number(item.price),
         }));
         setListings(items);
@@ -107,7 +107,7 @@ function Home() {
             listings.map((item) => (
               <div className="listing-card" key={item.id}>
                 <h3 className="listing-title">{item.title}</h3>
-                <p className="listing-desc">{item.description}</p>
+                <p className="listing-category">{item.category || "Uncategorized"}</p>
                 <p className="listing-price">${Number(item.price).toFixed(2)}</p>
               </div>
             ))
