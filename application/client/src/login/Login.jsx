@@ -6,7 +6,7 @@ import "./Login.css";
 
 function Login() {
   const navigate = useNavigate();
-  const [email, setEmail] = useState("");
+  const [sfsuEmail, setSfsuEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
@@ -17,7 +17,7 @@ function Login() {
     e.preventDefault();
     setError("");
 
-    if (!email || !password) {
+    if (!sfsuEmail || !password) {
       setError("Please fill in all fields.");
       return;
     }
@@ -27,15 +27,15 @@ function Login() {
       const response = await fetch("/api/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ sfsu_email: sfsuEmail, password }),
       });
 
       const data = await response.json();
 
       if (response.ok) {
-        navigate("/");
+        navigate("/listings");
       } else {
-        setError(data.message || "Invalid email or password.");
+        setError(data.error || "Invalid email or password.");
       }
     } catch {
       setError("Something went wrong. Please try again.");
@@ -57,13 +57,13 @@ function Login() {
 
           <form className="login-form" onSubmit={handleSubmit}>
             <div className="login-field">
-              <label className="login-label">Email Address</label>
+              <label className="login-label">SFSU Email</label>
               <input
                 type="email"
                 className="login-input"
-                placeholder="Email Address"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                placeholder="yourname@sfsu.edu"
+                value={sfsuEmail}
+                onChange={(e) => setSfsuEmail(e.target.value)}
               />
             </div>
 

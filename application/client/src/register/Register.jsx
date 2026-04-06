@@ -6,8 +6,8 @@ import "./Register.css";
 
 function Register() {
   const navigate = useNavigate();
-  const [fullName, setFullName] = useState("");
-  const [studentId, setStudentId] = useState("");
+  const [username, setUsername] = useState("");
+  const [sfsuEmail, setSfsuEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -18,12 +18,12 @@ function Register() {
     e.preventDefault();
     setError("");
 
-    if (!fullName || !studentId || !password || !confirmPassword) {
+    if (!username || !sfsuEmail || !password || !confirmPassword) {
       setError("Please fill in all fields.");
       return;
     }
 
-    if (!studentId.endsWith("@sfsu.edu")) {
+    if (!sfsuEmail.endsWith("@sfsu.edu")) {
       setError("Please use your @sfsu.edu email address.");
       return;
     }
@@ -43,7 +43,7 @@ function Register() {
       const response = await fetch("/api/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ fullName, email: studentId, password }),
+        body: JSON.stringify({ username, sfsu_email: sfsuEmail, password }),
       });
 
       const data = await response.json();
@@ -51,7 +51,7 @@ function Register() {
       if (response.ok) {
         navigate("/login");
       } else {
-        setError(data.message || "Registration failed. Please try again.");
+        setError(data.error || "Registration failed. Please try again.");
       }
     } catch {
       setError("Something went wrong. Please try again.");
@@ -74,24 +74,24 @@ function Register() {
           <form className="register-form" onSubmit={handleSubmit}>
 
             <div className="register-field">
-              <label className="register-label">Full Name</label>
+              <label className="register-label">Username</label>
               <input
                 type="text"
                 className="register-input"
-                placeholder="Full Name"
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
+                placeholder="Username"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
               />
             </div>
 
             <div className="register-field">
-              <label className="register-label">Student ID</label>
+              <label className="register-label">SFSU Email</label>
               <input
                 type="email"
                 className="register-input"
-                placeholder="Student ID"
-                value={studentId}
-                onChange={(e) => setStudentId(e.target.value)}
+                placeholder="yourname@sfsu.edu"
+                value={sfsuEmail}
+                onChange={(e) => setSfsuEmail(e.target.value)}
               />
               <span className="register-hint">Use your @sfsu.edu email address</span>
             </div>
@@ -99,15 +99,13 @@ function Register() {
             <div className="register-row">
               <div className="register-field">
                 <label className="register-label">Password</label>
-                <div className="password-wrapper">
-                  <input
-                    type={showPassword ? "text" : "password"}
-                    className="register-input"
-                    placeholder="Password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                  />
-                </div>
+                <input
+                  type={showPassword ? "text" : "password"}
+                  className="register-input"
+                  placeholder="Password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
               </div>
 
               <div className="register-field">
