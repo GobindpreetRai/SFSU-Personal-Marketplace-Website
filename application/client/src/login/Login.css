@@ -1,0 +1,193 @@
+/* ── Login Page ── */
+.login-page {
+  min-height: 100vh;
+  width: 100%;
+  background: #f5f5f0;
+  font-family: "Segoe UI", Arial, sans-serif;
+  color: #1a1a1a;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Body ── */
+.login-body {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem 1.5rem;
+}
+
+/* ── Card ── */
+.login-card {
+  background: #ffffff;
+  border: 2px solid #ddd;
+  border-radius: 14px;
+  padding: 2.5rem;
+  width: 100%;
+  max-width: 480px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.07);
+}
+
+.login-title {
+  font-size: 1.8rem;
+  font-weight: 900;
+  margin: 0 0 0.4rem 0;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.login-subtitle {
+  font-size: 0.9rem;
+  color: #666;
+  margin: 0 0 1.8rem 0;
+}
+
+/* ── Error ── */
+.login-error {
+  background: #ffeaea;
+  border: 1px solid #f5c6c6;
+  color: #c0392b;
+  font-size: 0.88rem;
+  padding: 0.7rem 1rem;
+  border-radius: 8px;
+  margin-bottom: 1.2rem;
+}
+
+/* ── Form ── */
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+
+.login-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.login-label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #333;
+}
+
+.login-input {
+  width: 100%;
+  padding: 0.65rem 0.9rem;
+  border: 1.5px solid #ddd;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  color: #1a1a1a;
+  background: #fafafa;
+  box-sizing: border-box;
+  transition: border-color 0.2s ease;
+  outline: none;
+}
+
+.login-input:focus {
+  border-color: #1a1a1a;
+  background: #fff;
+}
+
+/* ── Password field ── */
+.password-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.password-wrapper .login-input {
+  padding-right: 4.5rem;
+}
+
+.show-password-btn {
+  all: unset;
+  position: absolute;
+  right: 0.9rem;
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #666;
+  transition: color 0.2s ease;
+}
+
+.show-password-btn:hover {
+  color: #1a1a1a;
+}
+
+/* ── Options row ── */
+.login-options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.remember-me {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.88rem;
+  cursor: pointer;
+  color: #444;
+}
+
+.forgot-password-btn {
+  all: unset;
+  cursor: pointer;
+  font-size: 0.88rem;
+  color: #666;
+  transition: color 0.2s ease;
+}
+
+.forgot-password-btn:hover {
+  color: #1a1a1a;
+}
+
+/* ── Submit ── */
+.login-submit-btn {
+  all: unset;
+  cursor: pointer;
+  background: #1a1a1a;
+  color: #fff;
+  text-align: center;
+  font-size: 1rem;
+  font-weight: 700;
+  padding: 0.85rem;
+  border-radius: 8px;
+  transition: background 0.2s ease;
+  letter-spacing: 0.5px;
+}
+
+.login-submit-btn:hover {
+  background: #333;
+}
+
+.login-submit-btn:disabled {
+  background: #888;
+  cursor: not-allowed;
+}
+
+/* ── Sign up ── */
+.login-signup {
+  text-align: center;
+  font-size: 0.88rem;
+  color: #666;
+  margin: 1.5rem 0 0 0;
+  padding-top: 1.5rem;
+  border-top: 1px solid #eee;
+}
+
+.signup-link {
+  all: unset;
+  cursor: pointer;
+  font-weight: 700;
+  color: #1a1a1a;
+  text-decoration: underline;
+  transition: color 0.2s ease;
+}
+
+.signup-link:hover {
+  color: #444;
+}

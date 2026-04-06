@@ -2,6 +2,8 @@ import { Routes, Route } from "react-router-dom";
 import Home from "./home/Home";
 import About from "./about/About";
 import Listings from "./listings/Listings";
+import Login from "./login/Login";
+import Register from "./register/Register";
 
 import Sofiene from "./about/members/sofiene.jsx";
 import Bruce from "./about/members/Bruce.jsx";
@@ -17,6 +19,8 @@ function App() {
       <Route path="/" element={<Home />} />
       <Route path="/about" element={<About />} />
       <Route path="/listings" element={<Listings />} />
+      <Route path="/login" element={<Login />} />
+      <Route path="/register" element={<Register />} />
 
       <Route path="/sofiene" element={<Sofiene />} />
       <Route path="/bruce" element={<Bruce />} />
