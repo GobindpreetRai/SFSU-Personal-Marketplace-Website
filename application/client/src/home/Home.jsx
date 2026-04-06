@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+
 import "./Home.css";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
@@ -8,6 +9,13 @@ import sfsuLogo from "./sfsu-logo.jpg";
 function Home() {
   const navigate = useNavigate();
   const [listings, setListings] = useState([]);
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const handleSearch = () => {
+    if (searchQuery.trim()) {
+      navigate(`/listings?search=${encodeURIComponent(searchQuery.trim())}`);
+    }
+  };
 
   const categories = [
     { label: "Textbooks", icon: "📚" },
@@ -51,7 +59,11 @@ function Home() {
             type="text"
             placeholder="Search for textbooks, furniture, and more..."
             className="search-input"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && handleSearch()}
           />
+          <button className="search-submit-btn" onClick={handleSearch}>Search</button>
         </div>
       </div>
 
@@ -63,7 +75,7 @@ function Home() {
           <h2 className="section-title">FEATURED CATEGORIES</h2>
           <div className="categories-grid">
             {categories.map((cat, i) => (
-              <div className="category-card" key={i} onClick={() => navigate("/listings")}>
+              <div className="category-card" key={i} onClick={() => navigate(`/listings?category=${encodeURIComponent(cat.label)}`)}>
                 <span className="category-icon">{cat.icon}</span>
                 <span className="category-label">{cat.label}</span>
               </div>

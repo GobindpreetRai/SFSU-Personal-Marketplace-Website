@@ -139,6 +139,23 @@
   color: #999;
 }
 
+.search-submit-btn {
+  all: unset;
+  cursor: pointer;
+  background: #1a1a1a;
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0.35rem 1rem;
+  border-radius: 20px;
+  transition: background 0.2s ease;
+  white-space: nowrap;
+}
+
+.search-submit-btn:hover {
+  background: #333;
+}
+
 /* ── Main Content (Categories + Hero) ── */
 .home-main {
   display: flex;

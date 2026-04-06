@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import "./Listings.css";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
@@ -18,6 +19,7 @@ const CATEGORIES = [
 ];
 
 function Listings() {
+  const [searchParams] = useSearchParams();
   const [allListings, setAllListings] = useState([]);
   const [sortBy, setSortBy] = useState("default");
   const [priceRange, setPriceRange] = useState(1000);
@@ -27,6 +29,14 @@ function Listings() {
   const [conditionUsed, setConditionUsed] = useState(false);
   const [inStock, setInStock] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+
+  // Sync URL params → filter state whenever URL changes
+  useEffect(() => {
+    const cat = searchParams.get("category");
+    const search = searchParams.get("search");
+    setSelectedCategory(cat && CATEGORIES.includes(cat) ? cat : "All");
+    setSearchQuery(search || "");
+  }, [searchParams]);
 
   useEffect(() => {
     const loadListings = async () => {

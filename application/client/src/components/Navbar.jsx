@@ -60,7 +60,7 @@ function Navbar() {
                 <button
                   key={i}
                   className="shared-dropdown-item"
-                  onClick={() => { navigate("/listings"); setDropdownOpen(false); }}
+                  onClick={() => { navigate(`/listings?category=${encodeURIComponent(cat.label)}`); setDropdownOpen(false); }}
                 >
                   <span className="shared-dropdown-icon">{cat.icon}</span>
                   <span>{cat.label}</span>
