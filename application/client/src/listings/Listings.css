@@ -302,6 +302,15 @@
   line-height: 1.4;
 }
 
+.product-category {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin: 0;
+}
+
 .verified-badge {
   font-size: 0.78rem;
   color: #2e7d32;

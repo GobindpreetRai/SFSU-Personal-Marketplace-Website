@@ -216,7 +216,7 @@ function Listings() {
               filtered.map((item) => (
                 <div className="product-card" key={item.id}>
                   <h3 className="product-title">{item.title}</h3>
-                  <p className="product-desc">{item.description}</p>
+                  <p className="product-category">{item.category || "Uncategorized"}</p>
                   <div className="product-footer">
                     <span className="product-price">${item.price.toFixed(2)}</span>
                     <button className="details-btn">See Details &gt;</button>
