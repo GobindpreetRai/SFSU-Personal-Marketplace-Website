@@ -3,11 +3,26 @@ import "./Listings.css";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 
+const CATEGORIES = [
+  "All",
+  "Textbooks",
+  "Dorm Furniture",
+  "Electronics",
+  "Daily Needs",
+  "Bicycles",
+  "Clothing",
+  "Sports & Outdoors",
+  "Musical Instruments",
+  "Study & Office",
+  "Appliances",
+];
+
 function Listings() {
   const [allListings, setAllListings] = useState([]);
   const [sortBy, setSortBy] = useState("default");
   const [priceRange, setPriceRange] = useState(1000);
   const [listingType, setListingType] = useState("all");
+  const [selectedCategory, setSelectedCategory] = useState("All");
   const [conditionNew, setConditionNew] = useState(false);
   const [conditionUsed, setConditionUsed] = useState(false);
   const [inStock, setInStock] = useState(false);
@@ -18,7 +33,6 @@ function Listings() {
       try {
         const response = await fetch("/api/listings");
         const data = await response.json();
-        console.log(data);
 
         setAllListings(
           (data.listings || []).map((item) => ({
@@ -38,15 +52,32 @@ function Listings() {
     loadListings();
   }, []);
 
-  const handleApplyFilters = () => {
-    // filters are already reactive; this button is a visual cue
+  const handleReset = () => {
+    setSortBy("default");
+    setPriceRange(1000);
+    setListingType("all");
+    setSelectedCategory("All");
+    setConditionNew(false);
+    setConditionUsed(false);
+    setInStock(false);
+    setSearchQuery("");
   };
 
   let filtered = allListings.filter((item) => {
     if (item.price > priceRange) return false;
     if (conditionNew && !conditionUsed && item.condition !== "New") return false;
     if (conditionUsed && !conditionNew && item.condition !== "Used") return false;
-    if (searchQuery && !item.title.toLowerCase().includes(searchQuery.toLowerCase())) return false;
+    if (
+      selectedCategory !== "All" &&
+      !item.category.toLowerCase().includes(selectedCategory.toLowerCase())
+    )
+      return false;
+    if (
+      searchQuery &&
+      !item.title.toLowerCase().includes(searchQuery.toLowerCase()) &&
+      !item.description.toLowerCase().includes(searchQuery.toLowerCase())
+    )
+      return false;
     return true;
   });
 
@@ -69,6 +100,9 @@ function Listings() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
+          {searchQuery && (
+            <button className="search-clear" onClick={() => setSearchQuery("")}>✕</button>
+          )}
         </div>
       </div>
 
@@ -77,19 +111,38 @@ function Listings() {
 
         {/* ── Sidebar Filters ── */}
         <aside className="filters-sidebar">
-          <h2 className="filters-title">FILTER PRODUCTS</h2>
+          <div className="filters-header">
+            <h2 className="filters-title">FILTER PRODUCTS</h2>
+            <button className="reset-btn" onClick={handleReset}>Reset</button>
+          </div>
 
+          {/* Category */}
           <div className="filter-group">
-            <label className="filter-label">SORT BY:</label>
-            <select className="filter-select" value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
-              <option value="default">Default</option>
-              <option value="high-low">Price (High to Low)</option>
-              <option value="low-high">Price (Low to High)</option>
+            <label className="filter-label">Category</label>
+            <select
+              className="filter-select"
+              value={selectedCategory}
+              onChange={(e) => setSelectedCategory(e.target.value)}
+            >
+              {CATEGORIES.map((cat) => (
+                <option key={cat} value={cat}>{cat}</option>
+              ))}
             </select>
           </div>
 
+          {/* Sort */}
           <div className="filter-group">
-            <label className="filter-label">Filter by Price (Slider)</label>
+            <label className="filter-label">Sort By</label>
+            <select className="filter-select" value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
+              <option value="default">Default</option>
+              <option value="high-low">Price: High to Low</option>
+              <option value="low-high">Price: Low to High</option>
+            </select>
+          </div>
+
+          {/* Price */}
+          <div className="filter-group">
+            <label className="filter-label">Max Price</label>
             <input
               type="range"
               min={0}
@@ -99,12 +152,12 @@ function Listings() {
               className="price-slider"
             />
             <div className="price-range-labels">
-              <span>0</span>
-              <span>1000</span>
+              <span>$0</span>
+              <span>${priceRange}</span>
             </div>
-            <p className="price-display">Price: $0 – ${priceRange}</p>
           </div>
 
+          {/* Listing Type */}
           <div className="filter-group">
             <label className="filter-label">Listing Type</label>
             <select className="filter-select" value={listingType} onChange={(e) => setListingType(e.target.value)}>
@@ -114,6 +167,7 @@ function Listings() {
             </select>
           </div>
 
+          {/* Condition */}
           <div className="filter-group">
             <label className="filter-label">Condition</label>
             <label className="checkbox-label">
@@ -126,6 +180,7 @@ function Listings() {
             </label>
           </div>
 
+          {/* Availability */}
           <div className="filter-group">
             <label className="filter-label">Availability</label>
             <label className="checkbox-label">
@@ -134,12 +189,16 @@ function Listings() {
             </label>
           </div>
 
-          <button className="apply-btn" onClick={handleApplyFilters}>APPLY FILTERS</button>
         </aside>
 
         {/* ── Products Grid ── */}
         <main className="products-main">
-          <h2 className="products-title">ALL PRODUCTS</h2>
+          <div className="products-header">
+            <h2 className="products-title">
+              {selectedCategory === "All" ? "ALL PRODUCTS" : selectedCategory.toUpperCase()}
+            </h2>
+            <span className="products-count">{filtered.length} result{filtered.length !== 1 ? "s" : ""}</span>
+          </div>
           <div className="products-grid">
             {filtered.length === 0 ? (
               <p className="no-results">No listings match your filters.</p>
