@@ -44,16 +44,34 @@ function Listings() {
         const response = await fetch("/api/listings");
         const data = await response.json();
 
-        setAllListings(
-          (data.listings || []).map((item) => ({
-            id: item.listing_id,
-            title: item.title,
-            description: item.description,
-            price: Number(item.price),
-            condition: "Used",
-            category: item.tags || "",
-          }))
+        const listings = (data.listings || []).map((item) => ({
+          id: item.listing_id,
+          title: item.title,
+          description: item.description,
+          price: Number(item.price),
+          condition: "Used",
+          category: item.tags || "",
+          photo: null,
+        }));
+
+        // Fetch first photo for each listing in parallel
+        const withPhotos = await Promise.all(
+          listings.map(async (item) => {
+            try {
+              const res = await fetch(`/api/photos/${item.id}`);
+              if (res.ok) {
+                const photoData = await res.json();
+                const first = photoData.photos?.[0];
+                return { ...item, photo: first ? `/${first.image_file_path}` : null };
+              }
+            } catch {
+              // no photo
+            }
+            return item;
+          })
         );
+
+        setAllListings(withPhotos);
       } catch (error) {
         console.error("Failed to fetch listings", error);
       }
@@ -126,7 +144,6 @@ function Listings() {
             <button className="reset-btn" onClick={handleReset}>Reset</button>
           </div>
 
-          {/* Category */}
           <div className="filter-group">
             <label className="filter-label">Category</label>
             <select
@@ -140,7 +157,6 @@ function Listings() {
             </select>
           </div>
 
-          {/* Sort */}
           <div className="filter-group">
             <label className="filter-label">Sort By</label>
             <select className="filter-select" value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
@@ -150,7 +166,6 @@ function Listings() {
             </select>
           </div>
 
-          {/* Price */}
           <div className="filter-group">
             <label className="filter-label">Max Price</label>
             <input
@@ -167,7 +182,6 @@ function Listings() {
             </div>
           </div>
 
-          {/* Listing Type */}
           <div className="filter-group">
             <label className="filter-label">Listing Type</label>
             <select className="filter-select" value={listingType} onChange={(e) => setListingType(e.target.value)}>
@@ -177,7 +191,6 @@ function Listings() {
             </select>
           </div>
 
-          {/* Condition */}
           <div className="filter-group">
             <label className="filter-label">Condition</label>
             <label className="checkbox-label">
@@ -190,7 +203,6 @@ function Listings() {
             </label>
           </div>
 
-          {/* Availability */}
           <div className="filter-group">
             <label className="filter-label">Availability</label>
             <label className="checkbox-label">
@@ -215,6 +227,11 @@ function Listings() {
             ) : (
               filtered.map((item) => (
                 <div className="product-card" key={item.id}>
+                  {item.photo ? (
+                    <img src={item.photo} alt={item.title} className="product-img" />
+                  ) : (
+                    <div className="product-img-placeholder">No Image</div>
+                  )}
                   <h3 className="product-title">{item.title}</h3>
                   <p className="product-category">{item.category || "Uncategorized"}</p>
                   <div className="product-footer">

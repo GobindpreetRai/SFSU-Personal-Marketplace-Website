@@ -20,6 +20,9 @@ const clientDistPath = path.join(
 // Serve static assets (JS/CSS/images) from Vite build
 app.use(express.static(clientDistPath));
 
+// Serve uploaded listing photos
+app.use('/uploads', express.static(path.join(__dirname, 'views', 'uploads')));
+
 
 // //Status code for home page
 app.get('/', (req, res) => {

@@ -34,8 +34,26 @@ function Home() {
           title: item.title,
           category: item.tags || "",
           price: Number(item.price),
+          photo: null,
         }));
-        setListings(items);
+
+        // Fetch first photo for each listing in parallel
+        const withPhotos = await Promise.all(
+          items.map(async (item) => {
+            try {
+              const res = await fetch(`/api/photos/${item.id}`);
+              if (res.ok) {
+                const photoData = await res.json();
+                const first = photoData.photos?.[0];
+                return { ...item, photo: first ? `/${first.image_file_path}` : null };
+              }
+            } catch {
+              // no photo
+            }
+            return item;
+          })
+        );
+        setListings(withPhotos);
       } catch (error) {
         console.error("Failed to fetch listings", error);
       }
@@ -106,6 +124,11 @@ function Home() {
           ) : (
             listings.map((item) => (
               <div className="listing-card" key={item.id}>
+                {item.photo ? (
+                  <img src={item.photo} alt={item.title} className="listing-image" />
+                ) : (
+                  <div className="listing-img-placeholder">No Image</div>
+                )}
                 <h3 className="listing-title">{item.title}</h3>
                 <p className="listing-category">{item.category || "Uncategorized"}</p>
                 <p className="listing-price">${Number(item.price).toFixed(2)}</p>

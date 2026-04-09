@@ -297,12 +297,26 @@
 
 .listing-image {
   width: 100%;
-  height: 120px;
-  object-fit: contain;
+  height: 140px;
+  object-fit: cover;
   border-radius: 8px;
   margin-bottom: 0.4rem;
+}
+
+.listing-img-placeholder {
+  width: 100%;
+  height: 140px;
   background: #f0f0f0;
-  padding: 0.4rem;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.78rem;
+  color: #aaa;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 0.4rem;
 }
 
 .listing-title {

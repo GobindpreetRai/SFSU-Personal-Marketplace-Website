@@ -72,6 +72,8 @@
   border-bottom: 1px solid #e0e0e0;
   display: flex;
   justify-content: center;
+  position: sticky;
+  top: 70px;
 }
 
 .search-bar {
@@ -131,8 +133,6 @@
   flex-direction: column;
   gap: 1.2rem;
   height: fit-content;
-  position: sticky;
-  top: 90px;
 }
 
 .filters-header {
@@ -281,11 +281,26 @@
 
 .product-img {
   width: 100%;
-  height: 130px;
-  object-fit: contain;
+  height: 160px;
+  object-fit: cover;
   border-radius: 8px;
   background: #f0f0f0;
-  padding: 0.4rem;
+  margin-bottom: 0.3rem;
+}
+
+.product-img-placeholder {
+  width: 100%;
+  height: 160px;
+  background: #f0f0f0;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.78rem;
+  color: #aaa;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
   margin-bottom: 0.3rem;
 }
 
