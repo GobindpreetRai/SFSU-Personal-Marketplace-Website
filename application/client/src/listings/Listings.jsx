@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams, useNavigate } from "react-router-dom";
 import "./Listings.css";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
@@ -20,6 +20,7 @@ const CATEGORIES = [
 
 function Listings() {
   const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
   const [allListings, setAllListings] = useState([]);
   const [sortBy, setSortBy] = useState("default");
   const [priceRange, setPriceRange] = useState(1000);
@@ -236,7 +237,7 @@ function Listings() {
                   <p className="product-category">{item.category || "Uncategorized"}</p>
                   <div className="product-footer">
                     <span className="product-price">${item.price.toFixed(2)}</span>
-                    <button className="details-btn">See Details &gt;</button>
+                    <button className="details-btn" onClick={() => navigate(`/listings/${item.id}`)}>See Details &gt;</button>
                   </div>
                 </div>
               ))

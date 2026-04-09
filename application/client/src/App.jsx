@@ -4,6 +4,7 @@ import About from "./about/About";
 import Listings from "./listings/Listings";
 import Login from "./login/Login";
 import Register from "./register/Register";
+import ListingDetail from "./listing/ListingDetail";
 
 import Sofiene from "./about/members/sofiene.jsx";
 import Bruce from "./about/members/Bruce.jsx";
@@ -19,6 +20,7 @@ function App() {
       <Route path="/" element={<Home />} />
       <Route path="/about" element={<About />} />
       <Route path="/listings" element={<Listings />} />
+      <Route path="/listings/:id" element={<ListingDetail />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
 
