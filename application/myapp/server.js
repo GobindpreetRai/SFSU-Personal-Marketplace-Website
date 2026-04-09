@@ -9,7 +9,6 @@ const listingRoutes = require('./api/listings');
 const photoRoutes = require('./api/photos');
 
 app.use(express.json());
-// Adjust this path to wherever your Vite client dist folder is:
 const clientDistPath = path.join(
   __dirname,
   "..",
@@ -22,6 +21,7 @@ app.use(express.static(clientDistPath));
 
 // Serve uploaded listing photos
 app.use('/uploads', express.static(path.join(__dirname, 'views', 'uploads')));
+app.use('/uploads/images', express.static(path.join(__dirname, 'views', 'uploads')));
 
 
 // //Status code for home page
