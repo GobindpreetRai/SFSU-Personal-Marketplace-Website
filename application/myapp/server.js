@@ -24,11 +24,6 @@ app.use('/uploads', express.static(path.join(__dirname, 'views', 'uploads')));
 app.use('/uploads/images', express.static(path.join(__dirname, 'views', 'uploads')));
 
 
-// //Status code for home page
-app.get('/', (req, res) => {
-  res.status(200).send('Everything is working');
-});
-
 app.use('/api', userRoutes);
 app.use('/api/listings', listingRoutes);
 app.use('/api/photos', photoRoutes);
@@ -51,6 +46,11 @@ app.get('/api/stats', async (req, res) => {
     console.error('[stats]', err);
     res.status(500).json({ error: 'Server error' });
   }
+});
+
+// Catch-all: serve React app for any route (required for React Router)
+app.get('*', (req, res) => {
+  res.sendFile(path.join(clientDistPath, 'index.html'));
 });
 
 const PORT = 3000;
