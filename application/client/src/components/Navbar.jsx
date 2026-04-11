@@ -26,16 +26,18 @@ function Navbar() {
 
   return (
     <nav className="shared-navbar">
-      <div className="shared-navbar-logo">
+
+      {/* ── Left: logo + brand name ── */}
+      <div className="navbar-brand" onClick={() => navigate("/")}>
         <img
           src={sfsuLogo}
-          alt="SFSU Marketplace Logo"
+          alt="SFSU Logo"
           className="shared-navbar-logo-img"
-          style={{ cursor: "pointer" }}
-          onClick={() => navigate("/")}
         />
+        <span className="navbar-brand-name">SFSU Student Marketplace</span>
       </div>
 
+      {/* ── Center: nav links ── */}
       <div className="shared-navbar-links">
         <button
           className={`shared-nav-link ${isHome ? "active" : ""}`}
@@ -73,7 +75,17 @@ function Navbar() {
         <button className="shared-nav-link disabled" disabled>
           My Listings
         </button>
-        <button className="shared-nav-link">Post a Listing</button>
+
+        <button className="shared-nav-link" disabled>
+          💬 Messages
+        </button>
+      </div>
+
+      {/* ── Right: post button + login ── */}
+      <div className="navbar-right">
+        <button className="nav-post-btn">
+          + Post a Listing
+        </button>
         <button
           className="shared-nav-link login"
           onClick={() => navigate("/login")}
@@ -81,6 +93,7 @@ function Navbar() {
           Log In
         </button>
       </div>
+
     </nav>
   );
 }

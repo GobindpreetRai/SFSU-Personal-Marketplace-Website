@@ -31,7 +31,27 @@ app.get('/', (req, res) => {
 
 app.use('/api', userRoutes);
 app.use('/api/listings', listingRoutes);
-app.use('/api/photos',photoRoutes);
+app.use('/api/photos', photoRoutes);
+
+// ── Live marketplace stats ──
+const pool = require('./database/database.js');
+app.get('/api/stats', async (req, res) => {
+  try {
+    const [[listingRow]] = await pool.query(
+      "SELECT COUNT(*) AS count FROM listings WHERE status = 'Active'"
+    );
+    const [[userRow]] = await pool.query(
+      "SELECT COUNT(*) AS count FROM users"
+    );
+    res.json({
+      listings: listingRow.count,
+      users: userRow.count,
+    });
+  } catch (err) {
+    console.error('[stats]', err);
+    res.status(500).json({ error: 'Server error' });
+  }
+});
 
 const PORT = 3000;
 app.listen(PORT, "0.0.0.0", () => console.log(`Server on ${PORT}`));

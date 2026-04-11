@@ -217,10 +217,10 @@ function Listings() {
         {/* ── Products Grid ── */}
         <main className="products-main">
           <div className="products-header">
+            <span className="products-count">{filtered.length} result{filtered.length !== 1 ? "s" : ""} {searchQuery ? `for "${searchQuery}"` : selectedCategory !== "All" ? `in "${selectedCategory}"` : ""}</span>
             <h2 className="products-title">
               {selectedCategory === "All" ? "ALL PRODUCTS" : selectedCategory.toUpperCase()}
             </h2>
-            <span className="products-count">{filtered.length} result{filtered.length !== 1 ? "s" : ""}</span>
           </div>
           <div className="products-grid">
             {filtered.length === 0 ? (
