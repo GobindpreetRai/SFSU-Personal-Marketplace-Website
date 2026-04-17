@@ -36,7 +36,7 @@ function Login() {
       const data = await response.json();
 
       if (response.ok) {
-        setUser(data);
+        setUser(data.user);
         navigate(returnTo, { replace: true });
       } else {
         setError(data.error || "Invalid email or password.");
