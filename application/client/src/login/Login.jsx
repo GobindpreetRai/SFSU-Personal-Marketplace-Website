@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
+import { setUser } from "../utils/auth";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import "./Login.css";
@@ -35,6 +36,7 @@ function Login() {
       const data = await response.json();
 
       if (response.ok) {
+        setUser(data);
         navigate(returnTo, { replace: true });
       } else {
         setError(data.error || "Invalid email or password.");

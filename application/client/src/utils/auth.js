@@ -1,10 +1,9 @@
-// Auth state is managed by the backend via session cookies.
-// Update getUser / isLoggedIn once the backend exposes a /api/me endpoint.
+const USER_KEY = "sfsu_user";
 
-export const getUser    = () => null;
-export const setUser    = () => {};
-export const clearUser  = () => {};
-export const isLoggedIn = () => false;
+export const getUser    = () => { try { return JSON.parse(localStorage.getItem(USER_KEY)); } catch { return null; } };
+export const setUser    = (user) => localStorage.setItem(USER_KEY, JSON.stringify(user));
+export const clearUser  = () => localStorage.removeItem(USER_KEY);
+export const isLoggedIn = () => getUser() !== null;
 
 export const goToLogin = (navigate, returnTo) =>
   navigate(`/login?returnTo=${encodeURIComponent(returnTo)}`);
