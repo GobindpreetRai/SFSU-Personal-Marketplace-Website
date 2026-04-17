@@ -1,4 +1,16 @@
 const userModel = require('../model/userModel.js');
+const crypto = require('crypto');
+
+function hashPassword(plaintext) {
+    const salt = crypto.randomBytes(16).toString('hex');
+    const hash = crypto.scryptSync(plaintext, salt, 64).toString('hex');
+    return {hash, salt};
+}
+
+function verifyPassword(plaintext, storedHash, storedSalt){
+    const hash = crypto.scryptSync(plaintext, storedSalt, 64).toString('hex');
+    return hash === storedHash;
+}
 
 async function register(req, res) {
   const { username, password, sfsu_email } = req.body;
@@ -32,7 +44,8 @@ async function register(req, res) {
       }
 
 try {
-    const [result] = await userModel.createUser(username, password, sfsu_email);
+    const { hash, salt } = hashPassword(password);
+    const [result] = await userModel.createUser(username, hash, salt, sfsu_email);
     return res.status(201).json({
     message:  'Registration successful.', 
     user_id:  result.insertId,
@@ -53,10 +66,15 @@ async function login(req,res) {
     }
 
     try {
-        const [rows] = await userModel.loginUser(sfsu_email,password);
+        const [rows] = await userModel.loginUser(sfsu_email);
         if (rows.length === 0) {
             //Query finds no matches
             return res.status(401).json({ error: "Invalid email or password." });
+        }
+        const user = rows[0];
+        const match = verifyPassword(password, user.password_hash, user.password_salt);
+        if (!match) {
+            return res.status(401).json({error: "Invalid email or password."});
         }
         return res.status(200).json({
         message: 'Login successful.',
