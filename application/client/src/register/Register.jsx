@@ -1,11 +1,13 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import "./Register.css";
 
 function Register() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const returnTo = searchParams.get("returnTo") || "/listings";
   const [username, setUsername] = useState("");
   const [sfsuEmail, setSfsuEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -49,7 +51,7 @@ function Register() {
       const data = await response.json();
 
       if (response.ok) {
-        navigate("/login");
+        navigate("/login", { replace: true });
       } else {
         setError(data.error || "Registration failed. Please try again.");
       }
@@ -64,6 +66,9 @@ function Register() {
     <div className="register-page">
       <Navbar />
 
+      <div className="page-back-row">
+        <button className="go-back-btn" onClick={() => navigate(-1)}>← Back</button>
+      </div>
       <div className="register-body">
         <div className="register-card">
           <h1 className="register-title">Sign Up</h1>
@@ -96,36 +101,34 @@ function Register() {
               <span className="register-hint">Use your @sfsu.edu email address</span>
             </div>
 
-            <div className="register-row">
-              <div className="register-field">
-                <label className="register-label">Password</label>
+            <div className="register-field">
+              <label className="register-label">Password</label>
+              <input
+                type={showPassword ? "text" : "password"}
+                className="register-input"
+                placeholder="Password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+            </div>
+
+            <div className="register-field">
+              <label className="register-label">Confirm Password</label>
+              <div className="password-wrapper">
                 <input
                   type={showPassword ? "text" : "password"}
                   className="register-input"
-                  placeholder="Password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Confirm Password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
                 />
-              </div>
-
-              <div className="register-field">
-                <label className="register-label">Confirm Password</label>
-                <div className="password-wrapper">
-                  <input
-                    type={showPassword ? "text" : "password"}
-                    className="register-input"
-                    placeholder="Confirm Password"
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                  />
-                  <button
-                    type="button"
-                    className="show-password-btn"
-                    onClick={() => setShowPassword(!showPassword)}
-                  >
-                    {showPassword ? "Hide" : "Show"}
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  className="show-password-btn"
+                  onClick={() => setShowPassword(!showPassword)}
+                >
+                  {showPassword ? "Hide" : "Show"}
+                </button>
               </div>
             </div>
 

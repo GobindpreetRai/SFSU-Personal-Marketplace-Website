@@ -5,6 +5,11 @@ import Listings from "./listings/Listings";
 import Login from "./login/Login";
 import Register from "./register/Register";
 import ListingDetail from "./listing/ListingDetail";
+import HowItWorks from "./pages/HowItWorks";
+import Support from "./pages/Support";
+import Contact from "./pages/Contact";
+import PostListing from "./postListing/PostListing";
+import MyAccount from "./myAccount/MyAccount";
 
 import Sofiene from "./about/members/sofiene.jsx";
 import Bruce from "./about/members/Bruce.jsx";
@@ -23,6 +28,12 @@ function App() {
       <Route path="/listings/:id" element={<ListingDetail />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
+
+      <Route path="/post-listing" element={<PostListing />} />
+      <Route path="/my-account" element={<MyAccount />} />
+      <Route path="/how-it-works" element={<HowItWorks />} />
+      <Route path="/support" element={<Support />} />
+      <Route path="/contact" element={<Contact />} />
 
       <Route path="/sofiene" element={<Sofiene />} />
       <Route path="/bruce" element={<Bruce />} />

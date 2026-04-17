@@ -1,0 +1,265 @@
+.mya-page {
+  min-height: 100vh;
+  background: #f3f3f8;
+  font-family: "Segoe UI", Arial, sans-serif;
+  display: flex;
+  flex-direction: column;
+}
+
+.mya-body {
+  flex: 1;
+  max-width: 980px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+/* ── Profile header ── */
+.mya-profile-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 2rem;
+  background: #fff;
+  border-radius: 16px;
+  padding: 2rem;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+}
+
+/* Avatar */
+.mya-avatar-wrap {
+  position: relative;
+  width: 110px;
+  height: 110px;
+  flex-shrink: 0;
+  cursor: pointer;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.12);
+}
+
+.mya-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.mya-avatar-placeholder {
+  width: 100%;
+  height: 100%;
+  background: #d0cfe8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.8rem;
+  font-weight: 800;
+  color: #5c5a8a;
+}
+
+.mya-avatar-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.42);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.6rem;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.mya-avatar-wrap:hover .mya-avatar-overlay {
+  opacity: 1;
+}
+
+/* Profile info */
+.mya-profile-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding-top: 0.3rem;
+}
+
+.mya-name {
+  font-size: 1.8rem;
+  font-weight: 800;
+  color: #1a1a1a;
+  margin: 0;
+}
+
+.mya-email {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.92rem;
+  color: #555;
+  margin: 0;
+}
+
+.mya-online-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #22c55e;
+  flex-shrink: 0;
+}
+
+.mya-edit-btn {
+  all: unset;
+  cursor: pointer;
+  background: #2d2a6e;
+  color: #fff;
+  font-size: 0.88rem;
+  font-weight: 700;
+  padding: 0.45rem 1.2rem;
+  border-radius: 7px;
+  margin-top: 0.3rem;
+  width: fit-content;
+  transition: background 0.2s ease;
+}
+
+.mya-edit-btn:hover { background: #3d3a8e; }
+
+.mya-edit-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.mya-edit-input {
+  border: 1.5px solid #2d2a6e;
+  border-radius: 7px;
+  padding: 0.45rem 0.8rem;
+  font-size: 1rem;
+  font-family: inherit;
+  outline: none;
+  color: #222;
+}
+
+.mya-save-btn {
+  all: unset;
+  cursor: pointer;
+  background: #2d2a6e;
+  color: #fff;
+  font-size: 0.88rem;
+  font-weight: 700;
+  padding: 0.45rem 1rem;
+  border-radius: 7px;
+  transition: background 0.2s;
+}
+.mya-save-btn:hover { background: #3d3a8e; }
+
+.mya-cancel-btn {
+  all: unset;
+  cursor: pointer;
+  color: #888;
+  font-size: 0.88rem;
+  padding: 0.45rem 0.6rem;
+  border-radius: 7px;
+  transition: color 0.2s;
+}
+.mya-cancel-btn:hover { color: #333; }
+
+.mya-saved-badge {
+  font-size: 0.82rem;
+  color: #16a34a;
+  font-weight: 600;
+}
+
+/* ── Main grid ── */
+.mya-grid {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+/* Cards shared */
+.mya-info-card,
+.mya-transactions {
+  background: #fff;
+  border-radius: 14px;
+  padding: 1.4rem 1.5rem;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+}
+
+.mya-card-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #333;
+  margin: 0 0 1rem;
+}
+
+/* Info rows */
+.mya-info-row {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-size: 0.88rem;
+  color: #555;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.mya-info-row:last-child { border-bottom: none; }
+
+.mya-info-icon { font-size: 1rem; flex-shrink: 0; }
+
+/* Stats row */
+.mya-stats-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.mya-stat-card {
+  background: #eef0fb;
+  border-radius: 14px;
+  padding: 1.2rem 1.3rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.mya-stat-card:hover { background: #e4e7f8; }
+
+.mya-stat-icon { font-size: 1.6rem; flex-shrink: 0; }
+
+.mya-stat-value {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #2d2a6e;
+  margin: 0;
+}
+
+.mya-stat-link {
+  font-size: 0.78rem;
+  color: #6b7280;
+  margin: 0.2rem 0 0;
+}
+
+/* Transactions */
+.mya-transactions {
+  margin-top: 0;
+}
+
+.mya-no-transactions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2rem;
+  color: #aaa;
+  gap: 0.5rem;
+}
+
+.mya-no-tx-icon { font-size: 2rem; }
+
+.mya-no-transactions p {
+  font-size: 0.88rem;
+  margin: 0;
+}

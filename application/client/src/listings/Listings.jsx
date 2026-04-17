@@ -118,21 +118,9 @@ function Listings() {
 
       <Navbar />
 
-      {/* ── Search Bar ── */}
-      <div className="listings-search-section">
-        <div className="search-bar">
-          <span className="search-icon">🔍</span>
-          <input
-            type="text"
-            placeholder="Search for textbooks, furniture, and more..."
-            className="search-input"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-          />
-          {searchQuery && (
-            <button className="search-clear" onClick={() => setSearchQuery("")}>✕</button>
-          )}
-        </div>
+      {/* ── Back button ── */}
+      <div className="listings-topbar">
+        <button className="go-back-btn" onClick={() => navigate(-1)}>← Back</button>
       </div>
 
       {/* ── Body ── */}

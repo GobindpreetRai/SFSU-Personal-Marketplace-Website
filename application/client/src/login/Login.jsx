@@ -1,11 +1,13 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import "./Login.css";
 
 function Login() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const returnTo = searchParams.get("returnTo") || "/listings";
   const [sfsuEmail, setSfsuEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -33,7 +35,7 @@ function Login() {
       const data = await response.json();
 
       if (response.ok) {
-        navigate("/listings");
+        navigate(returnTo, { replace: true });
       } else {
         setError(data.error || "Invalid email or password.");
       }
@@ -48,6 +50,9 @@ function Login() {
     <div className="login-page">
       <Navbar />
 
+      <div className="page-back-row">
+        <button className="go-back-btn" onClick={() => navigate(-1)}>← Back</button>
+      </div>
       <div className="login-body">
         <div className="login-card">
           <h1 className="login-title">Log In</h1>
@@ -108,7 +113,7 @@ function Login() {
 
           <p className="login-signup">
             Don't have an account?{" "}
-            <button className="signup-link" onClick={() => navigate("/register")}>
+            <button className="signup-link" onClick={() => navigate(`/register?returnTo=${encodeURIComponent(returnTo)}`)}>
               Sign Up
             </button>
           </p>

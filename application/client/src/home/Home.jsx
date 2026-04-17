@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { isLoggedIn, goToLogin } from "../utils/auth";
 
 import "./Home.css";
 import Navbar from "../components/Navbar";
@@ -10,14 +11,7 @@ import sfsuCampus from "./sfsuPic.webp";
 function Home() {
   const navigate = useNavigate();
   const [listings, setListings] = useState([]);
-  const [searchQuery, setSearchQuery] = useState("");
   const [stats, setStats] = useState({ listings: "...", users: "..." });
-
-  const handleSearch = () => {
-    if (searchQuery.trim()) {
-      navigate(`/listings?search=${encodeURIComponent(searchQuery.trim())}`);
-    }
-  };
 
   const homeCategories = [
     { label: "Textbooks",        navLabel: "Textbooks",       icon: "📚", sub: "Find study materials" },
@@ -47,11 +41,11 @@ function Home() {
         const response = await fetch("/api/listings");
         const data = await response.json();
         const items = (data.listings || []).slice(0, 6).map((item) => ({
-          id: item.listing_id,
-          title: item.title,
+          id:       item.listing_id,
+          title:    item.title,
           category: item.tags || "",
-          price: Number(item.price),
-          photo: null,
+          price:    Number(item.price),
+          photo:    item.photo || null,
         }));
 
         const withPhotos = await Promise.all(
@@ -99,24 +93,18 @@ function Home() {
               all within your campus community.
             </p>
 
-            <div className="hero-search-bar">
-              <span className="search-icon">🔍</span>
-              <input
-                type="text"
-                placeholder="Search for textbooks, furniture, electronics, and more..."
-                className="search-input"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && handleSearch()}
-              />
-              <button className="search-submit-btn" onClick={handleSearch}>Search</button>
-            </div>
+            <p className="hero-campus-line">
+              Your Campus, Your Community, Your Marketplace.
+            </p>
 
             <div className="hero-actions">
               <button className="hero-btn primary" onClick={() => navigate("/listings")}>
                 ⊞ Browse Listings
               </button>
-              <button className="hero-btn secondary">
+              <button
+                className="hero-btn secondary"
+                onClick={() => isLoggedIn() ? navigate("/post-listing") : goToLogin(navigate, "/post-listing")}
+              >
                 + Post an Item
               </button>
               <button className="hero-btn ghost">

@@ -142,12 +142,21 @@
   background: #3d3a8e;
 }
 
+/* "Your Campus…" tagline */
+.hero-campus-line {
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 1rem;
+  font-weight: 500;
+  font-style: italic;
+  margin: 0;
+  letter-spacing: 0.2px;
+}
+
 /* BUTTONS */
 .hero-actions {
   display: flex;
   gap: 0.8rem;
   flex-wrap: wrap;
-  margin-bottom: 2.5rem;
 }
 
 .hero-btn {

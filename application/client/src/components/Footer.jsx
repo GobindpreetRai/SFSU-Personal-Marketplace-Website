@@ -6,24 +6,35 @@ function Footer() {
 
   return (
     <footer className="shared-footer">
+
       <div className="shared-footer-col">
         <p className="shared-footer-heading">ABOUT US</p>
         <button className="shared-footer-link" onClick={() => navigate("/about")}>
           About
         </button>
       </div>
+
       <div className="shared-footer-col">
         <p className="shared-footer-heading">HOW IT WORKS</p>
-        <span className="shared-footer-link">Contents</span>
+        <button className="shared-footer-link" onClick={() => navigate("/how-it-works")}>
+          Contents
+        </button>
       </div>
+
       <div className="shared-footer-col">
         <p className="shared-footer-heading">SUPPORT</p>
-        <span className="shared-footer-link">Page</span>
+        <button className="shared-footer-link" onClick={() => navigate("/support")}>
+          Page
+        </button>
       </div>
+
       <div className="shared-footer-col">
         <p className="shared-footer-heading">SFSU COMMUNITY LINKS</p>
-        <span className="shared-footer-link">Contact</span>
+        <button className="shared-footer-link" onClick={() => navigate("/contact")}>
+          Contact
+        </button>
       </div>
+
     </footer>
   );
 }

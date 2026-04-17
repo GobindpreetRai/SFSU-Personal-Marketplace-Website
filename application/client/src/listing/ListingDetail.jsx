@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useLocation } from "react-router-dom";
+import { isLoggedIn, goToLogin } from "../utils/auth";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import "./ListingDetail.css";
@@ -7,6 +8,7 @@ import "./ListingDetail.css";
 function ListingDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const [listing, setListing] = useState(null);
   const [photos, setPhotos] = useState([]);
   const [activePhoto, setActivePhoto] = useState(0);
@@ -69,23 +71,16 @@ function ListingDetail() {
     </div>
   );
 
-  const activePhotoUrl = photos[activePhoto]
-    ? `/${photos[activePhoto].image_file_path}`
-    : null;
+  const resolvePhoto = (p) => p.url || (p.image_file_path ? `/${p.image_file_path}` : null);
+  const activePhotoUrl = photos[activePhoto] ? resolvePhoto(photos[activePhoto]) : null;
 
   return (
     <div className="detail-page">
       <Navbar />
 
-      {/* ── Breadcrumb ── */}
+      {/* ── Back button ── */}
       <div className="detail-breadcrumb">
-        <button onClick={() => navigate("/")}>Home</button>
-        <span>›</span>
-        <button onClick={() => navigate("/listings")}>
-          {listing.tags || "Category"}
-        </button>
-        <span>›</span>
-        <span>{listing.title}</span>
+        <button className="go-back-btn" onClick={() => navigate(-1)}>← Back</button>
       </div>
 
       {/* ── Main ── */}
@@ -105,7 +100,7 @@ function ListingDetail() {
               {photos.map((p, i) => (
                 <img
                   key={p.photo_id}
-                  src={`/${p.image_file_path}`}
+                  src={resolvePhoto(p)}
                   alt={`Photo ${i + 1}`}
                   className={`detail-thumb ${i === activePhoto ? "active" : ""}`}
                   onClick={() => setActivePhoto(i)}
@@ -144,47 +139,61 @@ function ListingDetail() {
             </div>
           </div>
 
-          <button className="message-seller-btn">
+          <button
+            className="message-seller-btn"
+            onClick={() => !isLoggedIn() && goToLogin(navigate, location.pathname)}
+          >
             💬 Message Seller
           </button>
 
           {/* ── Contact Form ── */}
           <div className="detail-contact">
             <h3 className="contact-title">CONTACT SELLER</h3>
-            <p className="contact-subtitle">
-              Send a message to the seller. Use this form to ask questions or
-              express your interest in the item.
-            </p>
 
-            {sent ? (
+            {!isLoggedIn() ? (
+              <div className="contact-auth-prompt">
+                <p>You need to be signed in to contact the seller.</p>
+                <button
+                  className="contact-signin-btn"
+                  onClick={() => goToLogin(navigate, location.pathname)}
+                >
+                  Sign In to Send a Message
+                </button>
+              </div>
+            ) : sent ? (
               <p className="contact-sent">✅ Message sent successfully!</p>
             ) : (
-              <form className="contact-form" onSubmit={handleSendMessage}>
-                <input
-                  type="text"
-                  className="contact-input"
-                  placeholder="Your Name"
-                  value={senderName}
-                  onChange={(e) => setSenderName(e.target.value)}
-                />
-                <input
-                  type="email"
-                  className="contact-input"
-                  placeholder="Your Email"
-                  value={senderEmail}
-                  onChange={(e) => setSenderEmail(e.target.value)}
-                />
-                <textarea
-                  className="contact-input contact-textarea"
-                  placeholder="Message"
-                  rows={4}
-                  value={message}
-                  onChange={(e) => setMessage(e.target.value)}
-                />
-                <button type="submit" className="contact-send-btn">
-                  Send Message
-                </button>
-              </form>
+              <>
+                <p className="contact-subtitle">
+                  Send a message to the seller. Ask questions or express your interest.
+                </p>
+                <form className="contact-form" onSubmit={handleSendMessage}>
+                  <input
+                    type="text"
+                    className="contact-input"
+                    placeholder="Your Name"
+                    value={senderName}
+                    onChange={(e) => setSenderName(e.target.value)}
+                  />
+                  <input
+                    type="email"
+                    className="contact-input"
+                    placeholder="Your Email"
+                    value={senderEmail}
+                    onChange={(e) => setSenderEmail(e.target.value)}
+                  />
+                  <textarea
+                    className="contact-input contact-textarea"
+                    placeholder="Message"
+                    rows={4}
+                    value={message}
+                    onChange={(e) => setMessage(e.target.value)}
+                  />
+                  <button type="submit" className="contact-send-btn">
+                    Send Message
+                  </button>
+                </form>
+              </>
             )}
           </div>
 
