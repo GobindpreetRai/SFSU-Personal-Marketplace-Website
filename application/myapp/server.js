@@ -4,9 +4,15 @@ const app = express();
 const cors = require('cors');
 app.use(cors());
 
+// packages for auth
+const session = require('express-session');
+const MySQLStoreFactory = require('express-mysql-session');
+
 const userRoutes = require('./api/routes');
 const listingRoutes = require('./api/listings');
 const photoRoutes = require('./api/photos');
+
+const pool = require('./database/database.js');
 
 app.use(express.json());
 const clientDistPath = path.join(
@@ -15,6 +21,31 @@ const clientDistPath = path.join(
   "client",
   "dist"
 );
+
+const MySQLStore = MySQLStoreFactory(session);
+const sessionStore = new MySQLStore(
+  {
+    createDatabaseTable: true,
+    schema: {
+      tableName: 'sessions'
+    }
+  },
+  pool
+);
+
+app.use(session({
+  key: 'sid',
+  secret: process.env.SESSIONS_SECRET,
+  store: sessionStore,
+  resave: false,
+  saveUninitialized: false,
+  cookie: {
+    httpOnly: true,
+    secure: true,      
+    sameSite: 'lax',
+    maxAge: 1000 * 60 * 60 * 24
+  }
+}));
 
 // Serve static assets (JS/CSS/images) from Vite build
 app.use(express.static(clientDistPath));
@@ -29,7 +60,6 @@ app.use('/api/listings', listingRoutes);
 app.use('/api/photos', photoRoutes);
 
 // ── Live marketplace stats ──
-const pool = require('./database/database.js');
 app.get('/api/stats', async (req, res) => {
   try {
     const [[listingRow]] = await pool.query(

@@ -43,20 +43,36 @@ async function register(req, res) {
         return res.status(409).json({ error: "Email or username already in use." });
       }
 
-try {
-    const { hash, salt } = hashPassword(password);
-    const [result] = await userModel.createUser(username, hash, salt, sfsu_email);
-    return res.status(201).json({
-    message:  'Registration successful.', 
-    user_id:  result.insertId,
-    username,
-    sfsu_email,
-    });
-}
-catch (err) {
-    console.error('[register]', err);
-    return res.status(500).json({ error: 'Server error. Please try again later.' });
-}
+    try {
+        const { hash, salt } = hashPassword(password);
+        const [result] = await userModel.createUser(username, hash, salt, sfsu_email);
+        // create cookie and include in response
+        req.session.regenerate((err) => {
+            if (err) {
+                console.error('[register session regenerate]', err);
+                return res.status(500).json({ error: 'Session error. Please try again later.' });
+            }
+
+            req.session.userId = result.insertId;
+            req.session.username = username;
+            req.session.sfsu_email = sfsu_email.toLowerCase();
+            req.session.check_role = 'USER'; // for now only users have registration thru api endpoint
+
+            return res.status(201).json({
+                message: 'Registration successful.',
+                user: {
+                    user_id: result.insertId,
+                    username,
+                    sfsu_email: sfsu_email.toLowerCase(),
+                    check_role: req.session.check_role
+                }
+            });
+        });
+    }
+    catch (err) {
+        console.error('[register]', err);
+        return res.status(500).json({ error: 'Server error. Please try again later.' });
+    }
 }
 
 async function login(req,res) {
@@ -76,14 +92,26 @@ async function login(req,res) {
         if (!match) {
             return res.status(401).json({error: "Invalid email or password."});
         }
-        return res.status(200).json({
-        message: 'Login successful.',
-        user: {
-        user: rows[0].user_id,
-        username: rows[0].username,
-        sfsu_email: rows[0].sfsu_email,
-        check_role: rows[0].check_role,
-        },
+        req.session.regenerate((err) => {
+            if (err) {
+                console.error('[login session regenerate]', err);
+                return res.status(500).json({ error: 'Session error. Please try again later.' });
+            }
+
+            req.session.userId = user.user_id;
+            req.session.username = user.username;
+            req.session.sfsu_email = user.sfsu_email;
+            req.session.check_role = user.check_role;
+
+            return res.status(200).json({
+                message: 'Login successful.',
+                user: {
+                    user_id: user.user_id,
+                    username: user.username,
+                    sfsu_email: user.sfsu_email,
+                    check_role: user.check_role
+                }
+            });
         });
     }
     catch (err) {
@@ -93,4 +121,17 @@ async function login(req,res) {
     }
 
 }
-module.exports = { register, login };
+
+function logout(req, res) {
+    req.session.destroy((err) => {
+        if (err) {
+            console.error('[logout]', err);
+            return res.status(500).json({ error: 'Logout failed.' });
+        }
+
+        res.clearCookie('sid');
+        return res.status(200).json({ message: 'Logout successful.' });
+    });
+}
+
+module.exports = { register, login, logout };
