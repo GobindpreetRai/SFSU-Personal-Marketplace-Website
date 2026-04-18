@@ -35,13 +35,13 @@ const sessionStore = new MySQLStore(
 
 app.use(session({
   key: 'sid',
-  secret: process.env.SESSIONS_SECRET,
+  secret: "googooGYATga",
   store: sessionStore,
   resave: false,
   saveUninitialized: false,
   cookie: {
     httpOnly: true,
-    secure: true,      
+    secure: false,      
     sameSite: 'lax',
     maxAge: 1000 * 60 * 60 * 24
   }
