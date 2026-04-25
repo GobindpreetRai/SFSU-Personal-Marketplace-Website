@@ -12,7 +12,6 @@ function Login() {
   const [sfsuEmail, setSfsuEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [rememberMe, setRememberMe] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -27,22 +26,24 @@ function Login() {
 
     setLoading(true);
     try {
-      const response = await fetch("/api/login", {
+      const res = await fetch("/api/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ sfsu_email: sfsuEmail, password }),
       });
 
-      const data = await response.json();
+      const data = await res.json();
 
-      if (response.ok) {
-        setUser(data.user);
-        navigate(returnTo, { replace: true });
-      } else {
-        setError(data.error || "Invalid email or password.");
+      if (!res.ok) {
+        setError(data.message || "Invalid email or password.");
+        return;
       }
-    } catch {
-      setError("Something went wrong. Please try again.");
+
+      setUser(data.user);
+      navigate(returnTo, { replace: true });
+    } catch (err) {
+      console.error(err);
+      setError("Could not connect to the server. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -94,22 +95,8 @@ function Login() {
               </div>
             </div>
 
-            <div className="login-options">
-              <label className="remember-me">
-                <input
-                  type="checkbox"
-                  checked={rememberMe}
-                  onChange={(e) => setRememberMe(e.target.checked)}
-                />
-                Remember me
-              </label>
-              <button type="button" className="forgot-password-btn">
-                Forgot password?
-              </button>
-            </div>
-
             <button type="submit" className="login-submit-btn" disabled={loading}>
-              {loading ? "Logging in..." : "Log In"}
+              {loading ? "Logging in…" : "Log In"}
             </button>
           </form>
 

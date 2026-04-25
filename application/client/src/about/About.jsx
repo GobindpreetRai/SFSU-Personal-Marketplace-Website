@@ -14,13 +14,13 @@ function About() {
   const navigate = useNavigate();
 
   const teamMembers = [
-    { name: "Sofiene", img: sofiene, route: "/sofiene" },
-    { name: "Bruce", img: Bruce, route: "/bruce" },
-    { name: "Jason", img: Jason, route: "/jason" },
-    { name: "Valentine", img: Valentine, route: "/valentine" },
-    { name: "Elton", img: Elton, route: "/elton" },
-    { name: "Gobindpreet", img: Gobindpreet, route: "/gobindpreet" },
-    { name: "Tayjon", img: Tayjon, route: "/tayjon" },
+    { name: "Sofiene",     role: "Front End Lead",  img: sofiene,     route: "/sofiene"     },
+    { name: "Bruce",       role: "Documentation",   img: Bruce,       route: "/bruce"       },
+    { name: "Jason",       role: "Github Lead",     img: Jason,       route: "/jason"       },
+    { name: "Valentine",   role: "Team Lead",       img: Valentine,   route: "/valentine"   },
+    { name: "Elton",       role: "Backend Lead",    img: Elton,       route: "/elton"       },
+    { name: "Gobindpreet", role: "Front End",       img: Gobindpreet, route: "/gobindpreet" },
+    { name: "Tayjon",      role: "Backend",         img: Tayjon,      route: "/tayjon"      },
   ];
 
   return (
@@ -37,6 +37,8 @@ function About() {
           <p className="about-meta">Spring 2026 • Section 01 • Team 09</p>
         </div>
 
+        <div className="about-accent-line" />
+
         <div className="team-grid">
           {teamMembers.map((member, index) => (
             <div
@@ -49,10 +51,23 @@ function About() {
                 alt={member.name}
                 className="team-photo"
               />
-              <span className="team-name">{member.name}</span>
+              <div className="team-name-row">
+                <span className="team-name">{member.name}</span>
+              </div>
+              <span className="team-role">{member.role}</span>
             </div>
           ))}
         </div>
+
+        {/* Bottom team banner */}
+        <div className="about-team-banner">
+          <span className="about-banner-icon">👥</span>
+          <div>
+            <p className="about-banner-title">Team 09</p>
+            <p className="about-banner-sub">Building great things together.</p>
+          </div>
+        </div>
+
       </div>
 
       <Footer />

@@ -1,0 +1,133 @@
+.myl-page {
+  min-height: 100vh;
+  background: #f3f3f8;
+  font-family: "Segoe UI", Arial, sans-serif;
+  display: flex;
+  flex-direction: column;
+}
+
+.myl-body {
+  flex: 1;
+  max-width: 1100px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.myl-topbar { display: flex; align-items: center; }
+
+.myl-back-btn {
+  all: unset;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #5b5bd6;
+  background: #f5f3ff;
+  border: 1.5px solid #c4b5fd;
+  padding: 0.38rem 0.9rem;
+  border-radius: 9px;
+  transition: background 0.15s, border-color 0.15s;
+}
+.myl-back-btn:hover { background: #ede9fe; border-color: #a78bfa; }
+
+.myl-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.myl-title { font-size: 1.6rem; font-weight: 800; color: #111; margin: 0; }
+.myl-subtitle { font-size: 0.88rem; color: #888; margin: 0.2rem 0 0; }
+
+.myl-post-btn {
+  all: unset;
+  cursor: pointer;
+  background: #f0b429;
+  color: #1a1a1a;
+  font-size: 0.88rem;
+  font-weight: 700;
+  padding: 0.55rem 1.3rem;
+  border-radius: 9px;
+  transition: background 0.2s;
+}
+.myl-post-btn:hover { background: #e0a520; }
+
+.myl-card {
+  background: #fff;
+  border-radius: 14px;
+  padding: 1.25rem 1.5rem;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+  overflow-x: auto;
+}
+
+.myl-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.87rem;
+}
+
+.myl-table thead tr { border-bottom: 1px solid #eee; }
+
+.myl-table th {
+  text-align: left;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #888;
+  padding: 0 0.75rem 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.myl-table td {
+  padding: 0.9rem 0.75rem;
+  border-bottom: 1px solid #f5f5f8;
+  vertical-align: middle;
+  color: #333;
+}
+.myl-table tbody tr:last-child td { border-bottom: none; }
+
+.myl-item-cell { display: flex; align-items: center; gap: 0.8rem; }
+
+.myl-img-placeholder {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  background: #e8e8f0;
+  flex-shrink: 0;
+}
+
+.myl-item-title { font-weight: 700; color: #111; }
+.myl-price { font-weight: 700; color: #111; }
+.myl-category { color: #666; }
+.myl-condition { color: #666; }
+.myl-views { color: #555; font-weight: 600; }
+.myl-date { color: #888; font-size: 0.83rem; }
+
+.myl-menu-btn {
+  all: unset;
+  cursor: pointer;
+  font-size: 1.2rem;
+  color: #999;
+  padding: 0.2rem 0.4rem;
+  border-radius: 5px;
+  transition: background 0.15s;
+}
+.myl-menu-btn:hover { background: #f0f0f5; }
+
+.myl-badge {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.25rem 0.65rem;
+  border-radius: 20px;
+  white-space: nowrap;
+}
+.myl-badge--active  { background: #dcfce7; color: #16a34a; }
+.myl-badge--sold    { background: #e0e7ff; color: #4338ca; }
+.myl-badge--pending { background: #fff7ed; color: #ea580c; }

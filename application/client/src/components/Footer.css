@@ -1,38 +1,58 @@
 /* ── Shared Footer ── */
 .shared-footer {
-  background: #1a1a1a;
+  background: #1e1b4b;
   color: #ccc;
   display: flex;
   justify-content: center;
-  gap: 4rem;
-  padding: 2rem;
+  align-items: center;
+  gap: 0;
+  padding: 1.6rem 2rem;
   margin-top: auto;
   flex-wrap: wrap;
 }
 
 .shared-footer-col {
   display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
+  align-items: center;
 }
 
-.shared-footer-heading {
-  font-size: 0.8rem;
-  font-weight: 800;
-  color: #ffffff;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  margin: 0 0 0.3rem 0;
+.shared-footer-col:not(:last-child)::after {
+  content: "";
+  display: inline-block;
+  width: 1px;
+  height: 1.1rem;
+  background: rgba(255,255,255,0.2);
+  margin: 0 1.8rem;
 }
 
 .shared-footer-link {
   all: unset;
   cursor: pointer;
-  font-size: 0.82rem;
-  color: #aaa;
+  font-size: 1rem;
+  font-weight: 600;
+  color: rgba(255,255,255,0.75);
+  letter-spacing: 0.01em;
   transition: color 0.2s ease;
+  position: relative;
+  padding-bottom: 2px;
+}
+
+.shared-footer-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 0;
+  height: 2px;
+  background: #f0b429;
+  transition: width 0.2s ease;
+  border-radius: 2px;
 }
 
 .shared-footer-link:hover {
   color: #ffffff;
+}
+
+.shared-footer-link:hover::after {
+  width: 100%;
 }

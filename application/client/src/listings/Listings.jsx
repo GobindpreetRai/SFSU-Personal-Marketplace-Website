@@ -18,225 +18,249 @@ const CATEGORIES = [
   "Appliances",
 ];
 
+const CONDITIONS = ["New", "Like New", "Good", "Used"];
+
 function Listings() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const [allListings, setAllListings] = useState([]);
-  const [sortBy, setSortBy] = useState("default");
-  const [priceRange, setPriceRange] = useState(1000);
-  const [listingType, setListingType] = useState("all");
-  const [selectedCategory, setSelectedCategory] = useState("All");
-  const [conditionNew, setConditionNew] = useState(false);
-  const [conditionUsed, setConditionUsed] = useState(false);
-  const [inStock, setInStock] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
+  const [allListings, setAllListings]               = useState([]);
+  const [loading, setLoading]                       = useState(true);
+  const [fetchError, setFetchError]                 = useState(false);
+  const [sortBy, setSortBy]                         = useState("default");
+  const [priceRange, setPriceRange]                 = useState(1000);
+  const [selectedCategory, setSelectedCategory]     = useState("All");
+  const [selectedConditions, setSelectedConditions] = useState([]);
+  const [searchQuery, setSearchQuery]               = useState("");
 
-  // Sync URL params → filter state whenever URL changes
   useEffect(() => {
-    const cat = searchParams.get("category");
+    const cat    = searchParams.get("category");
     const search = searchParams.get("search");
     setSelectedCategory(cat && CATEGORIES.includes(cat) ? cat : "All");
     setSearchQuery(search || "");
   }, [searchParams]);
 
   useEffect(() => {
-    const loadListings = async () => {
+    const fetchListings = async () => {
+      setLoading(true);
+      setFetchError(false);
       try {
-        const response = await fetch("/api/listings");
-        const data = await response.json();
-
-        const listings = (data.listings || []).map((item) => ({
-          id: item.listing_id,
-          title: item.title,
-          description: item.description,
-          price: Number(item.price),
-          condition: "Used",
-          category: item.tags || "",
-          photo: null,
+        const res = await fetch("/api/listings/");
+        if (!res.ok) throw new Error("Failed to fetch");
+        const data = await res.json();
+        const mapped = (data.listings || []).map((l) => ({
+          id:          l.listing_id,
+          title:       l.title,
+          description: l.description,
+          price:       Number(l.price),
+          condition:   l.condition || null,
+          category:    l.tags || "Uncategorized",
+          photo:       null,
         }));
-
-        // Fetch first photo for each listing in parallel
-        const withPhotos = await Promise.all(
-          listings.map(async (item) => {
-            try {
-              const res = await fetch(`/api/photos/${item.id}`);
-              if (res.ok) {
-                const photoData = await res.json();
-                const first = photoData.photos?.[0];
-                return { ...item, photo: first ? `/${first.image_file_path}` : null };
-              }
-            } catch {
-              // no photo
-            }
-            return item;
-          })
-        );
-
-        setAllListings(withPhotos);
-      } catch (error) {
-        console.error("Failed to fetch listings", error);
+        setAllListings(mapped);
+      } catch (err) {
+        console.error(err);
+        setFetchError(true);
+        setAllListings([]);
+      } finally {
+        setLoading(false);
       }
     };
-
-    loadListings();
+    fetchListings();
   }, []);
 
   const handleReset = () => {
     setSortBy("default");
     setPriceRange(1000);
-    setListingType("all");
     setSelectedCategory("All");
-    setConditionNew(false);
-    setConditionUsed(false);
-    setInStock(false);
+    setSelectedConditions([]);
     setSearchQuery("");
   };
 
+  const toggleCondition = (cond) =>
+    setSelectedConditions((prev) =>
+      prev.includes(cond) ? prev.filter((c) => c !== cond) : [...prev, cond]
+    );
+
   let filtered = allListings.filter((item) => {
     if (item.price > priceRange) return false;
-    if (conditionNew && !conditionUsed && item.condition !== "New") return false;
-    if (conditionUsed && !conditionNew && item.condition !== "Used") return false;
-    if (
-      selectedCategory !== "All" &&
-      !item.category.toLowerCase().includes(selectedCategory.toLowerCase())
-    )
-      return false;
-    if (
-      searchQuery &&
-      !item.title.toLowerCase().includes(searchQuery.toLowerCase()) &&
-      !item.description.toLowerCase().includes(searchQuery.toLowerCase())
-    )
-      return false;
+    if (selectedConditions.length > 0 && item.condition && !selectedConditions.includes(item.condition)) return false;
+    if (selectedCategory !== "All" && !item.category.toLowerCase().includes(selectedCategory.toLowerCase())) return false;
+    if (searchQuery && !item.title.toLowerCase().includes(searchQuery.toLowerCase()) && !item.description.toLowerCase().includes(searchQuery.toLowerCase())) return false;
     return true;
   });
 
   if (sortBy === "high-low") filtered = [...filtered].sort((a, b) => b.price - a.price);
   if (sortBy === "low-high") filtered = [...filtered].sort((a, b) => a.price - b.price);
 
-  return (
-    <div className="listings-page">
+  const headingText = selectedCategory === "All" ? "All Listings" : selectedCategory;
 
+  return (
+    <div className="gl-page">
       <Navbar />
 
-      {/* ── Back button ── */}
-      <div className="listings-topbar">
-        <button className="go-back-btn" onClick={() => navigate(-1)}>← Back</button>
-      </div>
+      <div className="gl-wrapper">
+        <div className="gl-topbar">
+          <button className="gl-back-btn" onClick={() => navigate(-1)}>‹ Back</button>
+        </div>
 
-      {/* ── Body ── */}
-      <div className="listings-body">
+        <div className="gl-layout">
 
-        {/* ── Sidebar Filters ── */}
-        <aside className="filters-sidebar">
-          <div className="filters-header">
-            <h2 className="filters-title">FILTER PRODUCTS</h2>
-            <button className="reset-btn" onClick={handleReset}>Reset</button>
-          </div>
-
-          <div className="filter-group">
-            <label className="filter-label">Category</label>
-            <select
-              className="filter-select"
-              value={selectedCategory}
-              onChange={(e) => setSelectedCategory(e.target.value)}
-            >
-              {CATEGORIES.map((cat) => (
-                <option key={cat} value={cat}>{cat}</option>
-              ))}
-            </select>
-          </div>
-
-          <div className="filter-group">
-            <label className="filter-label">Sort By</label>
-            <select className="filter-select" value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
-              <option value="default">Default</option>
-              <option value="high-low">Price: High to Low</option>
-              <option value="low-high">Price: Low to High</option>
-            </select>
-          </div>
-
-          <div className="filter-group">
-            <label className="filter-label">Max Price</label>
-            <input
-              type="range"
-              min={0}
-              max={1000}
-              value={priceRange}
-              onChange={(e) => setPriceRange(Number(e.target.value))}
-              className="price-slider"
-            />
-            <div className="price-range-labels">
-              <span>$0</span>
-              <span>${priceRange}</span>
+          {/* ── LEFT: Filter Sidebar ── */}
+          <aside className="gl-sidebar">
+            <div className="gl-filter-hdr">
+              <span className="gl-filter-hdr-title">Filter Products</span>
+              <button className="gl-reset-btn" onClick={handleReset}>Reset</button>
             </div>
-          </div>
 
-          <div className="filter-group">
-            <label className="filter-label">Listing Type</label>
-            <select className="filter-select" value={listingType} onChange={(e) => setListingType(e.target.value)}>
-              <option value="all">All</option>
-              <option value="sale">For Sale</option>
-              <option value="free">Free</option>
-            </select>
-          </div>
+            <div className="gl-filter-group">
+              <p className="gl-filter-label">🗂 Category</p>
+              <select
+                className="gl-filter-select"
+                value={selectedCategory}
+                onChange={(e) => setSelectedCategory(e.target.value)}
+              >
+                {CATEGORIES.map((cat) => (
+                  <option key={cat} value={cat}>{cat === "All" ? "All Categories" : cat}</option>
+                ))}
+              </select>
+            </div>
 
-          <div className="filter-group">
-            <label className="filter-label">Condition</label>
-            <label className="checkbox-label">
-              <input type="checkbox" checked={conditionNew} onChange={(e) => setConditionNew(e.target.checked)} />
-              New
-            </label>
-            <label className="checkbox-label">
-              <input type="checkbox" checked={conditionUsed} onChange={(e) => setConditionUsed(e.target.checked)} />
-              Used
-            </label>
-          </div>
+            <div className="gl-filter-divider" />
 
-          <div className="filter-group">
-            <label className="filter-label">Availability</label>
-            <label className="checkbox-label">
-              <input type="checkbox" checked={inStock} onChange={(e) => setInStock(e.target.checked)} />
-              In Stock
-            </label>
-          </div>
+            <div className="gl-filter-group">
+              <p className="gl-filter-label">💰 Max Price</p>
+              <input
+                type="range"
+                min={0}
+                max={1000}
+                value={priceRange}
+                onChange={(e) => setPriceRange(Number(e.target.value))}
+                className="gl-price-slider"
+              />
+              <div className="gl-price-labels">
+                <span>$0</span>
+                <span className="gl-price-current">${priceRange}{priceRange === 1000 ? "+" : ""}</span>
+                <span>$1000+</span>
+              </div>
+            </div>
 
-        </aside>
+            <div className="gl-filter-divider" />
 
-        {/* ── Products Grid ── */}
-        <main className="products-main">
-          <div className="products-header">
-            <span className="products-count">{filtered.length} result{filtered.length !== 1 ? "s" : ""} {searchQuery ? `for "${searchQuery}"` : selectedCategory !== "All" ? `in "${selectedCategory}"` : ""}</span>
-            <h2 className="products-title">
-              {selectedCategory === "All" ? "ALL PRODUCTS" : selectedCategory.toUpperCase()}
-            </h2>
-          </div>
-          <div className="products-grid">
-            {filtered.length === 0 ? (
-              <p className="no-results">No listings match your filters.</p>
-            ) : (
-              filtered.map((item) => (
-                <div className="product-card" key={item.id}>
-                  {item.photo ? (
-                    <img src={item.photo} alt={item.title} className="product-img" />
-                  ) : (
-                    <div className="product-img-placeholder">No Image</div>
-                  )}
-                  <h3 className="product-title">{item.title}</h3>
-                  <p className="product-category">{item.category || "Uncategorized"}</p>
-                  <div className="product-footer">
-                    <span className="product-price">${item.price.toFixed(2)}</span>
-                    <button className="details-btn" onClick={() => navigate(`/listings/${item.id}`)}>See Details &gt;</button>
-                  </div>
+            <div className="gl-filter-group">
+              <p className="gl-filter-label">✨ Condition</p>
+              {CONDITIONS.map((cond) => (
+                <label key={cond} className="gl-checkbox-label">
+                  <input
+                    type="checkbox"
+                    className="gl-checkbox"
+                    checked={selectedConditions.includes(cond)}
+                    onChange={() => toggleCondition(cond)}
+                  />
+                  {cond}
+                </label>
+              ))}
+            </div>
+
+            <div className="gl-filter-divider" />
+
+            <div className="gl-confidence-card">
+              <span className="gl-confidence-icon">🛡️</span>
+              <div>
+                <p className="gl-confidence-title">Buy with confidence</p>
+                <p className="gl-confidence-text">All listings are from verified SFSU students.</p>
+              </div>
+            </div>
+          </aside>
+
+          {/* ── RIGHT: Listings Content ── */}
+          <main className="gl-main">
+
+            {/* Header */}
+            <div className="gl-main-hdr">
+              <div className="gl-main-hdr-left">
+                <h2 className="gl-main-title">{headingText}</h2>
+                <p className="gl-main-subtitle">Find great items from fellow SFSU students.</p>
+                {!loading && !fetchError && (
+                  <span className="gl-result-count">
+                    {filtered.length} result{filtered.length !== 1 ? "s" : ""}
+                    {searchQuery ? ` for "${searchQuery}"` : ""}
+                  </span>
+                )}
+              </div>
+              <select
+                className="gl-sort-select"
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value)}
+              >
+                <option value="default">Sort: Default</option>
+                <option value="high-low">Price: High → Low</option>
+                <option value="low-high">Price: Low → High</option>
+              </select>
+            </div>
+
+            {/* Product grid */}
+            <div className="gl-grid">
+              {loading ? (
+                <div className="gl-empty">
+                  <span className="gl-empty-icon">⏳</span>
+                  <p className="gl-empty-title">Loading listings…</p>
                 </div>
-              ))
-            )}
-          </div>
-        </main>
+              ) : fetchError ? (
+                <div className="gl-empty">
+                  <span className="gl-empty-icon">⚠️</span>
+                  <p className="gl-empty-title">Could not load listings.</p>
+                  <p className="gl-empty-sub">Make sure the server is running and try again.</p>
+                </div>
+              ) : filtered.length === 0 ? (
+                <div className="gl-empty">
+                  <span className="gl-empty-icon">🔍</span>
+                  <p className="gl-empty-title">No listings match your filters.</p>
+                  <p className="gl-empty-sub">Try adjusting your filters or search terms.</p>
+                  <button className="gl-empty-reset" onClick={handleReset}>Clear all filters</button>
+                </div>
+              ) : (
+                filtered.map((item) => (
+                  <div className="gl-card" key={item.id}>
+                    <div className="gl-card-img-wrap">
+                      {item.photo
+                        ? <img src={item.photo} alt={item.title} className="gl-card-img" />
+                        : <div className="gl-card-img-placeholder"><span>📦</span><span>No Image</span></div>}
+                    </div>
+                    <div className="gl-card-body">
+                      <h3 className="gl-card-title">{item.title}</h3>
+                      <p className="gl-card-category">{item.category || "Uncategorized"}</p>
+                      {item.condition && (
+                        <span className={`gl-cond-badge gl-cond-badge--${item.condition.toLowerCase().replace(" ", "-")}`}>
+                          {item.condition}
+                        </span>
+                      )}
+                      <div className="gl-card-footer">
+                        <span className="gl-card-price">${item.price.toFixed(2)}</span>
+                        <div className="gl-card-actions">
+                          <button className="gl-msg-btn" onClick={() => navigate("/messages")} title="Message Seller">💬</button>
+                          <button className="gl-details-btn" onClick={() => navigate(`/listings/${item.id}`)}>View Details</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
 
+            {/* CTA */}
+            <div className="gl-cta">
+              <div className="gl-cta-text">
+                <h3 className="gl-cta-title">Don't see what you're looking for?</h3>
+                <p className="gl-cta-sub">Be the first to list it and help fellow students.</p>
+              </div>
+              <button className="gl-cta-btn" onClick={() => navigate("/post-listing")}>+ Add a Listing</button>
+            </div>
+
+          </main>
+        </div>
       </div>
 
       <Footer />
-
     </div>
   );
 }

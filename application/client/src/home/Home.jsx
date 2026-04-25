@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { isLoggedIn, goToLogin } from "../utils/auth";
 
 import "./Home.css";
@@ -10,6 +10,7 @@ import sfsuCampus from "./sfsuPic.webp";
 
 function Home() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [listings, setListings] = useState([]);
   const [stats, setStats] = useState({ listings: "...", users: "..." });
 
@@ -103,11 +104,14 @@ function Home() {
               </button>
               <button
                 className="hero-btn secondary"
-                onClick={() => isLoggedIn() ? navigate("/post-listing") : goToLogin(navigate, "/post-listing")}
+                onClick={() => isLoggedIn() ? navigate("/post-listing", { replace: location.pathname === "/post-listing" }) : goToLogin(navigate, "/post-listing")}
               >
                 + Post an Item
               </button>
-              <button className="hero-btn ghost">
+              <button
+                className="hero-btn ghost"
+                onClick={() => isLoggedIn() ? navigate("/messages") : goToLogin(navigate, "/messages")}
+              >
                 💬 Messages
               </button>
             </div>

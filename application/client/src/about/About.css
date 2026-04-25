@@ -44,6 +44,14 @@
   color: #888;
 }
 
+.about-accent-line {
+  width: 60px;
+  height: 3px;
+  background: #5b5bd6;
+  border-radius: 4px;
+  margin: -1.5rem auto 2.5rem;
+}
+
 /* ── Team Grid ── */
 .team-grid {
   display: grid;
@@ -81,12 +89,73 @@
   background-color: #f0f0f0;
 }
 
+.team-name-row {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.55rem;
+}
+
+.team-mail-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  background: #ede9fe;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  color: #5b5bd6;
+  flex-shrink: 0;
+}
+
 .team-name {
-  display: block;
-  margin-top: 0.4rem;
-  font-size: 1rem;
-  font-weight: 700;
+  font-size: 0.95rem;
+  font-weight: 800;
   color: #1a1a1a;
   text-transform: uppercase;
   letter-spacing: 0.5px;
+}
+
+.team-role {
+  display: inline-block;
+  margin-top: 0.45rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #3730a3;
+  background: #ede9fe;
+  padding: 0.22rem 0.75rem;
+  border-radius: 20px;
+}
+
+/* ── Bottom team banner ── */
+.about-team-banner {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  background: #f0eeff;
+  border: 1px solid #ddd8f8;
+  border-radius: 14px;
+  padding: 1.1rem 1.8rem;
+  margin-top: 2.5rem;
+  max-width: 480px;
+  width: 100%;
+}
+
+.about-banner-icon {
+  font-size: 1.6rem;
+  flex-shrink: 0;
+}
+
+.about-banner-title {
+  font-size: 1rem;
+  font-weight: 800;
+  color: #1e1b4b;
+  margin: 0;
+}
+
+.about-banner-sub {
+  font-size: 0.83rem;
+  color: #666;
+  margin: 0.15rem 0 0;
 }

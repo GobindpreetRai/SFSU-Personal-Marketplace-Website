@@ -10,6 +10,10 @@ import Support from "./pages/Support";
 import Contact from "./pages/Contact";
 import PostListing from "./postListing/PostListing";
 import MyAccount from "./myAccount/MyAccount";
+import MyListings from "./myListings/MyListings";
+import Reviews from "./reviews/Reviews";
+import Messages from "./messages/Messages";
+import AllTransactions from "./transactions/AllTransactions";
 
 import Sofiene from "./about/members/sofiene.jsx";
 import Bruce from "./about/members/Bruce.jsx";
@@ -31,6 +35,10 @@ function App() {
 
       <Route path="/post-listing" element={<PostListing />} />
       <Route path="/my-account" element={<MyAccount />} />
+      <Route path="/my-listings" element={<MyListings />} />
+      <Route path="/reviews" element={<Reviews />} />
+      <Route path="/messages" element={<Messages />} />
+      <Route path="/transactions" element={<AllTransactions />} />
       <Route path="/how-it-works" element={<HowItWorks />} />
       <Route path="/support" element={<Support />} />
       <Route path="/contact" element={<Contact />} />

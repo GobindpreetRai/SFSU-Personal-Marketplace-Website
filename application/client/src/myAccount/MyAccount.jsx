@@ -4,24 +4,131 @@ import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import { getUser, setUser, isLoggedIn, goToLogin } from "../utils/auth";
 import "./MyAccount.css";
+import imgCalBook    from "./calBook.jpeg";
+import imgDeskLamp   from "./deskLamp.jpg";
+import imgMiniFridge from "./MiniFridge.jpeg";
+import imgHeadphones from "./Headphones.jpg";
 
-const MEMBER_SINCE = "January 2026";
+const MOCK_TRANSACTIONS = [
+  { id: 1, title: "Calculus Textbook",   subtitle: "with John Doe",     type: "Bought", price: 35.00, date: "Apr 18, 2026", status: "Completed",      photo: imgCalBook    },
+  { id: 2, title: "Desk Lamp",           subtitle: "with Jane Smith",    type: "Sold",   price: 12.00, date: "Apr 15, 2026", status: "Completed",      photo: imgDeskLamp   },
+  { id: 3, title: "Mini Fridge",         subtitle: "with Mike Johnson",  type: "Bought", price: 80.00, date: "Apr 10, 2026", status: "Pending Pickup", photo: imgMiniFridge },
+  { id: 4, title: "Wireless Headphones", subtitle: "with Sarah Lee",     type: "Sold",   price: 45.00, date: "Apr 8, 2026",  status: "Completed",      photo: imgHeadphones },
+];
+
+const ACTIVE_LISTINGS_COUNT = 3;
+const REVIEWS_COUNT         = 4;
+const MESSAGES_COUNT        = 3;
+
+function TypeBadge({ type }) {
+  return <span className={`mya-badge mya-badge--${type === "Bought" ? "bought" : "sold"}`}>{type}</span>;
+}
+function StatusBadge({ status }) {
+  const cls = status === "Completed" ? "completed" : "pending";
+  return <span className={`mya-badge mya-badge--${cls}`}>{status}</span>;
+}
+
+function TxMenu({ txId, openId, setOpenId }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const close = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpenId(null); };
+    document.addEventListener("mousedown", close);
+    return () => document.removeEventListener("mousedown", close);
+  }, [setOpenId]);
+
+  return (
+    <div className="mya-tx-menu-wrap" ref={ref}>
+      <button className="mya-tx-menu" onClick={() => setOpenId(openId === txId ? null : txId)}>⋮</button>
+      {openId === txId && (
+        <div className="mya-tx-dropdown">
+          <button className="mya-tx-drop-item">👁 View Details</button>
+          <button className="mya-tx-drop-item">💬 Message Seller</button>
+          <button className="mya-tx-drop-item mya-tx-drop-item--danger">🚩 Report Issue</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function SellingTipsModal({ onClose }) {
+  return (
+    <div className="mya-modal-overlay" onClick={onClose}>
+      <div className="mya-modal mya-tips-modal" onClick={(e) => e.stopPropagation()}>
+        <h2 className="mya-modal-title">💡 Selling Tips</h2>
+        <p className="mya-tips-modal-intro">Use these tips to sell your items faster on SFSU Marketplace.</p>
+        <ul className="mya-tips-modal-list">
+          <li>
+            <span className="mya-tips-modal-icon">📸</span>
+            <div>
+              <strong>Use high-quality photos</strong>
+              <p>Take clear pictures from multiple angles in good lighting. Buyers trust listings with real photos.</p>
+            </div>
+          </li>
+          <li>
+            <span className="mya-tips-modal-icon">✍️</span>
+            <div>
+              <strong>Write a detailed description</strong>
+              <p>Mention the condition, age, brand, and any defects. Honest listings get more responses.</p>
+            </div>
+          </li>
+          <li>
+            <span className="mya-tips-modal-icon">💬</span>
+            <div>
+              <strong>Respond quickly to buyers</strong>
+              <p>Replying within a few hours shows you're serious. Slow responses lose buyers to other listings.</p>
+            </div>
+          </li>
+          <li>
+            <span className="mya-tips-modal-icon">🏷️</span>
+            <div>
+              <strong>Price competitively</strong>
+              <p>Check similar listings before pricing. A fair price gets your item sold faster.</p>
+            </div>
+          </li>
+        </ul>
+        <button className="mya-tips-modal-close" onClick={onClose}>Got it!</button>
+      </div>
+    </div>
+  );
+}
 
 function MyAccount() {
   const navigate = useNavigate();
   const fileRef  = useRef(null);
 
-  const [user, setLocalUser]    = useState(getUser());
-  const [editing, setEditing]   = useState(false);
-  const [username, setUsername] = useState(user?.username || "");
-  const [saved, setSaved]       = useState(false);
-
-  const photo   = user?.photoUrl || null;
-  const initial = (user?.username || user?.email || "U")[0].toUpperCase();
+  const [user, setLocalUser]                  = useState(getUser());
+  const [showModal, setShowModal]             = useState(false);
+  const [showTipsModal, setShowTipsModal]     = useState(false);
+  const [editName, setEditName]               = useState("");
+  const [editEmail, setEditEmail]             = useState("");
+  const [editMemberSince, setEditMemberSince] = useState("");
+  const [saved, setSaved]                     = useState(false);
+  const [openMenu, setOpenMenu]               = useState(null);
 
   useEffect(() => {
     if (!isLoggedIn()) goToLogin(navigate, "/my-account");
   }, [navigate]);
+
+  const openModal = () => {
+    setEditName(user?.username || "");
+    setEditEmail(user?.sfsu_email || user?.email || "");
+    setEditMemberSince(user?.memberSince || "January 2026");
+    setShowModal(true);
+  };
+
+  const handleSave = () => {
+    const updated = {
+      ...user,
+      username:    editName.trim()        || user?.username,
+      sfsu_email:  editEmail.trim()       || user?.sfsu_email,
+      memberSince: editMemberSince.trim() || "January 2026",
+    };
+    setUser(updated);
+    setLocalUser(updated);
+    setShowModal(false);
+    setSaved(true);
+    setTimeout(() => setSaved(false), 2500);
+  };
 
   const handlePhotoChange = (e) => {
     const file = e.target.files[0];
@@ -35,117 +142,258 @@ function MyAccount() {
     reader.readAsDataURL(file);
   };
 
-  const handleSave = () => {
-    const updated = { ...user, username: username.trim() || user?.username };
-    setUser(updated);
-    setLocalUser(updated);
-    setEditing(false);
-    setSaved(true);
-    setTimeout(() => setSaved(false), 2500);
-  };
-
   if (!user) return null;
 
-  const displayName = user.username || user.email?.split("@")[0] || "Student";
-  const email       = user.email || "";
+  const displayName = user.username || "Student";
+  const email       = user.sfsu_email || user.email || "";
+  const memberSince = user.memberSince || "January 2026";
+  const initial     = displayName[0].toUpperCase();
+  const photo       = user.photoUrl || null;
 
   return (
     <div className="mya-page">
       <Navbar />
 
-      <div className="mya-body">
-
-        {/* ── Profile header ── */}
-        <div className="mya-profile-header">
-          <div className="mya-avatar-wrap" onClick={() => fileRef.current.click()}>
-            {photo
-              ? <img src={photo} alt="profile" className="mya-avatar-img" />
-              : <div className="mya-avatar-placeholder">{initial}</div>}
-            <div className="mya-avatar-overlay">📷</div>
-            <input ref={fileRef} type="file" accept="image/*" hidden onChange={handlePhotoChange} />
-          </div>
-
-          <div className="mya-profile-info">
-            {editing ? (
-              <div className="mya-edit-row">
-                <input
-                  className="mya-edit-input"
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  placeholder="Username"
-                  autoFocus
-                />
-                <button className="mya-save-btn" onClick={handleSave}>Save</button>
-                <button className="mya-cancel-btn" onClick={() => setEditing(false)}>Cancel</button>
-              </div>
-            ) : (
-              <h1 className="mya-name">{displayName}</h1>
-            )}
-            <p className="mya-email">
-              <span className="mya-online-dot" />
-              {email}
-            </p>
-            {saved && <span className="mya-saved-badge">✅ Saved!</span>}
-            <button className="mya-edit-btn" onClick={() => setEditing(true)}>
-              Edit Profile
-            </button>
+      {/* ── Edit Profile Modal ── */}
+      {showModal && (
+        <div className="mya-modal-overlay" onClick={() => setShowModal(false)}>
+          <div className="mya-modal" onClick={(e) => e.stopPropagation()}>
+            <h2 className="mya-modal-title">Edit Profile</h2>
+            <label className="mya-modal-label">Full Name</label>
+            <input className="mya-modal-input" value={editName} onChange={(e) => setEditName(e.target.value)} />
+            <label className="mya-modal-label">Email</label>
+            <input className="mya-modal-input" value={editEmail} onChange={(e) => setEditEmail(e.target.value)} />
+            <label className="mya-modal-label">Member Since</label>
+            <input className="mya-modal-input" value={editMemberSince} onChange={(e) => setEditMemberSince(e.target.value)} placeholder="e.g. January 2026" />
+            <div className="mya-modal-actions">
+              <button className="mya-modal-save" onClick={handleSave}>Save Changes</button>
+              <button className="mya-modal-cancel" onClick={() => setShowModal(false)}>Cancel</button>
+            </div>
           </div>
         </div>
+      )}
 
-        {/* ── Main grid ── */}
-        <div className="mya-grid">
+      {/* ── Selling Tips Modal ── */}
+      {showTipsModal && <SellingTipsModal onClose={() => setShowTipsModal(false)} />}
 
-          {/* ── Left column ── */}
-          <div className="mya-left">
-            <div className="mya-info-card">
-              <h3 className="mya-card-title">User Information</h3>
+      <div className="mya-body">
+
+        <div className="mya-topbar">
+          <button className="mya-back-btn" onClick={() => navigate(-1)}>‹ Back</button>
+        </div>
+
+        {/* ── Hero Profile Card ── */}
+        <div className="mya-hero-card">
+          <div className="mya-hero-band" />
+          <div className="mya-hero-body">
+
+            <div className="mya-hero-avatar-wrap" onClick={() => fileRef.current.click()}>
+              {photo
+                ? <img src={photo} alt="profile" className="mya-avatar-img" />
+                : <div className="mya-avatar-placeholder">{initial}</div>}
+              <div className="mya-avatar-overlay">📷</div>
+              <input ref={fileRef} type="file" accept="image/*" hidden onChange={handlePhotoChange} />
+            </div>
+
+            <div className="mya-hero-center">
+              <h1 className="mya-display-name">{displayName}</h1>
+              <span className="mya-student-badge">SFSU Student</span>
+              <div className="mya-online-row">
+                <span className="mya-online-dot" />
+                <span className="mya-online-label">Online</span>
+              </div>
+              {saved && <span className="mya-saved-badge">✅ Saved!</span>}
+              <button className="mya-edit-profile-btn" onClick={openModal}>✏ Edit Profile</button>
+            </div>
+
+            <div className="mya-hero-info">
               <div className="mya-info-row">
-                <span className="mya-info-icon">🌐</span>
-                <span>SF State</span>
+                <span className="mya-info-icon">✉️</span>
+                <div>
+                  <p className="mya-info-label">Email</p>
+                  <p className="mya-info-value">{email}</p>
+                </div>
+              </div>
+              <div className="mya-info-row">
+                <span className="mya-info-icon">📍</span>
+                <div>
+                  <p className="mya-info-label">Location</p>
+                  <p className="mya-info-value">San Francisco, CA</p>
+                </div>
               </div>
               <div className="mya-info-row">
                 <span className="mya-info-icon">📅</span>
-                <span>Member since: &nbsp;<strong>{MEMBER_SINCE}</strong></span>
+                <div>
+                  <p className="mya-info-label">Member Since</p>
+                  <p className="mya-info-value">{memberSince}</p>
+                </div>
               </div>
               <div className="mya-info-row">
-                <span className="mya-info-icon">✉️</span>
-                <span>{email}</span>
-              </div>
-            </div>
-          </div>
-
-          {/* ── Right column ── */}
-          <div className="mya-right">
-
-            {/* Stats row */}
-            <div className="mya-stats-row">
-              <div className="mya-stat-card" onClick={() => navigate("/my-listings")}>
-                <span className="mya-stat-icon">📢</span>
+                <span className="mya-info-icon">🪪</span>
                 <div>
-                  <p className="mya-stat-value">0 Active Listings</p>
-                  <p className="mya-stat-link">View my listings ›</p>
+                  <p className="mya-info-label">SFSU ID</p>
+                  <p className="mya-info-value">924567890</p>
                 </div>
-              </div>
-              <div className="mya-stat-card">
-                <span className="mya-stat-icon">✉️</span>
-                <div>
-                  <p className="mya-stat-value">0 Unread Messages</p>
-                  <p className="mya-stat-link">View my inbox ›</p>
-                </div>
-              </div>
-            </div>
-
-            {/* Recent Transactions */}
-            <div className="mya-transactions">
-              <h3 className="mya-card-title">Recent Transactions</h3>
-              <div className="mya-no-transactions">
-                <span className="mya-no-tx-icon">🧾</span>
-                <p>No transactions yet.</p>
               </div>
             </div>
 
           </div>
         </div>
+
+        {/* ── Stats Grid (3 cards) ── */}
+        <div className="mya-stats-grid">
+          <div className="mya-stat-card" onClick={() => navigate("/my-listings")}>
+            <div className="mya-stat-icon-wrap mya-stat-icon-wrap--purple">🏷️</div>
+            <p className="mya-stat-num">{ACTIVE_LISTINGS_COUNT}</p>
+            <p className="mya-stat-label">Active Listings</p>
+            <p className="mya-stat-link">View my listings →</p>
+          </div>
+          <div className="mya-stat-card" onClick={() => navigate("/reviews")}>
+            <div className="mya-stat-icon-wrap mya-stat-icon-wrap--yellow">⭐</div>
+            <p className="mya-stat-num">{REVIEWS_COUNT}</p>
+            <p className="mya-stat-label">Reviews Received</p>
+            <p className="mya-stat-link">View reviews →</p>
+          </div>
+          <div className="mya-stat-card" onClick={() => navigate("/messages")}>
+            <div className="mya-stat-icon-wrap mya-stat-icon-wrap--teal">💬</div>
+            <p className="mya-stat-num">{MESSAGES_COUNT}</p>
+            <p className="mya-stat-label">Messages</p>
+            <p className="mya-stat-link">View messages →</p>
+          </div>
+        </div>
+
+        {/* ── Two-column main ── */}
+        <div className="mya-main">
+
+          {/* ── Left sidebar ── */}
+          <aside className="mya-sidebar">
+
+            {/* Seller Performance */}
+            <div className="mya-seller-card">
+              <h3 className="mya-section-title">
+                <span className="mya-section-icon">📈</span> Seller Performance
+              </h3>
+
+              <div className="mya-insight-row">
+                <div className="mya-insight-icon-label">
+                  <span>✅</span>
+                  <span className="mya-insight-key">Verified SFSU Email</span>
+                </div>
+                <span className="mya-verified-chip">Verified</span>
+              </div>
+              <div className="mya-insight-row">
+                <div className="mya-insight-icon-label">
+                  <span>⏱</span>
+                  <span className="mya-insight-key">Response Time</span>
+                </div>
+                <span className="mya-insight-val">Typically within an hour</span>
+              </div>
+              <div className="mya-insight-row">
+                <div className="mya-insight-icon-label">
+                  <span>📦</span>
+                  <span className="mya-insight-key">Items Sold</span>
+                </div>
+                <span className="mya-insight-val">5</span>
+              </div>
+              <div className="mya-insight-row">
+                <div className="mya-insight-icon-label">
+                  <span>⭐</span>
+                  <span className="mya-insight-key">Positive Ratings</span>
+                </div>
+                <span className="mya-insight-val">4</span>
+              </div>
+            </div>
+
+            {/* Want to sell faster? */}
+            <div className="mya-tips-card">
+              <div className="mya-tips-card-content">
+                <div className="mya-tips-text">
+                  <h3 className="mya-tips-heading">Want to sell faster?</h3>
+                  <p className="mya-tips-desc">Add clear photos, detailed descriptions, and respond quickly to buyers.</p>
+                  <button className="mya-tips-btn" onClick={() => setShowTipsModal(true)}>
+                    ⚙ View Selling Tips
+                  </button>
+                </div>
+                <div className="mya-tips-illustration" aria-hidden="true">
+                  <div className="mya-tips-bars">
+                    <div className="mya-tips-bar" style={{ height: "35%" }} />
+                    <div className="mya-tips-bar" style={{ height: "58%" }} />
+                    <div className="mya-tips-bar" style={{ height: "78%" }} />
+                    <div className="mya-tips-bar" style={{ height: "100%" }} />
+                  </div>
+                  <span className="mya-tips-plant">🌱</span>
+                </div>
+              </div>
+            </div>
+
+          </aside>
+
+          {/* ── Recent Transactions ── */}
+          <div className="mya-content">
+            <div className="mya-tx-card">
+              <div className="mya-tx-header">
+                <h3 className="mya-section-title">Recent Transactions</h3>
+                <button className="mya-tx-view-all" onClick={() => navigate("/transactions")}>
+                  View all transactions →
+                </button>
+              </div>
+
+              <table className="mya-tx-table">
+                <thead>
+                  <tr>
+                    <th>Item</th>
+                    <th>Type</th>
+                    <th>Price</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {MOCK_TRANSACTIONS.map((tx) => (
+                    <tr key={tx.id}>
+                      <td>
+                        <div className="mya-tx-item-cell">
+                          {tx.photo
+                            ? <img src={tx.photo} alt={tx.title} className="mya-tx-img" />
+                            : <div className="mya-tx-img-placeholder" />}
+                          <div>
+                            <p className="mya-tx-item-title">{tx.title}</p>
+                            <p className="mya-tx-item-sub">{tx.subtitle}</p>
+                          </div>
+                        </div>
+                      </td>
+                      <td><TypeBadge type={tx.type} /></td>
+                      <td className="mya-tx-price">${tx.price.toFixed(2)}</td>
+                      <td className="mya-tx-date">{tx.date}</td>
+                      <td><StatusBadge status={tx.status} /></td>
+                      <td><TxMenu txId={tx.id} openId={openMenu} setOpenId={setOpenMenu} /></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+
+              <div className="mya-tx-footer">
+                🕐 Showing your {MOCK_TRANSACTIONS.length} most recent transactions
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* ── Trust Banner ── */}
+        <div className="mya-trust-banner">
+          <div className="mya-trust-left">
+            <div className="mya-trust-icon-wrap">
+              <span>🔒</span>
+            </div>
+            <div>
+              <p className="mya-trust-title">Safe. Local. For SFSU Students.</p>
+              <p className="mya-trust-sub">Buy and sell with confidence in our campus community.</p>
+            </div>
+          </div>
+          <div className="mya-trust-shield">🛡️</div>
+        </div>
+
       </div>
 
       <Footer />

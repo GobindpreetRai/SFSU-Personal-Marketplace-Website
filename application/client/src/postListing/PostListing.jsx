@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
@@ -6,85 +6,508 @@ import { isLoggedIn, goToLogin } from "../utils/auth";
 import "./PostListing.css";
 
 const CATEGORIES = [
-  "Textbooks",
-  "Dorm Furniture",
-  "Electronics",
-  "Daily Needs",
-  "Bicycles",
-  "Clothing",
-  "Sports & Outdoors",
-  "Musical Instruments",
-  "Study & Office",
-  "Appliances",
+  "Textbooks","Dorm Furniture","Electronics","Daily Needs",
+  "Bicycles","Clothing","Sports & Outdoors","Musical Instruments",
+  "Study & Office","Appliances",
 ];
 
-function PostListing() {
-  const navigate = useNavigate();
+const LOCATIONS = [
+  "San Francisco, CA (SFSU Campus)",
+  "San Francisco, CA (Off Campus)",
+  "Daly City, CA",
+  "South San Francisco, CA",
+];
 
-  const [title, setTitle]           = useState("");
-  const [category, setCategory]     = useState("");
-  const [price, setPrice]           = useState("");
-  const [condition, setCondition]   = useState("Used");
-  const [description, setDescription] = useState("");
-  const [photos, setPhotos]         = useState([]);
-  const [previews, setPreviews]     = useState([]);
-  const [loading, setLoading]       = useState(false);
-  const [error, setError]           = useState("");
+const CONDITIONS  = ["New", "Like New", "Good", "Used"];
+const STEP_LABELS = [
+  { label: "Item Details",     desc: "Add the basics about your item." },
+  { label: "Photos",           desc: "Add photos of your item." },
+  { label: "Review & Publish", desc: "Review and publish your listing." },
+];
 
-  // Guard: redirect to login if not signed in
-  useEffect(() => {
-    if (!isLoggedIn()) {
-      goToLogin(navigate, "/post-listing");
-    }
-  }, [navigate]);
+/* ── Selling Guidelines Modal ── */
+function GuidelinesModal({ onClose }) {
+  return (
+    <div className="gl-overlay" onClick={onClose}>
+      <div className="gl-modal" onClick={(e) => e.stopPropagation()}>
+        <div className="gl-header">
+          <h3 className="gl-title">📘 Selling Guidelines</h3>
+          <button className="gl-close" onClick={onClose}>✕</button>
+        </div>
+        <div className="gl-body">
 
-  const handlePhotos = (e) => {
-    const files = Array.from(e.target.files);
-    setPhotos(files);
-    setPreviews(files.map((f) => URL.createObjectURL(f)));
-  };
+          <div className="gl-section">
+            <p className="gl-section-title">✅ What you can sell</p>
+            <ul className="gl-list">
+              <li>Textbooks and course materials</li>
+              <li>Electronics in working condition</li>
+              <li>Dorm furniture and household items</li>
+              <li>Clothing, bikes, musical instruments</li>
+              <li>Study supplies and stationery</li>
+            </ul>
+          </div>
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setError("");
+          <div className="gl-section">
+            <p className="gl-section-title">🚫 What's not allowed</p>
+            <ul className="gl-list">
+              <li>Illegal items or controlled substances</li>
+              <li>Counterfeit or stolen goods</li>
+              <li>Weapons or dangerous materials</li>
+              <li>Digital goods, accounts, or licenses</li>
+            </ul>
+          </div>
 
-    if (!title.trim() || !category || !price || !description.trim()) {
+          <div className="gl-section">
+            <p className="gl-section-title">💡 Tips for a great listing</p>
+            <ul className="gl-list">
+              <li>Use clear, well-lit photos from multiple angles</li>
+              <li>Write an honest and detailed description</li>
+              <li>Price fairly — check similar listings first</li>
+              <li>Respond to buyers promptly</li>
+              <li>Meet in a public place on campus for pickup</li>
+            </ul>
+          </div>
+
+          <div className="gl-section">
+            <p className="gl-section-title">🤝 Community standards</p>
+            <ul className="gl-list">
+              <li>Be honest about item condition</li>
+              <li>Honor agreed prices and meetup times</li>
+              <li>Treat all buyers and sellers respectfully</li>
+            </ul>
+          </div>
+
+        </div>
+        <div className="gl-footer">
+          <button className="gl-got-it" onClick={onClose}>Got it!</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ── Sidebar ── */
+function Sidebar({ step, onOpenGuidelines }) {
+  return (
+    <aside className="pl-sidebar">
+      <h2 className="pl-sidebar-title">Post a Listing</h2>
+      <p className="pl-sidebar-sub">Create a clear listing to sell faster to SFSU students.</p>
+
+      <div className="pl-steps">
+        {STEP_LABELS.map((s, i) => {
+          const n      = i + 1;
+          const done   = n < step;
+          const active = n === step;
+          return (
+            <div key={n} className={`pl-step ${active ? "pl-step--active" : done ? "pl-step--done" : ""}`}>
+              <div className="pl-step-circle">{done ? "✓" : n}</div>
+              <div>
+                <p className="pl-step-label">{s.label}</p>
+                <p className="pl-step-desc">{s.desc}</p>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Step 1 — help card */}
+      {step === 1 && (
+        <div className="pl-help-card">
+          <span className="pl-help-icon">📘</span>
+          <div>
+            <p className="pl-help-title">Need help?</p>
+            <p className="pl-help-link" onClick={onOpenGuidelines}>View our selling guidelines</p>
+          </div>
+        </div>
+      )}
+
+      {/* Step 2 — photo tips */}
+      {step === 2 && (
+        <div className="pl-sidebar-extra">
+          <div className="pl-sidebar-tips-card">
+            <p className="pl-tips-title">📷 Photo Tips</p>
+            {["Use good lighting", "Show all angles", "Focus on details", "Avoid blurry photos"].map((t) => (
+              <p key={t} className="pl-tip-item">✔ {t}</p>
+            ))}
+            <p className="pl-tips-link">View photo guidelines</p>
+          </div>
+        </div>
+      )}
+
+      {/* Step 3 — almost there + checklist */}
+      {step === 3 && (
+        <div className="pl-sidebar-extra">
+          <div className="pl-sidebar-almost-card">
+            <span className="pl-almost-icon">📣</span>
+            <p className="pl-almost-title">Almost there!</p>
+            <p className="pl-almost-sub">Review your listing before publishing. You can edit anything before it goes live.</p>
+          </div>
+          <div className="pl-sidebar-checklist">
+            <p className="pl-checklist-title">Before you publish</p>
+            {["Double-check your price", "Make sure your photos are clear", "Be honest about condition"].map((t) => (
+              <p key={t} className="pl-checklist-item">✔ {t}</p>
+            ))}
+          </div>
+        </div>
+      )}
+    </aside>
+  );
+}
+
+/* ── Step 1: Item Details ── */
+function StepItemDetails({ form, setForm, onNext }) {
+  const [error, setError] = useState("");
+
+  const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
+
+  const handleNext = () => {
+    if (!form.title.trim() || !form.category || !form.price || !form.description.trim()) {
       setError("Please fill in all required fields.");
       return;
     }
-    if (Number(price) < 0) {
-      setError("Price cannot be negative.");
-      return;
-    }
+    if (Number(form.price) < 0) { setError("Price cannot be negative."); return; }
+    setError("");
+    onNext();
+  };
 
+  return (
+    <div className="pl-content">
+      <div className="pl-section-header">
+        <span className="pl-section-icon">📋</span>
+        <div>
+          <h3 className="pl-section-title">Item Details</h3>
+        </div>
+      </div>
+
+      {error && <div className="pl-error">{error}</div>}
+
+      {/* Title */}
+      <div className="pl-field">
+        <label className="pl-label">Title <span className="pl-req">*</span></label>
+        <div className="pl-input-wrap">
+          <input
+            className="pl-input"
+            placeholder="e.g. Calculus Textbook, Desk Lamp, MacBook Pro 2021"
+            value={form.title}
+            onChange={set("title")}
+            maxLength={100}
+          />
+          <span className="pl-char-count">{form.title.length}/100</span>
+        </div>
+      </div>
+
+      {/* Category + Condition */}
+      <div className="pl-row">
+        <div className="pl-field">
+          <label className="pl-label">Category <span className="pl-req">*</span></label>
+          <select className="pl-select" value={form.category} onChange={set("category")}>
+            <option value="">Select a category</option>
+            {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+          </select>
+        </div>
+        <div className="pl-field">
+          <label className="pl-label">Condition <span className="pl-req">*</span></label>
+          <div className="pl-condition-row">
+            {CONDITIONS.map((c) => (
+              <button
+                key={c}
+                type="button"
+                className={`pl-condition-btn ${form.condition === c ? "pl-condition-btn--active" : ""}`}
+                onClick={() => setForm((f) => ({ ...f, condition: c }))}
+              >
+                {c}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Price */}
+      <div className="pl-row pl-row--half">
+        <div className="pl-field">
+          <label className="pl-label">Price <span className="pl-req">*</span></label>
+          <div className="pl-price-wrap">
+            <span className="pl-price-symbol">$</span>
+            <input
+              type="number"
+              className="pl-input pl-price-input"
+              placeholder="0.00"
+              min="0"
+              step="0.01"
+              value={form.price}
+              onChange={set("price")}
+            />
+          </div>
+        </div>
+        <div className="pl-fair-price-tip">
+          <span className="pl-tip-icon">📍</span>
+          <div>
+            <p className="pl-tip-title">Set a fair price</p>
+            <p className="pl-tip-sub">Check similar listings to help price your item competitively.</p>
+          </div>
+        </div>
+      </div>
+
+      {/* Description */}
+      <div className="pl-field">
+        <label className="pl-label">Description <span className="pl-req">*</span></label>
+        <div className="pl-input-wrap">
+          <textarea
+            className="pl-input pl-textarea"
+            placeholder="Describe the item — include details like brand, model, age, condition, and why you're selling it."
+            rows={5}
+            value={form.description}
+            onChange={set("description")}
+            maxLength={1000}
+          />
+          <span className="pl-char-count">{form.description.length}/1000</span>
+        </div>
+      </div>
+
+      {/* Location */}
+      <div className="pl-field">
+        <label className="pl-label">Location <span className="pl-req">*</span></label>
+        <div className="pl-location-wrap">
+          <span className="pl-location-icon">📍</span>
+          <select className="pl-select pl-location-select" value={form.location} onChange={set("location")}>
+            {LOCATIONS.map((l) => <option key={l} value={l}>{l}</option>)}
+          </select>
+        </div>
+        <p className="pl-hint">Buyers will see your general location, not your exact address.</p>
+      </div>
+
+      {/* Preferences */}
+      <div className="pl-field">
+        <label className="pl-label pl-label--optional">✦ Preferences <span className="pl-optional">(Optional)</span></label>
+        <div className="pl-row">
+          <div className="pl-field">
+            <label className="pl-label pl-label--sm">Availability</label>
+            <select className="pl-select" value={form.availability} onChange={set("availability")}>
+              <option value="">Select availability</option>
+              <option value="Weekdays (Mornings)">Weekdays (Mornings)</option>
+              <option value="Weekdays (Afternoons)">Weekdays (Afternoons)</option>
+              <option value="Weekends">Weekends</option>
+              <option value="Flexible">Flexible</option>
+            </select>
+          </div>
+          <div className="pl-field">
+            <label className="pl-label pl-label--sm">Preferred Contact Method</label>
+            <select className="pl-select" value={form.contactMethod} onChange={set("contactMethod")}>
+              <option value="">Select preferred method</option>
+              <option value="Chat in App">Chat in App</option>
+              <option value="Email">Email</option>
+              <option value="Phone">Phone</option>
+            </select>
+          </div>
+        </div>
+        <label className="pl-checkbox-label">
+          <input
+            type="checkbox"
+            checked={form.acceptTrades}
+            onChange={(e) => setForm((f) => ({ ...f, acceptTrades: e.target.checked }))}
+          />
+          <span>
+            <strong>Accept trades</strong>
+            <span className="pl-checkbox-sub">Allow others to offer item trades.</span>
+          </span>
+        </label>
+      </div>
+
+      {/* Actions */}
+      <div className="pl-actions">
+        <button type="button" className="pl-draft-btn">Save Draft</button>
+        <button type="button" className="pl-next-btn" onClick={handleNext}>
+          Next: Add Photos →
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/* ── Step 2: Photos ── */
+function StepPhotos({ photos, setPhotos, previews, setPreviews, onNext, onBack }) {
+  const [dragging, setDragging] = useState(false);
+  const inputRef = useRef(null);
+
+  const addFiles = useCallback((files) => {
+    const arr = Array.from(files).slice(0, 10 - photos.length);
+    if (!arr.length) return;
+    setPhotos((p) => [...p, ...arr]);
+    setPreviews((p) => [...p, ...arr.map((f) => URL.createObjectURL(f))]);
+  }, [photos.length, setPhotos, setPreviews]);
+
+  const removePhoto = (i) => {
+    setPhotos((p) => p.filter((_, idx) => idx !== i));
+    setPreviews((p) => p.filter((_, idx) => idx !== i));
+  };
+
+  const onDrop = (e) => {
+    e.preventDefault();
+    setDragging(false);
+    addFiles(e.dataTransfer.files);
+  };
+
+  return (
+    <div className="pl-content">
+      <div className="pl-section-header">
+        <span className="pl-section-icon">🖼️</span>
+        <div>
+          <h3 className="pl-section-title">Photos</h3>
+          <p className="pl-section-sub">Add clear photos to attract more buyers.</p>
+        </div>
+      </div>
+
+      <div
+        className={`pl-drop-zone ${dragging ? "pl-drop-zone--over" : ""}`}
+        onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
+        onDragLeave={() => setDragging(false)}
+        onDrop={onDrop}
+        onClick={() => inputRef.current.click()}
+      >
+        <input
+          ref={inputRef}
+          type="file"
+          accept="image/*"
+          multiple
+          hidden
+          onChange={(e) => addFiles(e.target.files)}
+        />
+        <span className="pl-drop-icon">🖼️</span>
+        <p className="pl-drop-title">Upload Photos</p>
+        <p className="pl-drop-sub">Drag and drop or click to browse<br />PNG, JPG up to 10MB each</p>
+      </div>
+
+      {previews.length > 0 && (
+        <div className="pl-photo-grid">
+          {previews.map((src, i) => (
+            <div className="pl-photo-thumb-wrap" key={i}>
+              <img src={src} alt={`Photo ${i + 1}`} className="pl-photo-thumb" />
+              <button className="pl-photo-remove" onClick={() => removePhoto(i)}>✕</button>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {previews.length > 0 && (
+        <p className="pl-photo-count">You've added {previews.length} of 10 photos</p>
+      )}
+
+      <div className="pl-actions">
+        <button type="button" className="pl-back-btn" onClick={onBack}>← Back</button>
+        <button type="button" className="pl-next-btn" onClick={onNext}>
+          Next: Review &amp; Publish →
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/* ── Step 3: Review & Publish ── */
+function StepReview({ form, previews, onBack, onPublish, loading, error }) {
+  return (
+    <div className="pl-content">
+      <div className="pl-section-header">
+        <span className="pl-section-icon">🚀</span>
+        <div>
+          <h3 className="pl-section-title">Review &amp; Publish</h3>
+          <p className="pl-section-sub">Make sure everything looks good before publishing.</p>
+        </div>
+      </div>
+
+      {error && <div className="pl-error">{error}</div>}
+
+      <div className="pl-preview-card">
+        <div className="pl-preview-header">
+          <span className="pl-preview-label">Listing Preview</span>
+          <button className="pl-preview-edit" onClick={onBack}>Edit</button>
+        </div>
+        <div className="pl-preview-body">
+          <div className="pl-preview-img">
+            {previews[0]
+              ? <img src={previews[0]} alt="preview" className="pl-preview-photo" />
+              : <div className="pl-preview-no-photo">No Photo</div>}
+          </div>
+          <div className="pl-preview-info">
+            <p className="pl-preview-title">{form.title || "Untitled"}</p>
+            <p className="pl-preview-price">${Number(form.price || 0).toFixed(2)}</p>
+            <p className="pl-preview-condition">{form.condition}</p>
+            <p className="pl-preview-location">📍 {form.location}</p>
+            <p className="pl-preview-desc">{form.description}</p>
+          </div>
+          <div className="pl-preview-meta">
+            {[
+              ["Category",       form.category || "—"],
+              ["Condition",      form.condition],
+              ["Availability",   form.availability  || "Not set"],
+              ["Contact Method", form.contactMethod || "Not set"],
+              ["Accept Trades",  form.acceptTrades ? "Yes" : "No"],
+            ].map(([k, v]) => (
+              <div className="pl-meta-row" key={k}>
+                <span className="pl-meta-key">{k}</span>
+                <span className="pl-meta-val">{v}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="pl-actions">
+        <button type="button" className="pl-back-btn" onClick={onBack}>← Back</button>
+        <button type="button" className="pl-publish-btn" onClick={onPublish} disabled={loading}>
+          {loading ? "Publishing..." : "🌐 Publish Listing"}
+        </button>
+      </div>
+
+      <p className="pl-publish-note">Your listing will be visible to SFSU students after publishing.</p>
+    </div>
+  );
+}
+
+/* ── Main component ── */
+function PostListing() {
+  const navigate = useNavigate();
+  const [step, setStep] = useState(1);
+  const [showGuidelines, setShowGuidelines] = useState(false);
+
+  const [form, setForm] = useState({
+    title: "", category: "", condition: "Used", price: "",
+    description: "", location: LOCATIONS[0],
+    availability: "", contactMethod: "", acceptTrades: false,
+  });
+
+  const [photos,   setPhotos]   = useState([]);
+  const [previews, setPreviews] = useState([]);
+  const [loading,  setLoading]  = useState(false);
+  const [error,    setError]    = useState("");
+
+  useEffect(() => {
+    if (!isLoggedIn()) goToLogin(navigate, "/post-listing");
+  }, [navigate]);
+
+  const handlePublish = async () => {
+    setError("");
     setLoading(true);
     try {
       const res = await fetch("/api/listings", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          title:       title.trim(),
-          description: description.trim(),
-          price:       Number(price),
-          tags:        category,
-          condition,
+          title:       form.title.trim(),
+          description: form.description.trim(),
+          price:       Number(form.price),
+          tags:        form.category,
+          condition:   form.condition,
         }),
       });
 
       const data = await res.json();
-
-      if (!res.ok) {
-        setError(data.error || "Failed to create listing. Please try again.");
-        return;
-      }
+      if (!res.ok) { setError(data.error || "Failed to create listing."); return; }
 
       const listingId = data.listing_id || data.id;
-
-      // Upload photos if any
       if (photos.length > 0 && listingId) {
-        const formData = new FormData();
-        photos.forEach((f) => formData.append("photos", f));
-        await fetch(`/api/photos/${listingId}`, { method: "POST", body: formData });
+        const fd = new FormData();
+        photos.forEach((f) => fd.append("photos", f));
+        await fetch(`/api/photos/${listingId}`, { method: "POST", body: fd });
       }
 
       navigate(`/listings/${listingId}`);
@@ -96,135 +519,43 @@ function PostListing() {
   };
 
   return (
-    <div className="post-page">
+    <div className="pl-page">
       <Navbar />
-
-      <div className="page-back-row">
-        <button className="go-back-btn" onClick={() => navigate(-1)}>← Back</button>
-      </div>
-
-      <div className="post-body">
-        <div className="post-card">
-          <h1 className="post-title">Post a Listing</h1>
-          <p className="post-subtitle">Fill in the details below to list your item for sale.</p>
-
-          {error && <div className="post-error">{error}</div>}
-
-          <form className="post-form" onSubmit={handleSubmit}>
-
-            {/* Title */}
-            <div className="post-field">
-              <label className="post-label">Title <span className="required">*</span></label>
-              <input
-                type="text"
-                className="post-input"
-                placeholder="e.g. Biology Textbook, MacBook Pro 2021"
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                maxLength={120}
-              />
-            </div>
-
-            {/* Category + Condition row */}
-            <div className="post-row">
-              <div className="post-field">
-                <label className="post-label">Category <span className="required">*</span></label>
-                <select
-                  className="post-input post-select"
-                  value={category}
-                  onChange={(e) => setCategory(e.target.value)}
-                >
-                  <option value="">Select a category</option>
-                  {CATEGORIES.map((c) => (
-                    <option key={c} value={c}>{c}</option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="post-field">
-                <label className="post-label">Condition <span className="required">*</span></label>
-                <div className="post-condition-btns">
-                  {["New", "Like New", "Good", "Used"].map((c) => (
-                    <button
-                      key={c}
-                      type="button"
-                      className={`condition-btn ${condition === c ? "active" : ""}`}
-                      onClick={() => setCondition(c)}
-                    >
-                      {c}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            {/* Price */}
-            <div className="post-field post-field-half">
-              <label className="post-label">Price ($) <span className="required">*</span></label>
-              <div className="post-price-wrap">
-                <span className="price-symbol">$</span>
-                <input
-                  type="number"
-                  className="post-input post-price-input"
-                  placeholder="0.00"
-                  min="0"
-                  step="0.01"
-                  value={price}
-                  onChange={(e) => setPrice(e.target.value)}
-                />
-              </div>
-            </div>
-
-            {/* Description */}
-            <div className="post-field">
-              <label className="post-label">Description <span className="required">*</span></label>
-              <textarea
-                className="post-input post-textarea"
-                placeholder="Describe the item — include details like brand, model, age, and why you're selling it."
-                rows={5}
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                maxLength={1000}
-              />
-              <span className="post-char-count">{description.length}/1000</span>
-            </div>
-
-            {/* Photos */}
-            <div className="post-field">
-              <label className="post-label">Photos</label>
-              <label className="post-photo-drop">
-                <input
-                  type="file"
-                  accept="image/*"
-                  multiple
-                  className="post-photo-input"
-                  onChange={handlePhotos}
-                />
-                <span className="post-photo-icon">📷</span>
-                <span className="post-photo-text">
-                  {photos.length > 0
-                    ? `${photos.length} photo${photos.length > 1 ? "s" : ""} selected`
-                    : "Click to upload photos"}
-                </span>
-              </label>
-
-              {previews.length > 0 && (
-                <div className="post-photo-previews">
-                  {previews.map((src, i) => (
-                    <img key={i} src={src} alt={`Preview ${i + 1}`} className="post-photo-thumb" />
-                  ))}
-                </div>
-              )}
-            </div>
-
-            <button type="submit" className="post-submit-btn" disabled={loading}>
-              {loading ? "Posting..." : "Post Listing"}
-            </button>
-
-          </form>
+      {showGuidelines && <GuidelinesModal onClose={() => setShowGuidelines(false)} />}
+      <div className="pl-topbar">
+        <button className="pl-nav-back" onClick={() => navigate(-1)}>
+          <span className="pl-nav-back-arrow">‹</span> Back
+        </button>
+        <div className="pl-breadcrumb">
+          <span className="pl-breadcrumb-root" onClick={() => navigate("/my-account")}>My Account</span>
+          <span className="pl-breadcrumb-sep">›</span>
+          <span className="pl-breadcrumb-current">Post a Listing</span>
         </div>
       </div>
+      <div className="pl-body">
+        <Sidebar step={step} onOpenGuidelines={() => setShowGuidelines(true)} />
 
+        {step === 1 && (
+          <StepItemDetails form={form} setForm={setForm} onNext={() => setStep(2)} />
+        )}
+        {step === 2 && (
+          <StepPhotos
+            photos={photos} setPhotos={setPhotos}
+            previews={previews} setPreviews={setPreviews}
+            onNext={() => setStep(3)}
+            onBack={() => setStep(1)}
+          />
+        )}
+        {step === 3 && (
+          <StepReview
+            form={form} previews={previews}
+            onBack={() => setStep(2)}
+            onPublish={handlePublish}
+            loading={loading}
+            error={error}
+          />
+        )}
+      </div>
       <Footer />
     </div>
   );

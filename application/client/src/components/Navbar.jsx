@@ -29,8 +29,10 @@ function Navbar() {
     return () => document.removeEventListener("mousedown", close);
   }, []);
 
-  const handleSearch = () =>
-    navigate(query.trim() ? `/listings?search=${encodeURIComponent(query.trim())}` : "/listings");
+  const handleSearch = () => {
+    const path = query.trim() ? `/listings?search=${encodeURIComponent(query.trim())}` : "/listings";
+    navigate(path, { replace: location.pathname === "/listings" });
+  };
 
   const handleLogout = () => { clearUser(); setAvatarOpen(false); navigate("/"); };
 
@@ -60,7 +62,10 @@ function Navbar() {
           />
           <button className="navbar-search-btn" onClick={handleSearch}>Search</button>
         </div>
-        <button className="navbar-browse-btn" onClick={() => navigate("/listings")}>
+        <button
+          className="navbar-browse-btn"
+          onClick={() => navigate("/listings", { replace: location.pathname === "/listings" })}
+        >
           Browse All
         </button>
       </div>
@@ -76,7 +81,7 @@ function Navbar() {
               My Listings
             </button>
             <div className="navbar-divider" />
-            <button className="navbar-add-btn" onClick={() => navigate("/post-listing")}>
+            <button className="navbar-add-btn" onClick={() => navigate("/post-listing", { replace: location.pathname === "/post-listing" })}>
               + Add a Listing
             </button>
 
