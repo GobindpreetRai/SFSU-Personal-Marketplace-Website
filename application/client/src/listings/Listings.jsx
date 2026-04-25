@@ -47,15 +47,29 @@ function Listings() {
         const res = await fetch("/api/listings/");
         if (!res.ok) throw new Error("Failed to fetch");
         const data = await res.json();
-        const mapped = (data.listings || []).map((l) => ({
-          id:          l.listing_id,
-          title:       l.title,
-          description: l.description,
-          price:       Number(l.price),
-          condition:   l.condition || null,
-          category:    l.tags || "Uncategorized",
-          photo:       null,
-        }));
+        const listings = data.listings || [];
+
+        const photoResults = await Promise.all(
+          listings.map((l) =>
+            fetch(`/api/photos/${l.listing_id}`)
+              .then((r) => r.ok ? r.json() : { photos: [] })
+              .catch(() => ({ photos: [] }))
+          )
+        );
+
+        const mapped = listings.map((l, i) => {
+          const firstPhoto = photoResults[i]?.photos?.[0];
+          const photoUrl = firstPhoto?.image_file_path ? `/${firstPhoto.image_file_path}` : null;
+          return {
+            id:          l.listing_id,
+            title:       l.title,
+            description: l.description,
+            price:       Number(l.price),
+            condition:   l.condition || null,
+            category:    l.tags || "Uncategorized",
+            photo:       photoUrl,
+          };
+        });
         setAllListings(mapped);
       } catch (err) {
         console.error(err);

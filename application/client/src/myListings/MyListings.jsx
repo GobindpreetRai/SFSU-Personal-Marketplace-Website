@@ -20,7 +20,6 @@ function StatusBadge({ status }) {
 
 function MyListings() {
   const navigate = useNavigate();
-  const location = useLocation();
 
   useEffect(() => {
     if (!isLoggedIn()) goToLogin(navigate, "/my-listings");
@@ -42,7 +41,7 @@ function MyListings() {
             <h1 className="myl-title">My Listings</h1>
             <p className="myl-subtitle">{active} active listing{active !== 1 ? "s" : ""}</p>
           </div>
-          <button className="myl-post-btn" onClick={() => navigate("/post-listing", { replace: location.pathname === "/post-listing" })}>+ Add a Listing</button>
+          <button className="myl-post-btn" onClick={() => navigate("/post-listing")}>+ Add a Listing</button>
         </div>
 
         <div className="myl-card">
