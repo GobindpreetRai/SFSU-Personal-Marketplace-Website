@@ -10,6 +10,10 @@ router.post('/register',userController.register);
 
 router.post('/login',userController.login);
 
+router.post('/logout', userController.logout);
+
+router.get('/verify', userController.verify);
+
 module.exports = router;
 
 

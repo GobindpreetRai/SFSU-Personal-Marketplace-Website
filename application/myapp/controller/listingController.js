@@ -59,4 +59,30 @@ async function idSearch(req, res){
   }
 }
 
-module.exports = {viewListing, search, idSearch}
+// async function createListing(req, res) {
+//   const { seller_id, title, description, tags, price, condition } = req.body;
+
+//   if (!seller_id || !title || !description || !price) {
+//     return res.status(400).json({ error: 'seller_id, title, description, and price are required.' });
+//   }
+
+//   try {
+//     const [result] = await listingModel.createListing(seller_id, title, description, tags || null, price, condition || 'Good');
+//     return res.status(201).json({
+//       message: 'Listing created successfully.',
+//       listing_id: result.insertId,
+//       seller_id,
+//       title,
+//       description,
+//       tags: tags || null,
+//       price,
+//       condition,
+//       status: 'Active'
+//     });
+//   } catch (err) {
+//     console.error('[createListing]', err);
+//     return res.status(500).json({ error: 'Server error. Please try again later.' });
+//   }
+// }
+
+    module.exports = {viewListing, search, idSearch}//, createListing}

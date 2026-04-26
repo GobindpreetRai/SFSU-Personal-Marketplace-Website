@@ -27,4 +27,27 @@ async function loginUser(sfsu_email) {
   );
 }
 
-module.exports = { createUser, duplicateCheck, loginUser };
+// Save verification token to user row
+async function saveVerificationToken(user_id, token) {
+  return pool.query(
+    "UPDATE users SET verification_token = ? WHERE user_id = ?",
+    [token, user_id]
+  );
+}
+
+// Find user by token and mark as verified
+async function verifyUserToken(token) {
+  return pool.query(
+    "SELECT user_id FROM users WHERE verification_token = ?",
+    [token]
+  );
+}
+
+async function markVerified(user_id) {
+  return pool.query(
+    "UPDATE users SET verified = 1, verification_token = NULL WHERE user_id = ?",
+    [user_id]
+  );
+}
+
+module.exports = { createUser, duplicateCheck, loginUser, saveVerificationToken, verifyUserToken, markVerified };

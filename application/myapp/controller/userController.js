@@ -1,6 +1,16 @@
 const userModel = require('../model/userModel.js');
 const crypto = require('crypto');
 
+const nodemailer = require('nodemailer');
+
+const transporter = nodemailer.createTransport({
+  service: 'gmail',
+  auth: {
+    user: process.env.EMAIL_USER,
+    pass: process.env.EMAIL_PASS
+  }
+});
+
 function hashPassword(plaintext) {
     const salt = crypto.randomBytes(16).toString('hex');
     const hash = crypto.scryptSync(plaintext, salt, 64).toString('hex');
@@ -46,6 +56,26 @@ async function register(req, res) {
     try {
         const { hash, salt } = hashPassword(password);
         const [result] = await userModel.createUser(username, hash, salt, sfsu_email);
+
+            // Generate verification token
+            const token = crypto.randomBytes(32).toString('hex');
+            await userModel.saveVerificationToken(result.insertId, token);
+
+            // Send verification email
+            const verifyUrl = `http://54.177.182.16:3000/api/verify?token=${token}`;
+            await transporter.sendMail({
+            from: process.env.EMAIL_USER,
+            to: sfsu_email,
+            subject: 'Verify your SFSU Marketplace account',
+            html: `
+            <h2>Welcome to SFSU Marketplace!</h2>
+            <p>Hi ${username}, please verify your email by clicking the link below:</p>
+            <a href="${verifyUrl}">Verify my account</a>
+            <p>This link will verify your account immediately.</p>
+            `
+        });
+
+
         // create cookie and include in response
         req.session.regenerate((err) => {
             if (err) {
@@ -57,6 +87,8 @@ async function register(req, res) {
             req.session.username = username;
             req.session.sfsu_email = sfsu_email.toLowerCase();
             req.session.check_role = 'USER'; // for now only users have registration thru api endpoint
+
+            
 
             return res.status(201).json({
                 message: 'Registration successful.',
@@ -134,4 +166,28 @@ function logout(req, res) {
     });
 }
 
-module.exports = { register, login, logout };
+async function verify(req, res) {
+  const { token } = req.query;
+
+  if (!token) {
+    return res.status(400).json({ error: 'Verification token is required.' });
+  }
+
+  try {
+    const [rows] = await userModel.verifyUserToken(token);
+
+    if (rows.length === 0) {
+      return res.status(400).json({ error: 'Invalid or expired token.' });
+    }
+
+    await userModel.markVerified(rows[0].user_id);
+
+    return res.status(200).json({ message: 'Email verified successfully. You can now log in.' });
+
+  } catch (err) {
+    console.error('[verify]', err);
+    return res.status(500).json({ error: 'Server error. Please try again later.' });
+  }
+}
+
+module.exports = { register, login, logout, verify };

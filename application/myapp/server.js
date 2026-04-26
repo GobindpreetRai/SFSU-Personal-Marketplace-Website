@@ -1,7 +1,9 @@
+require('dotenv').config();
 const express = require("express");
 const path = require("path");
 const app = express();
 const cors = require('cors');
+const verifier = requier('nodemailer');
 app.use(cors());
 
 // packages for auth
@@ -35,7 +37,7 @@ const sessionStore = new MySQLStore(
 
 app.use(session({
   key: 'sid',
-  secret: "googooGYATga",
+  secret: process.env.SESSION_SECRET,
   store: sessionStore,
   resave: false,
   saveUninitialized: false,
