@@ -1,9 +1,9 @@
 const pool = require('../database/database.js');
 
-async function createUser(username, password_hash, password_salt, sfsu_email) {
+async function createUser(username, password_hash, password_salt, sfsu_email, token) {
   return pool.query(
-    "INSERT INTO users (username, password_hash, password_salt, sfsu_email) VALUES (?, ?, ?, ?)",
-    [username, password_hash, password_salt, sfsu_email]
+    "INSERT INTO users (username, password_hash, password_salt, sfsu_email, verification_token) VALUES (?, ?, ?, ?, ?)",
+    [username, password_hash, password_salt, sfsu_email, token]
   );
 }
 //Checking for duplicate usernames and emails
@@ -21,7 +21,7 @@ async function loginUser(sfsu_email) {
   // to see if there is one registered based on email and password,
   // if so we are able to login
   return pool.query
-  ("SELECT user_id, username, sfsu_email, check_role, password_hash, password_salt FROM users WHERE sfsu_email = ?",
+  ("SELECT user_id, username, sfsu_email, check_role, password_hash, password_salt, verified FROM users WHERE sfsu_email = ?",
     //Tries to match email and password with what is found from query results
     [sfsu_email.toLowerCase()] 
   );

@@ -3,7 +3,7 @@ const express = require("express");
 const path = require("path");
 const app = express();
 const cors = require('cors');
-const verifier = requier('nodemailer');
+const verifier = require('nodemailer');
 app.use(cors());
 
 // packages for auth
@@ -45,7 +45,7 @@ app.use(session({
     httpOnly: true,
     secure: false,      
     sameSite: 'lax',
-    maxAge: 1000 * 60 * 60 * 24
+    maxAge: 5 * 60 * 60 * 1000
   }
 }));
 
@@ -56,6 +56,7 @@ app.use(express.static(clientDistPath));
 app.use('/uploads', express.static(path.join(__dirname, 'views', 'uploads')));
 app.use('/uploads/images', express.static(path.join(__dirname, 'views', 'uploads')));
 
+app.use(express.urlencoded({ extended: true }));
 
 app.use('/api', userRoutes);
 app.use('/api/listings', listingRoutes);

@@ -12,7 +12,8 @@ router.post('/login',userController.login);
 
 router.post('/logout', userController.logout);
 
-router.get('/verify', userController.verify);
+router.get('/verify', userController.verifyPage);
+router.post('/verify', userController.verify);
 
 module.exports = router;
 

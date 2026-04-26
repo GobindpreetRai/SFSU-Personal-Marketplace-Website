@@ -55,11 +55,14 @@ async function register(req, res) {
 
     try {
         const { hash, salt } = hashPassword(password);
-        const [result] = await userModel.createUser(username, hash, salt, sfsu_email);
+        // Generate verification token
+        const token = crypto.randomBytes(32).toString('hex');
+        console.log('Generated token:', token);
 
-            // Generate verification token
-            const token = crypto.randomBytes(32).toString('hex');
-            await userModel.saveVerificationToken(result.insertId, token);
+        const [result] = await userModel.createUser(username, hash, salt, sfsu_email, token);
+        
+        
+            
 
             // Send verification email
             const verifyUrl = `http://54.177.182.16:3000/api/verify?token=${token}`;
@@ -91,7 +94,7 @@ async function register(req, res) {
             
 
             return res.status(201).json({
-                message: 'Registration successful.',
+                message: 'Registration successful. Please check your email (possibly in junk) to verify your account.',
                 user: {
                     user_id: result.insertId,
                     username,
@@ -122,7 +125,11 @@ async function login(req,res) {
         const user = rows[0];
         const match = verifyPassword(password, user.password_hash, user.password_salt);
         if (!match) {
-            return res.status(401).json({error: "Invalid email or password."});
+          return res.status(401).json({error: "Invalid email or password."});
+        }
+        console.log(user.verified);
+        if (user.verified === 0) {
+          return res.status(401).json({error: "Unverified User. Please check your email for verification request."});
         }
         req.session.regenerate((err) => {
             if (err) {
@@ -134,6 +141,10 @@ async function login(req,res) {
             req.session.username = user.username;
             req.session.sfsu_email = user.sfsu_email;
             req.session.check_role = user.check_role;
+            
+            req.session.save(() => {
+              res.redirect('/listings');
+            });
 
             return res.status(200).json({
                 message: 'Login successful.',
@@ -160,14 +171,13 @@ function logout(req, res) {
             console.error('[logout]', err);
             return res.status(500).json({ error: 'Logout failed.' });
         }
-
-        res.clearCookie('sid');
+        res.clearCookie('sid');        
         return res.status(200).json({ message: 'Logout successful.' });
     });
 }
 
 async function verify(req, res) {
-  const { token } = req.query;
+  const { token } = req.body;
 
   if (!token) {
     return res.status(400).json({ error: 'Verification token is required.' });
@@ -190,4 +200,24 @@ async function verify(req, res) {
   }
 }
 
-module.exports = { register, login, logout, verify };
+async function verifyPage(req, res) {
+  const { token } = req.query;
+  if (!token) {
+    return res.status(400).send('Invalid verification link.');
+  }
+  // Return a simple HTML page with a confirm button
+  return res.send(`
+    <html>
+      <body>
+        <h2>Verify your SFSU Marketplace account</h2>
+        <p>Click the button below to verify your email.</p>
+        <form method="POST" action="/api/verify">
+          <input type="hidden" name="token" value="${token}" />
+          <button type="submit">Verify my account</button>
+        </form>
+      </body>
+    </html>
+  `);
+}
+
+module.exports = { register, login, logout, verifyPage, verify };
