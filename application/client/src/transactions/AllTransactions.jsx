@@ -99,7 +99,6 @@ function AllTransactions() {
                 <th>Price</th>
                 <th>Date</th>
                 <th>Status</th>
-                <th></th>
               </tr>
             </thead>
             <tbody>
@@ -120,7 +119,6 @@ function AllTransactions() {
                   <td className="atx-price">${tx.price.toFixed(2)}</td>
                   <td className="atx-date">{tx.date}</td>
                   <td><StatusBadge status={tx.status} /></td>
-                  <td><button className="atx-menu">⋮</button></td>
                 </tr>
               ))}
             </tbody>

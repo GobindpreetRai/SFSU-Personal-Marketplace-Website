@@ -56,13 +56,14 @@ function ChangeStatusModal({ item, onClose, onSave }) {
 
 function ItemMenu({ item, openId, setOpenId, onChangeStatus, navigate }) {
   const btnRef = useRef(null);
+  const dropRef = useRef(null);
   const [dropPos, setDropPos] = useState({ top: 0, right: 0 });
 
   useEffect(() => {
     const close = (e) => {
-      if (btnRef.current && !btnRef.current.closest(".myl-menu-wrap")?.contains(e.target)) {
-        setOpenId(null);
-      }
+      const inBtn  = btnRef.current?.contains(e.target);
+      const inDrop = dropRef.current?.contains(e.target);
+      if (!inBtn && !inDrop) setOpenId(null);
     };
     document.addEventListener("mousedown", close);
     return () => document.removeEventListener("mousedown", close);
@@ -82,7 +83,7 @@ function ItemMenu({ item, openId, setOpenId, onChangeStatus, navigate }) {
     <div className="myl-menu-wrap">
       <button ref={btnRef} className="myl-menu-btn" onClick={handleOpen}>⋮</button>
       {openId === item.id && createPortal(
-        <div className="myl-dropdown" style={{ top: dropPos.top, right: dropPos.right }}>
+        <div ref={dropRef} className="myl-dropdown" style={{ top: dropPos.top, right: dropPos.right }}>
           <button
             className="myl-drop-item"
             onClick={() => { setOpenId(null); onChangeStatus(item); }}

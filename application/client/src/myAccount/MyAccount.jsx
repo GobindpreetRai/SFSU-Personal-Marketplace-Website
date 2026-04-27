@@ -106,7 +106,6 @@ function MyAccount() {
   const [showTipsModal, setShowTipsModal]     = useState(false);
   const [editName, setEditName]               = useState("");
   const [editEmail, setEditEmail]             = useState("");
-  const [editMemberSince, setEditMemberSince] = useState("");
   const [saved, setSaved]                     = useState(false);
   const [openMenu, setOpenMenu]               = useState(null);
 
@@ -117,16 +116,14 @@ function MyAccount() {
   const openModal = () => {
     setEditName(user?.username || "");
     setEditEmail(user?.sfsu_email || user?.email || "");
-    setEditMemberSince(user?.memberSince || "January 2026");
     setShowModal(true);
   };
 
   const handleSave = () => {
     const updated = {
       ...user,
-      username:    editName.trim()        || user?.username,
-      sfsu_email:  editEmail.trim()       || user?.sfsu_email,
-      memberSince: editMemberSince.trim() || "January 2026",
+      username:   editName.trim()  || user?.username,
+      sfsu_email: editEmail.trim() || user?.sfsu_email,
     };
     setUser(updated);
     setLocalUser(updated);
@@ -168,8 +165,6 @@ function MyAccount() {
             <input className="mya-modal-input" value={editName} onChange={(e) => setEditName(e.target.value)} />
             <label className="mya-modal-label">Email</label>
             <input className="mya-modal-input" value={editEmail} onChange={(e) => setEditEmail(e.target.value)} />
-            <label className="mya-modal-label">Member Since</label>
-            <input className="mya-modal-input" value={editMemberSince} onChange={(e) => setEditMemberSince(e.target.value)} placeholder="e.g. January 2026" />
             <div className="mya-modal-actions">
               <button className="mya-modal-save" onClick={handleSave}>Save Changes</button>
               <button className="mya-modal-cancel" onClick={() => setShowModal(false)}>Cancel</button>
