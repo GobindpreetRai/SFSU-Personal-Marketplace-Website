@@ -24,7 +24,7 @@ async function search(req, res) {
         }
         //Clicking on tag to pull up listings? Frontend decision
         else {
-            rows = await listingModel.filterTag(tag);  
+            rows = await listingModel.filterTag(tag);
         }
         //checking if these are truly equal
         if (rows.length === 0) {
@@ -35,7 +35,7 @@ async function search(req, res) {
     catch (err) {
         console.error('[listings search]', err);
         return res.status(500).json({ error: 'Server error. Please try again later2.' });
-    } 
+    }
 }
 
 async function idSearch(req, res){

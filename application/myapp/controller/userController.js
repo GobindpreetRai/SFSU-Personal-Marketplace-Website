@@ -24,31 +24,31 @@ function verifyPassword(plaintext, storedHash, storedSalt){
 
 async function register(req, res) {
   const { username, password, sfsu_email } = req.body;
-  
+
   //If any are null, send status code back and error with json message
       if (!username || !password || !sfsu_email) {
           return res.status(400).json({ error: 'username, password, sfsu email are required.' });
       }
-      
+
       //Max username length on mysql is 50, reject if registering with one over that
       if (username.length > 50) {
           return res.status(400).json({ error: 'Username length too long' });
       }
-  
+
       //Max password length on mysql is 255, reject if registering with one over that
       if (password.length > 255) {
            return res.status(400).json({ error: 'Password length too long' });
       }
-  
+
       //If email does not end in "@sfsu.edu" exactly, reject register request
       const SFSU_EMAILRE = /^[a-zA-Z0-9.%+-]+@sfsu.edu$/i;
       if (!SFSU_EMAILRE.test(sfsu_email)) {
           return res.status(400).json({ error: "Only SFSU email addresses (@sfsu.edu) are allowed." });
       }
-      
+
       //Checking for duplicate usernames and emails
       const [rows] = await userModel.duplicateCheck(username,sfsu_email);
-  
+
       if (rows.length > 0) {
         return res.status(409).json({ error: "Email or username already in use." });
       }
@@ -205,7 +205,6 @@ async function verifyPage(req, res) {
   if (!token) {
     return res.status(400).send('Invalid verification link.');
   }
-  // Return a simple HTML page with a confirm button
   return res.send(`
     <html>
       <body>
