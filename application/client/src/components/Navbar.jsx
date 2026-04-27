@@ -34,7 +34,12 @@ function Navbar() {
     navigate(path, { replace: location.pathname === "/listings" });
   };
 
-  const handleLogout = () => { clearUser(); setAvatarOpen(false); navigate("/"); };
+  const handleLogout = async () => {
+    try { await fetch("/api/logout", { method: "POST" }); } catch (_) {}
+    clearUser();
+    setAvatarOpen(false);
+    navigate("/");
+  };
 
   return (
     <nav className="shared-navbar">

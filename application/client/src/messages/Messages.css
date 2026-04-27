@@ -10,10 +10,13 @@
 .msg-body {
   flex: 1;
   width: 100%;
-  padding: 1.5rem 25rem 3rem;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 1.5rem 2rem 3rem;
   display: flex;
   flex-direction: column;
   gap: 1.2rem;
+  box-sizing: border-box;
 }
 
 /* ── Page Header ── */
@@ -704,21 +707,30 @@
 .msg-modal-close:hover { background: #4338ca; }
 
 /* ── Responsive ── */
-@media (max-width: 1200px) {
-  .msg-body { padding: 1.5rem 4rem 3rem; }
+@media (max-width: 1100px) {
+  .msg-layout { grid-template-columns: 220px 1fr 220px; }
 }
 
-@media (max-width: 1000px) {
-  .msg-body   { padding: 1.5rem 2rem 3rem; }
-  .msg-layout { grid-template-columns: 240px 1fr; height: auto; }
+@media (max-width: 900px) {
+  .msg-layout { grid-template-columns: 220px 1fr; height: auto; min-height: 500px; }
   .msg-details { display: none; }
 }
 
-@media (max-width: 768px) {
-  .msg-body   { padding: 1rem 1.25rem 2.5rem; }
-  .msg-layout { grid-template-columns: 1fr; height: auto; }
-  .msg-sidebar { height: 220px; }
-  .msg-chat   { height: 460px; }
-  .msg-trust-banner { flex-direction: column; align-items: flex-start; }
+@media (max-width: 640px) {
+  .msg-body   { padding: 1rem 1rem 2.5rem; }
+  .msg-layout {
+    grid-template-columns: 1fr;
+    height: auto;
+    min-height: unset;
+  }
+  .msg-sidebar { height: 240px; min-height: unset; }
+  .msg-chat    { height: 420px; min-height: unset; }
+  .msg-header-row { flex-wrap: wrap; gap: 0.6rem; }
+  .msg-trust-banner { flex-direction: column; align-items: flex-start; gap: 0.75rem; }
   .msg-trust-badges { flex-wrap: wrap; }
+}
+
+@media (max-width: 400px) {
+  .msg-sidebar { height: 200px; }
+  .msg-chat    { height: 360px; }
 }
