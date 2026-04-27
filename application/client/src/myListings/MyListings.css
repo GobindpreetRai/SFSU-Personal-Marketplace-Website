@@ -131,3 +131,20 @@
 .myl-badge--active  { background: #dcfce7; color: #16a34a; }
 .myl-badge--sold    { background: #e0e7ff; color: #4338ca; }
 .myl-badge--pending { background: #fff7ed; color: #ea580c; }
+
+/* ── Responsive ── */
+@media (max-width: 900px) {
+  .myl-table th:nth-child(4),
+  .myl-table td:nth-child(4),
+  .myl-table th:nth-child(5),
+  .myl-table td:nth-child(5) { display: none; }
+}
+
+@media (max-width: 640px) {
+  .myl-body { padding: 1.25rem 1rem 2.5rem; }
+  .myl-header { flex-wrap: wrap; gap: 0.75rem; align-items: flex-start; }
+  .myl-table th:nth-child(3),
+  .myl-table td:nth-child(3),
+  .myl-table th:nth-child(6),
+  .myl-table td:nth-child(6) { display: none; }
+}
