@@ -3,6 +3,10 @@ import { useNavigate, useLocation } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import { isLoggedIn, goToLogin } from "../utils/auth";
+import imgCalBook    from "../myAccount/calBook.jpeg";
+import imgDeskLamp   from "../myAccount/deskLamp.jpg";
+import imgMiniFridge from "../myAccount/MiniFridge.jpeg";
+import imgHeadphones from "../myAccount/Headphones.jpg";
 import "./Messages.css";
 
 function LearnMoreModal({ onClose }) {
@@ -100,7 +104,7 @@ const MOCK_CONVERSATIONS = [
   {
     id: 1,
     name: "John Doe", initial: "J", avatarBg: "#ddd8f8",
-    item: "Calculus Textbook", price: "$45.00", condition: "Used",
+    item: "Calculus Textbook", price: "$45.00", condition: "Used", photo: imgCalBook,
     lastMessage: "Hey, is the textbook still available?",
     time: "10:32 AM", unread: 2, memberSince: "Jan 2026",
     orderType: "Buying", soldBy: "Test User", soldTo: "John Doe",
@@ -113,7 +117,7 @@ const MOCK_CONVERSATIONS = [
   {
     id: 2,
     name: "Jane Smith", initial: "J", avatarBg: "#d1fae5",
-    item: "Desk Lamp", price: "$12.00", condition: "Good",
+    item: "Desk Lamp", price: "$12.00", condition: "Good", photo: imgDeskLamp,
     lastMessage: "Thanks for the lamp, works great!",
     time: "Yesterday", unread: 0, memberSince: "Mar 2026",
     orderType: "Selling", soldBy: "Test User", soldTo: "Jane Smith",
@@ -128,7 +132,7 @@ const MOCK_CONVERSATIONS = [
   {
     id: 3,
     name: "Mike Johnson", initial: "M", avatarBg: "#fef3c7",
-    item: "Mini Fridge", price: "$80.00", condition: "Used",
+    item: "Mini Fridge", price: "$80.00", condition: "Used", photo: imgMiniFridge,
     lastMessage: "When can you do pickup?",
     time: "Apr 10", unread: 1, memberSince: "Feb 2026",
     orderType: "Selling", soldBy: "Test User", soldTo: "Mike Johnson",
@@ -142,7 +146,7 @@ const MOCK_CONVERSATIONS = [
   {
     id: 4,
     name: "Sarah Lee", initial: "S", avatarBg: "#fce7f3",
-    item: "Wireless Headphones", price: "$45.00", condition: "Like New",
+    item: "Wireless Headphones", price: "$45.00", condition: "Like New", photo: imgHeadphones,
     lastMessage: "Perfect, I'll take them!",
     time: "Apr 8", unread: 0, memberSince: "Jan 2026",
     orderType: "Selling", soldBy: "Test User", soldTo: "Sarah Lee",
@@ -183,6 +187,7 @@ function Messages() {
   const [activeId, setActiveId]         = useState(MOCK_CONVERSATIONS[0].id);
   const [reply, setReply]               = useState("");
   const [search, setSearch]             = useState("");
+  const [filter, setFilter]             = useState("All");
   const [showLearnMore, setShowLearnMore]   = useState(false);
   const [showSafetyTips, setShowSafetyTips] = useState(false);
 
@@ -191,10 +196,14 @@ function Messages() {
   }, [navigate]);
 
   const active   = MOCK_CONVERSATIONS.find((c) => c.id === activeId);
-  const filtered = MOCK_CONVERSATIONS.filter((c) =>
-    c.name.toLowerCase().includes(search.toLowerCase()) ||
-    c.item.toLowerCase().includes(search.toLowerCase())
-  );
+  const filtered = MOCK_CONVERSATIONS.filter((c) => {
+    if (filter === "Unread"  && c.unread === 0)                     return false;
+    if (filter === "Buying"  && c.orderType !== "Buying")           return false;
+    if (filter === "Selling" && c.orderType !== "Selling")          return false;
+    if (search && !c.name.toLowerCase().includes(search.toLowerCase()) &&
+                  !c.item.toLowerCase().includes(search.toLowerCase())) return false;
+    return true;
+  });
 
   const handleSend = () => { if (reply.trim()) setReply(""); };
 
@@ -229,11 +238,11 @@ function Messages() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />
-              <select className="msg-filter">
-                <option>All</option>
-                <option>Unread</option>
-                <option>Buying</option>
-                <option>Selling</option>
+              <select className="msg-filter" value={filter} onChange={(e) => setFilter(e.target.value)}>
+                <option value="All">All</option>
+                <option value="Unread">Unread</option>
+                <option value="Buying">Buying</option>
+                <option value="Selling">Selling</option>
               </select>
             </div>
 
@@ -282,7 +291,9 @@ function Messages() {
 
             {/* Item summary bar */}
             <div className="msg-item-bar">
-              <div className="msg-item-bar-img" />
+              {active.photo
+                ? <img src={active.photo} alt={active.item} className="msg-item-bar-img msg-item-bar-img--real" />
+                : <div className="msg-item-bar-img" />}
               <div className="msg-item-bar-info">
                 <p className="msg-item-bar-title">{active.item}</p>
                 <p className="msg-item-bar-price">{active.price}</p>
@@ -339,7 +350,9 @@ function Messages() {
             {/* About this item */}
             <div className="msg-detail-card">
               <h4 className="msg-detail-heading">About this item</h4>
-              <div className="msg-detail-img-placeholder" />
+              {active.photo
+                ? <img src={active.photo} alt={active.item} className="msg-detail-img" />
+                : <div className="msg-detail-img-placeholder" />}
               <p className="msg-detail-item-name">{active.item}</p>
               <p className="msg-detail-price">{active.price}</p>
               <span className="msg-detail-condition-badge">{active.condition}</span>

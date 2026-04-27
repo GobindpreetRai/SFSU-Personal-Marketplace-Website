@@ -100,16 +100,18 @@ function Navbar() {
                 {photo
                   ? <img src={photo} alt="profile" className="navbar-avatar-img" />
                   : initial}
+                <span className="navbar-avatar-badge">6</span>
               </button>
               {avatarOpen && (
                 <div className="navbar-avatar-dropdown">
                   <span className="navbar-avatar-name">{user?.username || user?.email}</span>
                   <hr className="navbar-dropdown-divider" />
                   <button
-                    className="navbar-dropdown-item"
+                    className="navbar-dropdown-item navbar-messages-item"
                     onClick={() => { setAvatarOpen(false); navigate("/messages"); }}
                   >
                     💬 Messages
+                    <span className="navbar-unread-badge">6</span>
                   </button>
                   <hr className="navbar-dropdown-divider" />
                   <button className="navbar-dropdown-item danger" onClick={handleLogout}>

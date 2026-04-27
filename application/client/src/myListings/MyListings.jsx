@@ -4,14 +4,18 @@ import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import { isLoggedIn, goToLogin } from "../utils/auth";
 import { useEffect, useState, useRef } from "react";
+import imgCalBook    from "../myAccount/calBook.jpeg";
+import imgDeskLamp   from "../myAccount/deskLamp.jpg";
+import imgMiniFridge from "../myAccount/MiniFridge.jpeg";
+import imgHeadphones from "../myAccount/Headphones.jpg";
 import "./MyListings.css";
 
 const MOCK_LISTINGS = [
-  { id: 1, title: "Calculus Textbook", category: "Textbooks",    price: 45.00, status: "Active",  condition: "Used", date: "Apr 10, 2026", views: 24 },
-  { id: 2, title: "TI-84 Calculator",  category: "Electronics",  price: 60.00, status: "Active",  condition: "Used", date: "Apr 8, 2026",  views: 17 },
-  { id: 3, title: "CS Lecture Notes",  category: "Study & Office", price: 10.00, status: "Sold",  condition: "Used", date: "Apr 3, 2026",  views: 42 },
-  { id: 4, title: "Desk Lamp",         category: "Dorm Furniture", price: 15.00, status: "Active", condition: "Used", date: "Mar 28, 2026", views: 9  },
-  { id: 5, title: "SFSU Hoodie (M)",   category: "Clothing",      price: 20.00, status: "Pending", condition: "Good", date: "Mar 20, 2026", views: 31 },
+  { id: 1, title: "Calculus Textbook", category: "Textbooks",     price: 45.00, status: "Active",  condition: "Used", date: "Apr 10, 2026", views: 24, photo: imgCalBook    },
+  { id: 2, title: "TI-84 Calculator",  category: "Electronics",   price: 60.00, status: "Active",  condition: "Used", date: "Apr 8, 2026",  views: 17, photo: imgHeadphones },
+  { id: 3, title: "CS Lecture Notes",  category: "Study & Office", price: 10.00, status: "Sold",   condition: "Used", date: "Apr 3, 2026",  views: 42, photo: null          },
+  { id: 4, title: "Desk Lamp",         category: "Dorm Furniture", price: 15.00, status: "Active",  condition: "Used", date: "Mar 28, 2026", views: 9,  photo: imgDeskLamp   },
+  { id: 5, title: "SFSU Hoodie (M)",   category: "Clothing",       price: 20.00, status: "Pending", condition: "Good", date: "Mar 20, 2026", views: 31, photo: imgMiniFridge },
 ];
 
 const STATUSES = ["Active", "Sold", "Pending"];
@@ -56,14 +60,13 @@ function ChangeStatusModal({ item, onClose, onSave }) {
 
 function ItemMenu({ item, openId, setOpenId, onChangeStatus, navigate }) {
   const btnRef = useRef(null);
-  const dropRef = useRef(null);
   const [dropPos, setDropPos] = useState({ top: 0, right: 0 });
 
   useEffect(() => {
     const close = (e) => {
-      const inBtn  = btnRef.current?.contains(e.target);
-      const inDrop = dropRef.current?.contains(e.target);
-      if (!inBtn && !inDrop) setOpenId(null);
+      const inBtn      = btnRef.current?.contains(e.target);
+      const inDropdown = !!e.target.closest("[data-myl-dropdown]");
+      if (!inBtn && !inDropdown) setOpenId(null);
     };
     document.addEventListener("mousedown", close);
     return () => document.removeEventListener("mousedown", close);
@@ -83,7 +86,7 @@ function ItemMenu({ item, openId, setOpenId, onChangeStatus, navigate }) {
     <div className="myl-menu-wrap">
       <button ref={btnRef} className="myl-menu-btn" onClick={handleOpen}>⋮</button>
       {openId === item.id && createPortal(
-        <div ref={dropRef} className="myl-dropdown" style={{ top: dropPos.top, right: dropPos.right }}>
+        <div data-myl-dropdown className="myl-dropdown" style={{ top: dropPos.top, right: dropPos.right }}>
           <button
             className="myl-drop-item"
             onClick={() => { setOpenId(null); onChangeStatus(item); }}
@@ -165,7 +168,9 @@ function MyListings() {
                 <tr key={item.id}>
                   <td>
                     <div className="myl-item-cell">
-                      <div className="myl-img-placeholder" />
+                      {item.photo
+                        ? <img src={item.photo} alt={item.title} className="myl-img-thumb" />
+                        : <div className="myl-img-placeholder" />}
                       <span className="myl-item-title">{item.title}</span>
                     </div>
                   </td>

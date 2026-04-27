@@ -28,7 +28,7 @@ function About() {
       <Navbar />
 
       <div className="page-back-row">
-        <button className="go-back-btn" onClick={() => navigate(-1)}>← Back</button>
+        <button className="go-back-btn" onClick={() => navigate("/")}>← Back</button>
       </div>
       <div className="about-body">
         <div className="about-header">

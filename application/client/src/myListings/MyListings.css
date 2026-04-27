@@ -102,6 +102,14 @@
   flex-shrink: 0;
 }
 
+.myl-img-thumb {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
 .myl-item-title { font-weight: 700; color: #111; }
 .myl-price { font-weight: 700; color: #111; }
 .myl-category { color: #666; }

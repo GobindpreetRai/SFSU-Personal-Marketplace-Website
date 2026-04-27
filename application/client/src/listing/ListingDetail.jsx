@@ -3,6 +3,7 @@ import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { isLoggedIn, goToLogin } from "../utils/auth";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
+import imgCalBook from "../myAccount/calBook.jpeg";
 import "./ListingDetail.css";
 
 function SafetyModal({ onClose }) {
@@ -92,6 +93,17 @@ function formatDate(dateStr) {
   }
 }
 
+const MOCK_LISTING_1 = {
+  listing_id: 1,
+  title: "Calculus Textbook",
+  description: "Calculus: Early Transcendentals, 8th Edition by James Stewart. Used for MATH 226 at SFSU. Good condition with no missing pages. Minor highlighting in a few chapters.",
+  price: "45.00",
+  condition: "Used",
+  tags: "Textbooks",
+  status: "Active",
+  created_at: "2026-04-10T00:00:00Z",
+};
+
 function ListingDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -111,7 +123,10 @@ function ListingDetail() {
           fetch(`/api/photos/${id}`),
         ]);
 
-        if (!listingRes.ok) { setNotFound(true); return; }
+        if (!listingRes.ok) {
+          if (id === "1") { setListing(MOCK_LISTING_1); setPhotos([{ url: imgCalBook }]); setLoading(false); return; }
+          setNotFound(true); return;
+        }
 
         const listingData = await listingRes.json();
         setListing(listingData.listing);
@@ -122,6 +137,7 @@ function ListingDetail() {
         }
       } catch (err) {
         console.error(err);
+        if (id === "1") { setListing(MOCK_LISTING_1); setPhotos([{ url: imgCalBook }]); setLoading(false); return; }
         setNotFound(true);
       } finally {
         setLoading(false);

@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
@@ -29,18 +30,34 @@ function StatusBadge({ status }) {
 }
 
 function TxMenu({ txId, openId, setOpenId, navigate }) {
-  const ref = useRef(null);
+  const btnRef = useRef(null);
+  const [dropPos, setDropPos] = useState({ top: 0, right: 0 });
+
   useEffect(() => {
-    const close = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpenId(null); };
+    const close = (e) => {
+      const inBtn      = btnRef.current?.contains(e.target);
+      const inDropdown = !!e.target.closest("[data-mya-dropdown]");
+      if (!inBtn && !inDropdown) setOpenId(null);
+    };
     document.addEventListener("mousedown", close);
     return () => document.removeEventListener("mousedown", close);
   }, [setOpenId]);
 
+  const handleOpen = () => {
+    if (openId === txId) {
+      setOpenId(null);
+    } else {
+      const rect = btnRef.current.getBoundingClientRect();
+      setDropPos({ top: rect.bottom + 4, right: window.innerWidth - rect.right });
+      setOpenId(txId);
+    }
+  };
+
   return (
-    <div className="mya-tx-menu-wrap" ref={ref}>
-      <button className="mya-tx-menu" onClick={() => setOpenId(openId === txId ? null : txId)}>⋮</button>
-      {openId === txId && (
-        <div className="mya-tx-dropdown">
+    <div className="mya-tx-menu-wrap">
+      <button ref={btnRef} className="mya-tx-menu" onClick={handleOpen}>⋮</button>
+      {openId === txId && createPortal(
+        <div data-mya-dropdown className="mya-tx-dropdown" style={{ position: "fixed", top: dropPos.top, right: dropPos.right }}>
           <button
             className="mya-tx-drop-item"
             onClick={() => { setOpenId(null); navigate(`/listings/${txId}`); }}
@@ -49,7 +66,8 @@ function TxMenu({ txId, openId, setOpenId, navigate }) {
             className="mya-tx-drop-item mya-tx-drop-item--danger"
             onClick={() => { setOpenId(null); navigate("/report-issue"); }}
           >🚩 Report Issue</button>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );
