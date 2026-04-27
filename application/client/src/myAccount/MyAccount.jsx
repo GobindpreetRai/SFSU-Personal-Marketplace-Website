@@ -28,7 +28,7 @@ function StatusBadge({ status }) {
   return <span className={`mya-badge mya-badge--${cls}`}>{status}</span>;
 }
 
-function TxMenu({ txId, openId, setOpenId }) {
+function TxMenu({ txId, openId, setOpenId, navigate }) {
   const ref = useRef(null);
   useEffect(() => {
     const close = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpenId(null); };
@@ -41,9 +41,14 @@ function TxMenu({ txId, openId, setOpenId }) {
       <button className="mya-tx-menu" onClick={() => setOpenId(openId === txId ? null : txId)}>⋮</button>
       {openId === txId && (
         <div className="mya-tx-dropdown">
-          <button className="mya-tx-drop-item">👁 View Details</button>
-          <button className="mya-tx-drop-item">💬 Message Seller</button>
-          <button className="mya-tx-drop-item mya-tx-drop-item--danger">🚩 Report Issue</button>
+          <button
+            className="mya-tx-drop-item"
+            onClick={() => { setOpenId(null); navigate(`/listings/${txId}`); }}
+          >👁 Item Detail</button>
+          <button
+            className="mya-tx-drop-item mya-tx-drop-item--danger"
+            onClick={() => { setOpenId(null); navigate("/report-issue"); }}
+          >🚩 Report Issue</button>
         </div>
       )}
     </div>
@@ -367,7 +372,7 @@ function MyAccount() {
                       <td className="mya-tx-price">${tx.price.toFixed(2)}</td>
                       <td className="mya-tx-date">{tx.date}</td>
                       <td><StatusBadge status={tx.status} /></td>
-                      <td><TxMenu txId={tx.id} openId={openMenu} setOpenId={setOpenMenu} /></td>
+                      <td><TxMenu txId={tx.id} openId={openMenu} setOpenId={setOpenMenu} navigate={navigate} /></td>
                     </tr>
                   ))}
                 </tbody>

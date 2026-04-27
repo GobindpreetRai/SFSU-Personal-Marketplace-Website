@@ -3,34 +3,7 @@ import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { isLoggedIn, goToLogin } from "../utils/auth";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
-import imgCalBook from "../myAccount/calBook.jpeg";
 import "./ListingDetail.css";
-
-const MOCK_DETAIL = {
-  "1": {
-    listing: {
-      listing_id: 1,
-      title: "Calculus Textbook",
-      description: "Stewart Calculus 8th edition. Used for MATH 226 at SFSU. Good condition — some highlighting in chapters 1–4 but otherwise clean. Comes with student solutions manual.",
-      price: "45.00",
-      tags: "Textbooks",
-      condition: "Used",
-      status: "Active",
-      created_at: "2026-04-18T10:00:00Z",
-    },
-    photos: [{ photo_id: 1, url: imgCalBook }],
-  },
-};
-
-const MOCK_SELLER = {
-  name: "John Doe",
-  username: "@johndoe",
-  verified: true,
-  responseTime: "Typically responds within a few hours",
-  memberSince: "January 2026",
-  rating: 5.0,
-  reviews: 12,
-};
 
 function SafetyModal({ onClose }) {
   return (
@@ -70,14 +43,14 @@ function SafetyModal({ onClose }) {
               <span className="ld-modal-icon">💳</span>
               <div>
                 <strong>Cash or in-person payment only</strong>
-                <p>Never send money online, via Venmo, Zelle, or wire transfer before seeing the item in person. Scammers often ask for advance payment.</p>
+                <p>Never send money online before seeing the item in person. Scammers often ask for advance payment.</p>
               </div>
             </li>
             <li>
               <span className="ld-modal-icon">🚩</span>
               <div>
                 <strong>Trust your instincts</strong>
-                <p>If something feels off — price too good to be true, seller is pushy, or asks to meet somewhere unusual — trust your gut and walk away.</p>
+                <p>If something feels off — price too good to be true, seller is pushy — trust your gut and walk away.</p>
               </div>
             </li>
           </ul>
@@ -123,22 +96,14 @@ function ListingDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
-  const [listing, setListing] = useState(null);
-  const [photos, setPhotos]   = useState([]);
+  const [listing, setListing]       = useState(null);
+  const [photos, setPhotos]         = useState([]);
   const [activePhoto, setActivePhoto] = useState(0);
-  const [loading, setLoading]     = useState(true);
-  const [notFound, setNotFound]   = useState(false);
+  const [loading, setLoading]       = useState(true);
+  const [notFound, setNotFound]     = useState(false);
   const [showSafety, setShowSafety] = useState(false);
 
   useEffect(() => {
-    const mock = MOCK_DETAIL[id];
-    if (mock) {
-      setListing(mock.listing);
-      setPhotos(mock.photos);
-      setLoading(false);
-      return;
-    }
-
     const load = async () => {
       try {
         const [listingRes, photosRes] = await Promise.all([
@@ -265,32 +230,14 @@ function ListingDetail() {
           {/* ── RIGHT: Sidebar ── */}
           <aside className="ld-sidebar">
 
+            {/* Seller card */}
             <div className="ld-side-card">
               <h4 className="ld-side-heading">About the Seller</h4>
               <div className="ld-seller-top">
-                <div className="ld-seller-avatar">
-                  {MOCK_SELLER.name.charAt(0)}
-                </div>
+                <div className="ld-seller-avatar">S</div>
                 <div>
-                  <p className="ld-seller-name">{MOCK_SELLER.name}</p>
-                  <p className="ld-seller-username">{MOCK_SELLER.username}</p>
-                  {MOCK_SELLER.verified && (
-                    <span className="ld-verified-badge">✔ Verified Email</span>
-                  )}
-                </div>
-              </div>
-              <div className="ld-seller-meta">
-                <div className="ld-seller-meta-row">
-                  <span>🕐</span>
-                  <span>{MOCK_SELLER.responseTime}</span>
-                </div>
-                <div className="ld-seller-meta-row">
-                  <span>👤</span>
-                  <span>Member since {MOCK_SELLER.memberSince}</span>
-                </div>
-                <div className="ld-seller-meta-row">
-                  <span>⭐</span>
-                  <span>{MOCK_SELLER.rating} ({MOCK_SELLER.reviews} reviews)</span>
+                  <p className="ld-seller-name">SFSU Student</p>
+                  <span className="ld-verified-badge">✔ Verified Email</span>
                 </div>
               </div>
               <button
@@ -301,6 +248,7 @@ function ListingDetail() {
               </button>
             </div>
 
+            {/* Safety Tips */}
             <div className="ld-side-card">
               <h4 className="ld-side-heading">🛡 Safety Tips</h4>
               <ul className="ld-safety-list">
@@ -314,6 +262,7 @@ function ListingDetail() {
               </button>
             </div>
 
+            {/* Location */}
             <div className="ld-side-card">
               <h4 className="ld-side-heading">📍 Location</h4>
               <p className="ld-location-city">San Francisco, CA</p>
@@ -323,7 +272,7 @@ function ListingDetail() {
 
           </aside>
 
-          {/* ── BOTTOM: Item Details (spans col 1+2) ── */}
+          {/* ── BOTTOM: Item Details ── */}
           <div className="ld-item-details">
             <h3 className="ld-details-heading">Item Details</h3>
             <div className="ld-details-grid">

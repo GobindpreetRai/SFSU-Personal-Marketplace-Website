@@ -2,34 +2,120 @@ import { useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import { isLoggedIn, goToLogin } from "../utils/auth";
-import { useEffect } from "react";
+import { useEffect, useState, useRef } from "react";
 import "./MyListings.css";
 
 const MOCK_LISTINGS = [
-  { id: 1, title: "Calculus Textbook", category: "Textbooks", price: 45.00, status: "Active",  condition: "Used",  date: "Apr 10, 2026", views: 24 },
-  { id: 2, title: "TI-84 Calculator",  category: "Electronics", price: 60.00, status: "Active",  condition: "Used",  date: "Apr 8, 2026",  views: 17 },
-  { id: 3, title: "CS Lecture Notes",  category: "Study & Office", price: 10.00, status: "Sold",   condition: "Used",  date: "Apr 3, 2026",  views: 42 },
-  { id: 4, title: "Desk Lamp",         category: "Dorm Furniture", price: 15.00, status: "Active",  condition: "Used",  date: "Mar 28, 2026", views: 9  },
-  { id: 5, title: "SFSU Hoodie (M)",   category: "Clothing",       price: 20.00, status: "Pending", condition: "Good",  date: "Mar 20, 2026", views: 31 },
+  { id: 1, title: "Calculus Textbook", category: "Textbooks",    price: 45.00, status: "Active",  condition: "Used", date: "Apr 10, 2026", views: 24 },
+  { id: 2, title: "TI-84 Calculator",  category: "Electronics",  price: 60.00, status: "Active",  condition: "Used", date: "Apr 8, 2026",  views: 17 },
+  { id: 3, title: "CS Lecture Notes",  category: "Study & Office", price: 10.00, status: "Sold",  condition: "Used", date: "Apr 3, 2026",  views: 42 },
+  { id: 4, title: "Desk Lamp",         category: "Dorm Furniture", price: 15.00, status: "Active", condition: "Used", date: "Mar 28, 2026", views: 9  },
+  { id: 5, title: "SFSU Hoodie (M)",   category: "Clothing",      price: 20.00, status: "Pending", condition: "Good", date: "Mar 20, 2026", views: 31 },
 ];
+
+const STATUSES = ["Active", "Sold", "Pending"];
 
 function StatusBadge({ status }) {
   const cls = status === "Active" ? "active" : status === "Sold" ? "sold" : "pending";
   return <span className={`myl-badge myl-badge--${cls}`}>{status}</span>;
 }
 
+function ChangeStatusModal({ item, onClose, onSave }) {
+  const [selected, setSelected] = useState(item.status);
+  return (
+    <div className="myl-modal-overlay" onClick={onClose}>
+      <div className="myl-modal" onClick={(e) => e.stopPropagation()}>
+        <div className="myl-modal-header">
+          <h3 className="myl-modal-title">Change Status</h3>
+          <button className="myl-modal-close" onClick={onClose}>✕</button>
+        </div>
+        <p className="myl-modal-desc">Update the status for <strong>{item.title}</strong>:</p>
+        <div className="myl-status-options">
+          {STATUSES.map((s) => (
+            <label key={s} className={`myl-status-option ${selected === s ? "myl-status-option--active" : ""}`}>
+              <input
+                type="radio"
+                name="status"
+                value={s}
+                checked={selected === s}
+                onChange={() => setSelected(s)}
+              />
+              <StatusBadge status={s} />
+            </label>
+          ))}
+        </div>
+        <div className="myl-modal-actions">
+          <button className="myl-modal-save-btn" onClick={() => onSave(item.id, selected)}>Save</button>
+          <button className="myl-modal-cancel-btn" onClick={onClose}>Cancel</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ItemMenu({ item, openId, setOpenId, onChangeStatus, navigate }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const close = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpenId(null); };
+    document.addEventListener("mousedown", close);
+    return () => document.removeEventListener("mousedown", close);
+  }, [setOpenId]);
+
+  return (
+    <div className="myl-menu-wrap" ref={ref}>
+      <button
+        className="myl-menu-btn"
+        onClick={() => setOpenId(openId === item.id ? null : item.id)}
+      >⋮</button>
+      {openId === item.id && (
+        <div className="myl-dropdown">
+          <button
+            className="myl-drop-item"
+            onClick={() => { setOpenId(null); onChangeStatus(item); }}
+          >
+            🔄 Change Status
+          </button>
+          <button
+            className="myl-drop-item myl-drop-item--danger"
+            onClick={() => { setOpenId(null); navigate("/report-issue"); }}
+          >
+            🚩 Report Issue
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function MyListings() {
   const navigate = useNavigate();
+  const [listings, setListings] = useState(MOCK_LISTINGS);
+  const [openMenu, setOpenMenu] = useState(null);
+  const [statusTarget, setStatusTarget] = useState(null);
 
   useEffect(() => {
     if (!isLoggedIn()) goToLogin(navigate, "/my-listings");
   }, [navigate]);
 
-  const active = MOCK_LISTINGS.filter((l) => l.status === "Active").length;
+  const handleSaveStatus = (id, newStatus) => {
+    setListings((prev) => prev.map((l) => l.id === id ? { ...l, status: newStatus } : l));
+    setStatusTarget(null);
+  };
+
+  const active = listings.filter((l) => l.status === "Active").length;
 
   return (
     <div className="myl-page">
       <Navbar />
+
+      {statusTarget && (
+        <ChangeStatusModal
+          item={statusTarget}
+          onClose={() => setStatusTarget(null)}
+          onSave={handleSaveStatus}
+        />
+      )}
+
       <div className="myl-body">
 
         <div className="myl-topbar">
@@ -59,7 +145,7 @@ function MyListings() {
               </tr>
             </thead>
             <tbody>
-              {MOCK_LISTINGS.map((item) => (
+              {listings.map((item) => (
                 <tr key={item.id}>
                   <td>
                     <div className="myl-item-cell">
@@ -73,7 +159,15 @@ function MyListings() {
                   <td className="myl-views">{item.views}</td>
                   <td className="myl-date">{item.date}</td>
                   <td><StatusBadge status={item.status} /></td>
-                  <td><button className="myl-menu-btn">⋮</button></td>
+                  <td>
+                    <ItemMenu
+                      item={item}
+                      openId={openMenu}
+                      setOpenId={setOpenMenu}
+                      onChangeStatus={setStatusTarget}
+                      navigate={navigate}
+                    />
+                  </td>
                 </tr>
               ))}
             </tbody>
