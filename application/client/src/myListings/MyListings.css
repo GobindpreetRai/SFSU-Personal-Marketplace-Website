@@ -139,15 +139,13 @@
 }
 
 .myl-dropdown {
-  position: absolute;
-  right: 0;
-  top: calc(100% + 4px);
+  position: fixed;
   background: #fff;
   border: 1.5px solid #e8e8f0;
   border-radius: 10px;
   box-shadow: 0 6px 20px rgba(0,0,0,0.12);
   min-width: 160px;
-  z-index: 100;
+  z-index: 9999;
   overflow: hidden;
 }
 

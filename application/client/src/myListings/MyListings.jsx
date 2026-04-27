@@ -1,4 +1,5 @@
 import { useNavigate } from "react-router-dom";
+import { createPortal } from "react-dom";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import { isLoggedIn, goToLogin } from "../utils/auth";
@@ -54,21 +55,34 @@ function ChangeStatusModal({ item, onClose, onSave }) {
 }
 
 function ItemMenu({ item, openId, setOpenId, onChangeStatus, navigate }) {
-  const ref = useRef(null);
+  const btnRef = useRef(null);
+  const [dropPos, setDropPos] = useState({ top: 0, right: 0 });
+
   useEffect(() => {
-    const close = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpenId(null); };
+    const close = (e) => {
+      if (btnRef.current && !btnRef.current.closest(".myl-menu-wrap")?.contains(e.target)) {
+        setOpenId(null);
+      }
+    };
     document.addEventListener("mousedown", close);
     return () => document.removeEventListener("mousedown", close);
   }, [setOpenId]);
 
+  const handleOpen = () => {
+    if (openId === item.id) {
+      setOpenId(null);
+    } else {
+      const rect = btnRef.current.getBoundingClientRect();
+      setDropPos({ top: rect.bottom + 4, right: window.innerWidth - rect.right });
+      setOpenId(item.id);
+    }
+  };
+
   return (
-    <div className="myl-menu-wrap" ref={ref}>
-      <button
-        className="myl-menu-btn"
-        onClick={() => setOpenId(openId === item.id ? null : item.id)}
-      >⋮</button>
-      {openId === item.id && (
-        <div className="myl-dropdown">
+    <div className="myl-menu-wrap">
+      <button ref={btnRef} className="myl-menu-btn" onClick={handleOpen}>⋮</button>
+      {openId === item.id && createPortal(
+        <div className="myl-dropdown" style={{ top: dropPos.top, right: dropPos.right }}>
           <button
             className="myl-drop-item"
             onClick={() => { setOpenId(null); onChangeStatus(item); }}
@@ -81,7 +95,8 @@ function ItemMenu({ item, openId, setOpenId, onChangeStatus, navigate }) {
           >
             🚩 Report Issue
           </button>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );
