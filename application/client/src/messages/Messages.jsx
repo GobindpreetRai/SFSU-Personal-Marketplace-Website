@@ -278,7 +278,6 @@ function Messages() {
                 <p className="msg-chat-name">{active.name}</p>
                 <p className="msg-chat-meta">Member since {active.memberSince}</p>
               </div>
-              <button className="msg-view-profile-btn">View profile</button>
             </div>
 
             {/* Item summary bar */}

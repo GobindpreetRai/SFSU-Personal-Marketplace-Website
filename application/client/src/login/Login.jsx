@@ -5,15 +5,92 @@ import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import "./Login.css";
 
+function ForgotPasswordModal({ onClose }) {
+  const [email, setEmail]     = useState("");
+  const [sent, setSent]       = useState(false);
+  const [error, setError]     = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const handleSend = async () => {
+    setError("");
+    if (!email.trim()) { setError("Please enter your SFSU email."); return; }
+    if (!email.toLowerCase().endsWith("@sfsu.edu")) {
+      setError("Only @sfsu.edu email addresses are accepted.");
+      return;
+    }
+    setLoading(true);
+    try {
+      const res = await fetch("/api/forgot-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sfsu_email: email.trim() }),
+      });
+      if (!res.ok) {
+        const data = await res.json();
+        setError(data.error || "Something went wrong. Please try again.");
+        return;
+      }
+      setSent(true);
+    } catch {
+      setError("Could not connect to the server. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="fp-overlay" onClick={onClose}>
+      <div className="fp-modal" onClick={(e) => e.stopPropagation()}>
+        <div className="fp-header">
+          <h3 className="fp-title">🔑 Reset your password</h3>
+          <button className="fp-close" onClick={onClose}>✕</button>
+        </div>
+
+        {sent ? (
+          <div className="fp-body">
+            <div className="fp-success-icon">📬</div>
+            <p className="fp-success-title">Check your inbox</p>
+            <p className="fp-success-sub">
+              We sent a password reset link to <strong>{email}</strong>. Check your email (and your junk folder) and follow the link to reset your password.
+            </p>
+            <button className="fp-done-btn" onClick={onClose}>Done</button>
+          </div>
+        ) : (
+          <div className="fp-body">
+            <p className="fp-desc">
+              Enter your SFSU email address and we'll send you a link to reset your password.
+            </p>
+            {error && <div className="fp-error">{error}</div>}
+            <label className="fp-label">SFSU Email</label>
+            <input
+              type="email"
+              className="fp-input"
+              placeholder="yourname@sfsu.edu"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && handleSend()}
+              autoFocus
+            />
+            <button className="fp-send-btn" onClick={handleSend} disabled={loading}>
+              {loading ? "Sending…" : "Send Reset Link"}
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function Login() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const returnTo = searchParams.get("returnTo") || "/listings";
-  const [sfsuEmail, setSfsuEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [sfsuEmail, setSfsuEmail]   = useState("");
+  const [password, setPassword]     = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [error, setError]           = useState("");
+  const [loading, setLoading]       = useState(false);
+  const [showForgot, setShowForgot] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -35,7 +112,7 @@ function Login() {
       const data = await res.json();
 
       if (!res.ok) {
-        setError(data.message || "Invalid email or password.");
+        setError(data.error || data.message || "Invalid email or password.");
         return;
       }
 
@@ -52,6 +129,8 @@ function Login() {
   return (
     <div className="login-page">
       <Navbar />
+
+      {showForgot && <ForgotPasswordModal onClose={() => setShowForgot(false)} />}
 
       <div className="page-back-row">
         <button className="go-back-btn" onClick={() => navigate(-1)}>← Back</button>
@@ -93,6 +172,13 @@ function Login() {
                   {showPassword ? "Hide" : "Show"}
                 </button>
               </div>
+              <button
+                type="button"
+                className="forgot-password-btn"
+                onClick={() => setShowForgot(true)}
+              >
+                Forgot password?
+              </button>
             </div>
 
             <button type="submit" className="login-submit-btn" disabled={loading}>

@@ -251,7 +251,6 @@ function Listings() {
                       <div className="gl-card-footer">
                         <span className="gl-card-price">${item.price.toFixed(2)}</span>
                         <div className="gl-card-actions">
-                          <button className="gl-msg-btn" onClick={() => navigate("/messages")} title="Message Seller">💬</button>
                           <button className="gl-details-btn" onClick={() => navigate(`/listings/${item.id}`)}>View Details</button>
                         </div>
                       </div>
