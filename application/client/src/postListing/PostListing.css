@@ -115,7 +115,10 @@
 
 .pl-topbar {
   width: 100%;
-  padding: 1.1rem 25rem 0;
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 1.1rem 1.5rem 0;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   gap: 1.25rem;
@@ -168,7 +171,10 @@
 .pl-body {
   flex: 1;
   width: 100%;
-  padding: 2rem 25rem 2rem;
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 2rem;
+  box-sizing: border-box;
   display: grid;
   grid-template-columns: 220px 1fr;
   gap: 1.5rem;
@@ -199,9 +205,9 @@
   display: flex;
   align-items: flex-start;
   gap: 0.75rem;
-  padding: 0.65rem 0 0.65rem 0.9rem;
+  padding: 0.65rem 0 0.65rem 1.2rem;
   border-left: 2px solid #eee;
-  margin-left: 0.6rem;
+  margin-left: 11px;
   position: relative;
 }
 
@@ -220,8 +226,9 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  margin-left: -1.25rem;
-  position: relative;
+  position: absolute;
+  left: -13px;
+  top: 0.6rem;
   z-index: 1;
 }
 .pl-step--active .pl-step-circle { background: #5b5bd6; color: #fff; }
@@ -329,6 +336,7 @@
 .pl-label--sm { font-size: 0.8rem; font-weight: 600; color: #555; }
 .pl-optional { font-size: 0.78rem; color: #888; font-weight: 400; margin-left: 0.3rem; }
 .pl-req { color: #ef4444; }
+.pl-required-note { font-size: 0.8rem; color: #888; margin: -0.25rem 0 0.5rem; padding: 0; }
 
 .pl-input-wrap { position: relative; display: flex; flex-direction: column; }
 

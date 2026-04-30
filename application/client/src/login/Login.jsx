@@ -102,6 +102,7 @@ function Login() {
     }
 
     setLoading(true);
+
     try {
       const res = await fetch("/api/login", {
         method: "POST",

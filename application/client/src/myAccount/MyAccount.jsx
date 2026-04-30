@@ -17,9 +17,10 @@ const MOCK_TRANSACTIONS = [
   { id: 4, title: "Wireless Headphones", subtitle: "with Sarah Lee",     type: "Sold",   price: 45.00, date: "Apr 8, 2026",  status: "Completed",      photo: imgHeadphones },
 ];
 
-const ACTIVE_LISTINGS_COUNT = 3;
-const REVIEWS_COUNT         = 4;
-const MESSAGES_COUNT        = 3;
+const MOCK_WISHLIST = [
+  { id: 10, title: "Biology Textbook",  category: "Textbooks",   price: 28.00, status: "Available" },
+  { id: 11, title: "Standing Desk",     category: "Dorm Furniture", price: 120.00, status: "Available" },
+];
 
 function TypeBadge({ type }) {
   return <span className={`mya-badge mya-badge--${type === "Bought" ? "bought" : "sold"}`}>{type}</span>;
@@ -58,14 +59,8 @@ function TxMenu({ txId, openId, setOpenId, navigate }) {
       <button ref={btnRef} className="mya-tx-menu" onClick={handleOpen}>⋮</button>
       {openId === txId && createPortal(
         <div data-mya-dropdown className="mya-tx-dropdown" style={{ position: "fixed", top: dropPos.top, right: dropPos.right }}>
-          <button
-            className="mya-tx-drop-item"
-            onClick={() => { setOpenId(null); navigate(`/listings/${txId}`); }}
-          >👁 Item Detail</button>
-          <button
-            className="mya-tx-drop-item mya-tx-drop-item--danger"
-            onClick={() => { setOpenId(null); navigate("/report-issue"); }}
-          >🚩 Report Issue</button>
+          <button className="mya-tx-drop-item" onClick={() => { setOpenId(null); navigate(`/listings/${txId}`); }}>👁 Item Detail</button>
+          <button className="mya-tx-drop-item mya-tx-drop-item--danger" onClick={() => { setOpenId(null); navigate("/report-issue"); }}>🚩 Report Issue</button>
         </div>,
         document.body
       )}
@@ -80,34 +75,10 @@ function SellingTipsModal({ onClose }) {
         <h2 className="mya-modal-title">💡 Selling Tips</h2>
         <p className="mya-tips-modal-intro">Use these tips to sell your items faster on SFSU Marketplace.</p>
         <ul className="mya-tips-modal-list">
-          <li>
-            <span className="mya-tips-modal-icon">📸</span>
-            <div>
-              <strong>Use high-quality photos</strong>
-              <p>Take clear pictures from multiple angles in good lighting. Buyers trust listings with real photos.</p>
-            </div>
-          </li>
-          <li>
-            <span className="mya-tips-modal-icon">✍️</span>
-            <div>
-              <strong>Write a detailed description</strong>
-              <p>Mention the condition, age, brand, and any defects. Honest listings get more responses.</p>
-            </div>
-          </li>
-          <li>
-            <span className="mya-tips-modal-icon">💬</span>
-            <div>
-              <strong>Respond quickly to buyers</strong>
-              <p>Replying within a few hours shows you're serious. Slow responses lose buyers to other listings.</p>
-            </div>
-          </li>
-          <li>
-            <span className="mya-tips-modal-icon">🏷️</span>
-            <div>
-              <strong>Price competitively</strong>
-              <p>Check similar listings before pricing. A fair price gets your item sold faster.</p>
-            </div>
-          </li>
+          <li><span className="mya-tips-modal-icon">📸</span><div><strong>Use high-quality photos</strong><p>Take clear pictures from multiple angles in good lighting.</p></div></li>
+          <li><span className="mya-tips-modal-icon">✍️</span><div><strong>Write a detailed description</strong><p>Mention the condition, age, brand, and any defects.</p></div></li>
+          <li><span className="mya-tips-modal-icon">💬</span><div><strong>Respond quickly to buyers</strong><p>Replying within a few hours shows you're serious.</p></div></li>
+          <li><span className="mya-tips-modal-icon">🏷️</span><div><strong>Price competitively</strong><p>Check similar listings before pricing.</p></div></li>
         </ul>
         <button className="mya-tips-modal-close" onClick={onClose}>Got it!</button>
       </div>
@@ -115,17 +86,248 @@ function SellingTipsModal({ onClose }) {
   );
 }
 
+/* ─────────────────────────────────────────
+   SELLER VIEW
+───────────────────────────────────────── */
+function SellerView({ navigate }) {
+  const [openMenu, setOpenMenu]           = useState(null);
+  const [showTipsModal, setShowTipsModal] = useState(false);
+
+  return (
+    <>
+      {showTipsModal && <SellingTipsModal onClose={() => setShowTipsModal(false)} />}
+
+      {/* Stats */}
+      <div className="mya-stats-grid">
+        <div className="mya-stat-card" onClick={() => navigate("/my-listings")}>
+          <div className="mya-stat-icon-wrap mya-stat-icon-wrap--purple">🏷️</div>
+          <p className="mya-stat-num">3</p>
+          <p className="mya-stat-label">Active Listings</p>
+          <p className="mya-stat-link">View my listings →</p>
+        </div>
+        <div className="mya-stat-card" onClick={() => navigate("/reviews")}>
+          <div className="mya-stat-icon-wrap mya-stat-icon-wrap--yellow">⭐</div>
+          <p className="mya-stat-num">4</p>
+          <p className="mya-stat-label">Reviews Received</p>
+          <p className="mya-stat-link">View reviews →</p>
+        </div>
+        <div className="mya-stat-card" onClick={() => navigate("/messages")}>
+          <div className="mya-stat-icon-wrap mya-stat-icon-wrap--teal">💬</div>
+          <p className="mya-stat-num">3</p>
+          <p className="mya-stat-label">Messages</p>
+          <p className="mya-stat-link">View messages →</p>
+        </div>
+      </div>
+
+      {/* Two-column main */}
+      <div className="mya-main">
+        <aside className="mya-sidebar">
+          <div className="mya-seller-card">
+            <h3 className="mya-section-title"><span className="mya-section-icon">📈</span> Seller Performance</h3>
+            <div className="mya-insight-row">
+              <div className="mya-insight-icon-label"><span>✅</span><span className="mya-insight-key">Verified SFSU Email</span></div>
+              <span className="mya-verified-chip">Verified</span>
+            </div>
+            <div className="mya-insight-row">
+              <div className="mya-insight-icon-label"><span>⏱</span><span className="mya-insight-key">Response Time</span></div>
+              <span className="mya-insight-val">Within an hour</span>
+            </div>
+            <div className="mya-insight-row">
+              <div className="mya-insight-icon-label"><span>📦</span><span className="mya-insight-key">Items Sold</span></div>
+              <span className="mya-insight-val">5</span>
+            </div>
+            <div className="mya-insight-row">
+              <div className="mya-insight-icon-label"><span>⭐</span><span className="mya-insight-key">Positive Ratings</span></div>
+              <span className="mya-insight-val">4</span>
+            </div>
+          </div>
+
+          <div className="mya-tips-card">
+            <div className="mya-tips-card-content">
+              <div className="mya-tips-text">
+                <h3 className="mya-tips-heading">Want to sell faster?</h3>
+                <p className="mya-tips-desc">Add clear photos, detailed descriptions, and respond quickly to buyers.</p>
+                <button className="mya-tips-btn" onClick={() => setShowTipsModal(true)}>⚙ View Selling Tips</button>
+              </div>
+              <div className="mya-tips-illustration" aria-hidden="true">
+                <div className="mya-tips-bars">
+                  <div className="mya-tips-bar" style={{ height: "35%" }} />
+                  <div className="mya-tips-bar" style={{ height: "58%" }} />
+                  <div className="mya-tips-bar" style={{ height: "78%" }} />
+                  <div className="mya-tips-bar" style={{ height: "100%" }} />
+                </div>
+                <span className="mya-tips-plant">🌱</span>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <div className="mya-content">
+          <div className="mya-tx-card">
+            <div className="mya-tx-header">
+              <h3 className="mya-section-title">Recent Transactions</h3>
+              <button className="mya-tx-view-all" onClick={() => navigate("/transactions")}>View all →</button>
+            </div>
+            <table className="mya-tx-table">
+              <thead><tr><th>Item</th><th>Type</th><th>Price</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody>
+                {MOCK_TRANSACTIONS.map((tx) => (
+                  <tr key={tx.id}>
+                    <td>
+                      <div className="mya-tx-item-cell">
+                        {tx.photo ? <img src={tx.photo} alt={tx.title} className="mya-tx-img" /> : <div className="mya-tx-img-placeholder" />}
+                        <div><p className="mya-tx-item-title">{tx.title}</p><p className="mya-tx-item-sub">{tx.subtitle}</p></div>
+                      </div>
+                    </td>
+                    <td><TypeBadge type={tx.type} /></td>
+                    <td className="mya-tx-price">${tx.price.toFixed(2)}</td>
+                    <td className="mya-tx-date">{tx.date}</td>
+                    <td><StatusBadge status={tx.status} /></td>
+                    <td><TxMenu txId={tx.id} openId={openMenu} setOpenId={setOpenMenu} navigate={navigate} /></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <div className="mya-tx-footer">🕐 Showing your {MOCK_TRANSACTIONS.length} most recent transactions</div>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
+
+/* ─────────────────────────────────────────
+   BUYER VIEW
+───────────────────────────────────────── */
+function BuyerView({ navigate }) {
+  const [openMenu, setOpenMenu] = useState(null);
+  const bought = MOCK_TRANSACTIONS.filter((t) => t.type === "Bought");
+
+  return (
+    <>
+      {/* Stats */}
+      <div className="mya-stats-grid">
+        <div className="mya-stat-card" onClick={() => navigate("/transactions")}>
+          <div className="mya-stat-icon-wrap mya-stat-icon-wrap--purple">🛒</div>
+          <p className="mya-stat-num">{bought.length}</p>
+          <p className="mya-stat-label">Items Purchased</p>
+          <p className="mya-stat-link">View purchase history →</p>
+        </div>
+        <div className="mya-stat-card">
+          <div className="mya-stat-icon-wrap mya-stat-icon-wrap--yellow">❤️</div>
+          <p className="mya-stat-num">{MOCK_WISHLIST.length}</p>
+          <p className="mya-stat-label">Saved Items</p>
+          <p className="mya-stat-link">View wishlist →</p>
+        </div>
+        <div className="mya-stat-card" onClick={() => navigate("/messages")}>
+          <div className="mya-stat-icon-wrap mya-stat-icon-wrap--teal">💬</div>
+          <p className="mya-stat-num">3</p>
+          <p className="mya-stat-label">Messages</p>
+          <p className="mya-stat-link">View messages →</p>
+        </div>
+      </div>
+
+      {/* Two-column main */}
+      <div className="mya-main">
+        <aside className="mya-sidebar">
+
+          {/* Buying tips */}
+          <div className="mya-seller-card">
+            <h3 className="mya-section-title"><span className="mya-section-icon">🛡️</span> Buyer Safety</h3>
+            <div className="mya-insight-row">
+              <div className="mya-insight-icon-label"><span>📍</span><span className="mya-insight-key">Meet on campus</span></div>
+              <span className="mya-verified-chip mya-verified-chip--blue">Tip</span>
+            </div>
+            <div className="mya-insight-row">
+              <div className="mya-insight-icon-label"><span>🔍</span><span className="mya-insight-key">Inspect before paying</span></div>
+              <span className="mya-verified-chip mya-verified-chip--blue">Tip</span>
+            </div>
+            <div className="mya-insight-row">
+              <div className="mya-insight-icon-label"><span>💬</span><span className="mya-insight-key">Use in-app messaging</span></div>
+              <span className="mya-verified-chip mya-verified-chip--blue">Tip</span>
+            </div>
+            <div className="mya-insight-row">
+              <div className="mya-insight-icon-label"><span>💵</span><span className="mya-insight-key">Cash at pickup only</span></div>
+              <span className="mya-verified-chip mya-verified-chip--blue">Tip</span>
+            </div>
+          </div>
+
+          {/* Wishlist card */}
+          <div className="mya-wishlist-card">
+            <h3 className="mya-section-title"><span className="mya-section-icon">❤️</span> Saved Items</h3>
+            {MOCK_WISHLIST.map((item) => (
+              <div key={item.id} className="mya-wishlist-row" onClick={() => navigate(`/listings/${item.id}`)}>
+                <div>
+                  <p className="mya-wishlist-title">{item.title}</p>
+                  <p className="mya-wishlist-cat">{item.category}</p>
+                </div>
+                <div className="mya-wishlist-right">
+                  <span className="mya-wishlist-price">${item.price.toFixed(2)}</span>
+                  <span className="mya-badge mya-badge--sold" style={{ fontSize: "0.68rem" }}>Available</span>
+                </div>
+              </div>
+            ))}
+            <button className="mya-wishlist-browse" onClick={() => navigate("/listings")}>Browse more listings →</button>
+          </div>
+
+        </aside>
+
+        {/* Purchase history */}
+        <div className="mya-content">
+          <div className="mya-tx-card">
+            <div className="mya-tx-header">
+              <h3 className="mya-section-title">Purchase History</h3>
+              <button className="mya-tx-view-all" onClick={() => navigate("/transactions")}>View all →</button>
+            </div>
+            {bought.length === 0 ? (
+              <div className="mya-buyer-empty">
+                <span>🛒</span>
+                <p>No purchases yet. Start browsing!</p>
+                <button className="mya-tips-btn" onClick={() => navigate("/listings")}>Browse Listings</button>
+              </div>
+            ) : (
+              <table className="mya-tx-table">
+                <thead><tr><th>Item</th><th>Seller</th><th>Price</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+                <tbody>
+                  {bought.map((tx) => (
+                    <tr key={tx.id}>
+                      <td>
+                        <div className="mya-tx-item-cell">
+                          {tx.photo ? <img src={tx.photo} alt={tx.title} className="mya-tx-img" /> : <div className="mya-tx-img-placeholder" />}
+                          <div><p className="mya-tx-item-title">{tx.title}</p></div>
+                        </div>
+                      </td>
+                      <td className="mya-tx-date">{tx.subtitle.replace("with ", "")}</td>
+                      <td className="mya-tx-price">${tx.price.toFixed(2)}</td>
+                      <td className="mya-tx-date">{tx.date}</td>
+                      <td><StatusBadge status={tx.status} /></td>
+                      <td><TxMenu txId={tx.id} openId={openMenu} setOpenId={setOpenMenu} navigate={navigate} /></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+            <div className="mya-tx-footer">🛒 Showing your {bought.length} most recent purchase{bought.length !== 1 ? "s" : ""}</div>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
+
+/* ─────────────────────────────────────────
+   MAIN COMPONENT
+───────────────────────────────────────── */
 function MyAccount() {
   const navigate = useNavigate();
   const fileRef  = useRef(null);
 
-  const [user, setLocalUser]                  = useState(getUser());
-  const [showModal, setShowModal]             = useState(false);
-  const [showTipsModal, setShowTipsModal]     = useState(false);
-  const [editName, setEditName]               = useState("");
-  const [editEmail, setEditEmail]             = useState("");
-  const [saved, setSaved]                     = useState(false);
-  const [openMenu, setOpenMenu]               = useState(null);
+  const [user, setLocalUser]      = useState(getUser());
+  const [showModal, setShowModal] = useState(false);
+  const [editName, setEditName]   = useState("");
+  const [editEmail, setEditEmail] = useState("");
+  const [saved, setSaved]         = useState(false);
+  const [roleTab, setRoleTab]     = useState("buyer");
 
   useEffect(() => {
     if (!isLoggedIn()) goToLogin(navigate, "/my-account");
@@ -138,11 +340,7 @@ function MyAccount() {
   };
 
   const handleSave = () => {
-    const updated = {
-      ...user,
-      username:   editName.trim()  || user?.username,
-      sfsu_email: editEmail.trim() || user?.sfsu_email,
-    };
+    const updated = { ...user, username: editName.trim() || user?.username, sfsu_email: editEmail.trim() || user?.sfsu_email };
     setUser(updated);
     setLocalUser(updated);
     setShowModal(false);
@@ -174,7 +372,7 @@ function MyAccount() {
     <div className="mya-page">
       <Navbar />
 
-      {/* ── Edit Profile Modal ── */}
+      {/* Edit Profile Modal */}
       {showModal && (
         <div className="mya-modal-overlay" onClick={() => setShowModal(false)}>
           <div className="mya-modal" onClick={(e) => e.stopPropagation()}>
@@ -191,16 +389,13 @@ function MyAccount() {
         </div>
       )}
 
-      {/* ── Selling Tips Modal ── */}
-      {showTipsModal && <SellingTipsModal onClose={() => setShowTipsModal(false)} />}
-
       <div className="mya-body">
 
         <div className="mya-topbar">
           <button className="mya-back-btn" onClick={() => navigate(-1)}>‹ Back</button>
         </div>
 
-        {/* ── Hero Profile Card ── */}
+        {/* Hero Profile Card */}
         <div className="mya-hero-card">
           <div className="mya-hero-band" />
           <div className="mya-hero-body">
@@ -227,183 +422,57 @@ function MyAccount() {
             <div className="mya-hero-info">
               <div className="mya-info-row">
                 <span className="mya-info-icon">✉️</span>
-                <div>
-                  <p className="mya-info-label">Email</p>
-                  <p className="mya-info-value">{email}</p>
-                </div>
+                <div><p className="mya-info-label">Email</p><p className="mya-info-value">{email}</p></div>
               </div>
               <div className="mya-info-row">
                 <span className="mya-info-icon">📍</span>
-                <div>
-                  <p className="mya-info-label">Location</p>
-                  <p className="mya-info-value">San Francisco, CA</p>
-                </div>
+                <div><p className="mya-info-label">Location</p><p className="mya-info-value">San Francisco, CA</p></div>
               </div>
               <div className="mya-info-row">
                 <span className="mya-info-icon">📅</span>
-                <div>
-                  <p className="mya-info-label">Member Since</p>
-                  <p className="mya-info-value">{memberSince}</p>
-                </div>
+                <div><p className="mya-info-label">Member Since</p><p className="mya-info-value">{memberSince}</p></div>
               </div>
               <div className="mya-info-row">
                 <span className="mya-info-icon">🪪</span>
-                <div>
-                  <p className="mya-info-label">SFSU ID</p>
-                  <p className="mya-info-value">924567890</p>
-                </div>
+                <div><p className="mya-info-label">SFSU ID</p><p className="mya-info-value">924567890</p></div>
               </div>
             </div>
 
           </div>
         </div>
 
-        {/* ── Stats Grid (3 cards) ── */}
-        <div className="mya-stats-grid">
-          <div className="mya-stat-card" onClick={() => navigate("/my-listings")}>
-            <div className="mya-stat-icon-wrap mya-stat-icon-wrap--purple">🏷️</div>
-            <p className="mya-stat-num">{ACTIVE_LISTINGS_COUNT}</p>
-            <p className="mya-stat-label">Active Listings</p>
-            <p className="mya-stat-link">View my listings →</p>
-          </div>
-          <div className="mya-stat-card" onClick={() => navigate("/reviews")}>
-            <div className="mya-stat-icon-wrap mya-stat-icon-wrap--yellow">⭐</div>
-            <p className="mya-stat-num">{REVIEWS_COUNT}</p>
-            <p className="mya-stat-label">Reviews Received</p>
-            <p className="mya-stat-link">View reviews →</p>
-          </div>
-          <div className="mya-stat-card" onClick={() => navigate("/messages")}>
-            <div className="mya-stat-icon-wrap mya-stat-icon-wrap--teal">💬</div>
-            <p className="mya-stat-num">{MESSAGES_COUNT}</p>
-            <p className="mya-stat-label">Messages</p>
-            <p className="mya-stat-link">View messages →</p>
-          </div>
-        </div>
-
-        {/* ── Two-column main ── */}
-        <div className="mya-main">
-
-          {/* ── Left sidebar ── */}
-          <aside className="mya-sidebar">
-
-            {/* Seller Performance */}
-            <div className="mya-seller-card">
-              <h3 className="mya-section-title">
-                <span className="mya-section-icon">📈</span> Seller Performance
-              </h3>
-
-              <div className="mya-insight-row">
-                <div className="mya-insight-icon-label">
-                  <span>✅</span>
-                  <span className="mya-insight-key">Verified SFSU Email</span>
-                </div>
-                <span className="mya-verified-chip">Verified</span>
-              </div>
-              <div className="mya-insight-row">
-                <div className="mya-insight-icon-label">
-                  <span>⏱</span>
-                  <span className="mya-insight-key">Response Time</span>
-                </div>
-                <span className="mya-insight-val">Typically within an hour</span>
-              </div>
-              <div className="mya-insight-row">
-                <div className="mya-insight-icon-label">
-                  <span>📦</span>
-                  <span className="mya-insight-key">Items Sold</span>
-                </div>
-                <span className="mya-insight-val">5</span>
-              </div>
-              <div className="mya-insight-row">
-                <div className="mya-insight-icon-label">
-                  <span>⭐</span>
-                  <span className="mya-insight-key">Positive Ratings</span>
-                </div>
-                <span className="mya-insight-val">4</span>
-              </div>
-            </div>
-
-            {/* Want to sell faster? */}
-            <div className="mya-tips-card">
-              <div className="mya-tips-card-content">
-                <div className="mya-tips-text">
-                  <h3 className="mya-tips-heading">Want to sell faster?</h3>
-                  <p className="mya-tips-desc">Add clear photos, detailed descriptions, and respond quickly to buyers.</p>
-                  <button className="mya-tips-btn" onClick={() => setShowTipsModal(true)}>
-                    ⚙ View Selling Tips
-                  </button>
-                </div>
-                <div className="mya-tips-illustration" aria-hidden="true">
-                  <div className="mya-tips-bars">
-                    <div className="mya-tips-bar" style={{ height: "35%" }} />
-                    <div className="mya-tips-bar" style={{ height: "58%" }} />
-                    <div className="mya-tips-bar" style={{ height: "78%" }} />
-                    <div className="mya-tips-bar" style={{ height: "100%" }} />
-                  </div>
-                  <span className="mya-tips-plant">🌱</span>
-                </div>
-              </div>
-            </div>
-
-          </aside>
-
-          {/* ── Recent Transactions ── */}
-          <div className="mya-content">
-            <div className="mya-tx-card">
-              <div className="mya-tx-header">
-                <h3 className="mya-section-title">Recent Transactions</h3>
-                <button className="mya-tx-view-all" onClick={() => navigate("/transactions")}>
-                  View all transactions →
-                </button>
-              </div>
-
-              <table className="mya-tx-table">
-                <thead>
-                  <tr>
-                    <th>Item</th>
-                    <th>Type</th>
-                    <th>Price</th>
-                    <th>Date</th>
-                    <th>Status</th>
-                    <th>Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {MOCK_TRANSACTIONS.map((tx) => (
-                    <tr key={tx.id}>
-                      <td>
-                        <div className="mya-tx-item-cell">
-                          {tx.photo
-                            ? <img src={tx.photo} alt={tx.title} className="mya-tx-img" />
-                            : <div className="mya-tx-img-placeholder" />}
-                          <div>
-                            <p className="mya-tx-item-title">{tx.title}</p>
-                            <p className="mya-tx-item-sub">{tx.subtitle}</p>
-                          </div>
-                        </div>
-                      </td>
-                      <td><TypeBadge type={tx.type} /></td>
-                      <td className="mya-tx-price">${tx.price.toFixed(2)}</td>
-                      <td className="mya-tx-date">{tx.date}</td>
-                      <td><StatusBadge status={tx.status} /></td>
-                      <td><TxMenu txId={tx.id} openId={openMenu} setOpenId={setOpenMenu} navigate={navigate} /></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-
-              <div className="mya-tx-footer">
-                🕐 Showing your {MOCK_TRANSACTIONS.length} most recent transactions
-              </div>
-            </div>
+        {/* ── Role Toggle Bar ── */}
+        <div className="mya-role-toggle-wrap">
+          <div className="mya-role-toggle">
+            <button
+              className={`mya-role-btn ${roleTab === "buyer" ? "mya-role-btn--active" : ""}`}
+              onClick={() => setRoleTab("buyer")}
+            >
+              <span className="mya-role-icon">🛒</span>
+              <span>Buyer</span>
+              <span className="mya-role-desc">View your purchases &amp; saved items</span>
+            </button>
+            <button
+              className={`mya-role-btn ${roleTab === "seller" ? "mya-role-btn--active" : ""}`}
+              onClick={() => setRoleTab("seller")}
+            >
+              <span className="mya-role-icon">🏷️</span>
+              <span>Seller</span>
+              <span className="mya-role-desc">Manage your listings &amp; sales</span>
+            </button>
           </div>
         </div>
 
-        {/* ── Trust Banner ── */}
+        {/* ── Role-specific content ── */}
+        {roleTab === "buyer"
+          ? <BuyerView navigate={navigate} />
+          : <SellerView navigate={navigate} />
+        }
+
+        {/* Trust Banner */}
         <div className="mya-trust-banner">
           <div className="mya-trust-left">
-            <div className="mya-trust-icon-wrap">
-              <span>🔒</span>
-            </div>
+            <div className="mya-trust-icon-wrap"><span>🔒</span></div>
             <div>
               <p className="mya-trust-title">Safe. Local. For SFSU Students.</p>
               <p className="mya-trust-sub">Buy and sell with confidence in our campus community.</p>

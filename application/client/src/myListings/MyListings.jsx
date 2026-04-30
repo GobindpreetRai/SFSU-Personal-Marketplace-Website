@@ -2,21 +2,9 @@ import { useNavigate } from "react-router-dom";
 import { createPortal } from "react-dom";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
-import { isLoggedIn, goToLogin } from "../utils/auth";
+import { isLoggedIn, goToLogin, getUser } from "../utils/auth";
 import { useEffect, useState, useRef } from "react";
-import imgCalBook    from "../myAccount/calBook.jpeg";
-import imgDeskLamp   from "../myAccount/deskLamp.jpg";
-import imgMiniFridge from "../myAccount/MiniFridge.jpeg";
-import imgHeadphones from "../myAccount/Headphones.jpg";
 import "./MyListings.css";
-
-const MOCK_LISTINGS = [
-  { id: 1, title: "Calculus Textbook", category: "Textbooks",     price: 45.00, status: "Active",  condition: "Used", date: "Apr 10, 2026", views: 24, photo: imgCalBook    },
-  { id: 2, title: "TI-84 Calculator",  category: "Electronics",   price: 60.00, status: "Active",  condition: "Used", date: "Apr 8, 2026",  views: 17, photo: imgHeadphones },
-  { id: 3, title: "CS Lecture Notes",  category: "Study & Office", price: 10.00, status: "Sold",   condition: "Used", date: "Apr 3, 2026",  views: 42, photo: null          },
-  { id: 4, title: "Desk Lamp",         category: "Dorm Furniture", price: 15.00, status: "Active",  condition: "Used", date: "Mar 28, 2026", views: 9,  photo: imgDeskLamp   },
-  { id: 5, title: "SFSU Hoodie (M)",   category: "Clothing",       price: 20.00, status: "Pending", condition: "Good", date: "Mar 20, 2026", views: 31, photo: imgMiniFridge },
-];
 
 const STATUSES = ["Active", "Sold", "Pending"];
 
@@ -108,15 +96,58 @@ function ItemMenu({ item, openId, setOpenId, onChangeStatus, navigate }) {
 
 function MyListings() {
   const navigate = useNavigate();
-  const [listings, setListings] = useState(MOCK_LISTINGS);
-  const [openMenu, setOpenMenu] = useState(null);
+  const [listings, setListings]     = useState([]);
+  const [loading, setLoading]       = useState(true);
+  const [openMenu, setOpenMenu]     = useState(null);
   const [statusTarget, setStatusTarget] = useState(null);
 
   useEffect(() => {
-    if (!isLoggedIn()) goToLogin(navigate, "/my-listings");
+    if (!isLoggedIn()) { goToLogin(navigate, "/my-listings"); return; }
+    const user = getUser();
+    const fetchMyListings = async () => {
+      try {
+        const res = await fetch(`/api/my-listings?user_id=${user.user_id}`);
+        if (!res.ok) throw new Error("Failed");
+        const data = await res.json();
+        const photoResults = await Promise.all(
+          (data.listings || []).map((l) =>
+            fetch(`/api/photos/${l.listing_id}`)
+              .then((r) => r.ok ? r.json() : { photos: [] })
+              .catch(() => ({ photos: [] }))
+          )
+        );
+        const mapped = (data.listings || []).map((l, i) => {
+          const first = photoResults[i]?.photos?.[0];
+          return {
+            id:        l.listing_id,
+            title:     l.title,
+            category:  l.tags || "Uncategorized",
+            price:     Number(l.price),
+            status:    l.status || "Active",
+            condition: l.condition || "—",
+            date:      l.created_at ? new Date(l.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "—",
+            views:     l.views || 0,
+            photo:     first?.image_file_path ? `/${first.image_file_path}` : null,
+          };
+        });
+        setListings(mapped);
+      } catch {
+        setListings([]);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchMyListings();
   }, [navigate]);
 
-  const handleSaveStatus = (id, newStatus) => {
+  const handleSaveStatus = async (id, newStatus) => {
+    try {
+      await fetch(`/api/listings/${id}/status`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: newStatus }),
+      });
+    } catch { /* optimistic update still applies */ }
     setListings((prev) => prev.map((l) => l.id === id ? { ...l, status: newStatus } : l));
     setStatusTarget(null);
   };
@@ -150,6 +181,11 @@ function MyListings() {
         </div>
 
         <div className="myl-card">
+          {loading ? (
+            <p className="myl-empty-state">Loading your listings…</p>
+          ) : listings.length === 0 ? (
+            <p className="myl-empty-state">You haven't posted any listings yet.</p>
+          ) : (
           <table className="myl-table">
             <thead>
               <tr>
@@ -193,6 +229,7 @@ function MyListings() {
               ))}
             </tbody>
           </table>
+          )}
         </div>
 
       </div>

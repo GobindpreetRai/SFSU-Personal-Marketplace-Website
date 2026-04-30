@@ -51,7 +51,7 @@ function Register() {
       const data = await response.json();
 
       if (response.ok) {
-        navigate("/login", { replace: true });
+        navigate(`/login?returnTo=${encodeURIComponent(returnTo)}`, { replace: true });
       } else {
         setError(data.error || "Registration failed. Please try again.");
       }
@@ -76,10 +76,12 @@ function Register() {
 
           {error && <div className="register-error">{error}</div>}
 
+          <p className="required-note"><span className="required-star">*</span> Required fields</p>
+
           <form className="register-form" onSubmit={handleSubmit}>
 
             <div className="register-field">
-              <label className="register-label">Username</label>
+              <label className="register-label">Username <span className="required-star">*</span></label>
               <input
                 type="text"
                 className="register-input"
@@ -90,7 +92,7 @@ function Register() {
             </div>
 
             <div className="register-field">
-              <label className="register-label">SFSU Email</label>
+              <label className="register-label">SFSU Email <span className="required-star">*</span></label>
               <input
                 type="email"
                 className="register-input"
@@ -102,7 +104,7 @@ function Register() {
             </div>
 
             <div className="register-field">
-              <label className="register-label">Password</label>
+              <label className="register-label">Password <span className="required-star">*</span></label>
               <input
                 type={showPassword ? "text" : "password"}
                 className="register-input"
@@ -113,7 +115,7 @@ function Register() {
             </div>
 
             <div className="register-field">
-              <label className="register-label">Confirm Password</label>
+              <label className="register-label">Confirm Password <span className="required-star">*</span></label>
               <div className="password-wrapper">
                 <input
                   type={showPassword ? "text" : "password"}

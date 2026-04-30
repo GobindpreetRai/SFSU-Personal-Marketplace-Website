@@ -176,6 +176,25 @@
   color: #444;
 }
 
+/* ── Required field markers ── */
+.required-star {
+  color: #e53e3e;
+  font-weight: 700;
+  margin-left: 2px;
+}
+
+.required-note {
+  font-size: 0.8rem;
+  color: #888;
+  margin: -0.8rem 0 0.5rem;
+  padding: 0;
+}
+
+.required-note .required-star {
+  margin-left: 0;
+  margin-right: 2px;
+}
+
 /* ── Responsive ── */
 @media (max-width: 480px) {
   .register-row {

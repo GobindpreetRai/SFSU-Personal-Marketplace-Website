@@ -161,18 +161,22 @@
 
 .msg-convo-info { flex: 1; min-width: 0; }
 
-.msg-convo-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0.4rem;
-}
-
-.msg-convo-name        { font-size: 0.86rem; color: #333; font-weight: 500; }
+.msg-convo-name        { display: block; font-size: 0.86rem; color: #333; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .msg-convo-name--bold  { font-weight: 800; color: #111; }
-.msg-convo-time        { font-size: 0.71rem; color: #bbb; flex-shrink: 0; }
 .msg-convo-item-label  { font-size: 0.73rem; color: #8b5cf6; font-weight: 600; margin: 0.12rem 0 0.1rem; }
 .msg-convo-last        { font-size: 0.77rem; color: #999; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Right column: time always on top, badge below — neither affects the other's position */
+.msg-convo-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.3rem;
+  flex-shrink: 0;
+  min-width: 44px;
+}
+
+.msg-convo-time { font-size: 0.71rem; color: #bbb; white-space: nowrap; }
 
 .msg-unread-dot {
   width: 20px;
@@ -186,7 +190,6 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  align-self: center;
 }
 
 .msg-no-results {
