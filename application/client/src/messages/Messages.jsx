@@ -257,16 +257,16 @@ function Messages() {
                     {c.initial}
                   </div>
                   <div className="msg-convo-info">
-                    <div className="msg-convo-top">
-                      <span className={`msg-convo-name${c.unread > 0 ? " msg-convo-name--bold" : ""}`}>
-                        {c.name}
-                      </span>
-                      <span className="msg-convo-time">{c.time}</span>
-                    </div>
+                    <span className={`msg-convo-name${c.unread > 0 ? " msg-convo-name--bold" : ""}`}>
+                      {c.name}
+                    </span>
                     <p className="msg-convo-item-label">{c.item}</p>
                     <p className="msg-convo-last">{c.lastMessage}</p>
                   </div>
-                  {c.unread > 0 && <span className="msg-unread-dot">{c.unread}</span>}
+                  <div className="msg-convo-meta">
+                    <span className="msg-convo-time">{c.time}</span>
+                    {c.unread > 0 && <span className="msg-unread-dot">{c.unread}</span>}
+                  </div>
                 </div>
               ))}
               {filtered.length === 0 && (

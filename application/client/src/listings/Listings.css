@@ -20,9 +20,14 @@
   flex: 1;
 }
 
-/* ── Back button ── */
+/* ── Back button row — sticky just below navbar ── */
 .gl-topbar {
-  margin-bottom: 1rem;
+  position: sticky;
+  top: 64px;
+  z-index: 50;
+  background: #f0f1f7;
+  padding: 0.6rem 0;
+  margin-bottom: 0.75rem;
 }
 
 .gl-back-btn {
@@ -68,7 +73,9 @@
   flex-direction: column;
   gap: 0;
   position: sticky;
-  top: 1rem;
+  top: calc(64px + 3.5rem);
+  max-height: calc(100vh - 64px - 3.5rem - 1rem);
+  overflow-y: auto;
   height: fit-content;
   flex-shrink: 0;
 }

@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { isLoggedIn, getUser, clearUser, goToLogin } from "../utils/auth";
-import sfsuLogo from "../home/sfsu-logo.jpg";
+import sfsuLogo from "../home/Logo.svg";
 import "./Navbar.css";
 
 function Navbar() {

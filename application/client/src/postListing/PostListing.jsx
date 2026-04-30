@@ -179,6 +179,8 @@ function StepItemDetails({ form, setForm, onNext }) {
         </div>
       </div>
 
+      <p className="pl-required-note"><span className="pl-req">*</span> Required fields</p>
+
       {error && <div className="pl-error">{error}</div>}
 
       {/* Title */}

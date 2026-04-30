@@ -750,6 +750,148 @@
   margin-left: 3rem;
 }
 
+/* ── Role Toggle Bar ── */
+.mya-role-toggle-wrap {
+  display: flex;
+  justify-content: center;
+}
+
+.mya-role-toggle {
+  display: flex;
+  background: #fff;
+  border-radius: 18px;
+  padding: 0.45rem;
+  box-shadow: 0 2px 14px rgba(0,0,0,0.09);
+  gap: 0.45rem;
+  width: 100%;
+  max-width: 560px;
+}
+
+.mya-role-btn {
+  all: unset;
+  cursor: pointer;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.18rem;
+  padding: 0.85rem 1rem;
+  border-radius: 13px;
+  transition: background 0.18s, color 0.18s, box-shadow 0.18s;
+  color: #888;
+  text-align: center;
+}
+.mya-role-btn:hover:not(.mya-role-btn--active) { background: #f5f5fb; color: #444; }
+
+.mya-role-btn--active {
+  background: linear-gradient(135deg, #1e1b4b 0%, #3730a3 100%);
+  color: #fff;
+  box-shadow: 0 4px 16px rgba(55,48,163,0.25);
+}
+
+.mya-role-icon {
+  font-size: 1.5rem;
+  line-height: 1;
+  display: block;
+}
+
+.mya-role-btn span:nth-child(2) {
+  font-size: 0.97rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  display: block;
+}
+
+.mya-role-desc {
+  font-size: 0.72rem;
+  font-weight: 500;
+  opacity: 0.75;
+  display: block;
+}
+.mya-role-btn--active .mya-role-desc { opacity: 0.85; }
+
+/* ── Wishlist card (buyer sidebar) ── */
+.mya-wishlist-card {
+  background: #fff;
+  border-radius: 16px;
+  padding: 1.5rem 1.65rem;
+  box-shadow: 0 2px 14px rgba(0,0,0,0.07);
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.mya-wishlist-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid #f0f0f5;
+  cursor: pointer;
+  gap: 0.5rem;
+  transition: background 0.12s;
+  border-radius: 8px;
+}
+.mya-wishlist-row:last-of-type { border-bottom: none; }
+.mya-wishlist-row:hover { background: #f8f8ff; }
+
+.mya-wishlist-title {
+  font-size: 0.87rem;
+  font-weight: 700;
+  color: #111;
+  margin: 0;
+}
+
+.mya-wishlist-cat {
+  font-size: 0.73rem;
+  color: #aaa;
+  margin: 0.1rem 0 0;
+}
+
+.mya-wishlist-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.25rem;
+  flex-shrink: 0;
+}
+
+.mya-wishlist-price {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: #1e1b4b;
+}
+
+.mya-wishlist-browse {
+  all: unset;
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #5b5bd6;
+  margin-top: 0.85rem;
+  display: inline-block;
+}
+.mya-wishlist-browse:hover { text-decoration: underline; }
+
+/* Buyer empty state */
+.mya-buyer-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 3rem 1rem;
+  text-align: center;
+  color: #888;
+  font-size: 0.9rem;
+}
+.mya-buyer-empty span { font-size: 2.5rem; }
+
+/* Blue tip chip variant */
+.mya-verified-chip--blue {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
 /* ── Responsive ── */
 @media (max-width: 1000px) {
   .mya-body  { padding: 1.5rem 1.5rem 3rem; }

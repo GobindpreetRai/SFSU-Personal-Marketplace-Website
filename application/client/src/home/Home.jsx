@@ -41,12 +41,13 @@ function Home() {
       try {
         const response = await fetch("/api/listings");
         const data = await response.json();
-        const items = (data.listings || []).slice(0, 6).map((item) => ({
-          id:       item.listing_id,
-          title:    item.title,
-          category: item.tags || "",
-          price:    Number(item.price),
-          photo:    item.photo || null,
+        const items = (data.listings || []).slice(0, 8).map((item) => ({
+          id:        item.listing_id,
+          title:     item.title,
+          category:  item.tags || "",
+          price:     Number(item.price),
+          condition: item.condition || null,
+          photo:     item.photo || null,
         }));
 
         const withPhotos = await Promise.all(
@@ -65,6 +66,7 @@ function Home() {
         setListings(withPhotos);
       } catch (error) {
         console.error("Failed to fetch listings", error);
+        setListings([]);
       }
     };
 
@@ -228,6 +230,11 @@ function Home() {
                 <div className="listing-card-body">
                   <h3 className="listing-title">{item.title}</h3>
                   <p className="listing-category">{item.category || "Uncategorized"}</p>
+                  {item.condition && (
+                    <span className={`home-cond-badge home-cond-badge--${item.condition.toLowerCase().replace(" ", "-")}`}>
+                      {item.condition}
+                    </span>
+                  )}
                   <p className="listing-price">${Number(item.price).toFixed(2)}</p>
                 </div>
               </div>
