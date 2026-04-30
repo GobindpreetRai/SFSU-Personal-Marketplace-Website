@@ -14,7 +14,7 @@
 ──────────────────────────────────────── */
 .hero-section {
   position: relative;
-  min-height: 480px;
+  min-height: 320px;
   overflow: visible;
   display: flex;
   align-items: center;
@@ -49,7 +49,7 @@
   width: 100%;
   max-width: 1350px;
   margin: 0 auto;
-  padding: 3.5rem 2rem 3.5rem 0rem;
+  padding: 2rem 2rem 2rem 0rem;
   display: grid;
   grid-template-columns: minmax(620px, 760px) auto;
   align-items: center;
@@ -73,7 +73,7 @@
 }
 
 .hero-title {
-  font-size: 3rem;
+  font-size: 2rem;
   font-weight: 800;
   margin: 0;
   line-height: 1.08;
@@ -211,8 +211,8 @@
 
 /* Big circular logo — overlaps into the card below */
 .hero-logo {
-  width: 240px;
-  height: 240px;
+  width: 160px;
+  height: 160px;
   border-radius: 50%;
   object-fit: cover;
   background: #ffffff;
