@@ -23,7 +23,6 @@ function Home() {
   ];
 
   useEffect(() => {
-    // ── Fetch live marketplace stats ──
     const loadStats = async () => {
       try {
         const res = await fetch("/api/stats");
@@ -36,12 +35,11 @@ function Home() {
       }
     };
 
-    // ── Fetch latest listings with photos ──
     const loadListings = async () => {
       try {
         const response = await fetch("/api/listings");
         const data = await response.json();
-        const items = (data.listings || []).slice(0, 8).map((item) => ({
+        const items = (data.listings || []).slice(0, 6).map((item) => ({
           id:        item.listing_id,
           title:     item.title,
           category:  item.tags || "",
@@ -79,25 +77,29 @@ function Home() {
 
       <Navbar />
 
-      {/* ── Hero Section ── */}
+      {/* ── Split Hero Section ── */}
       <div className="hero-section">
         <div className="hero-bg" style={{ backgroundImage: `url(${sfsuCampus})` }} />
 
-        <div className="hero-content">
-          {/* Left: text */}
+        <div className="hero-content hero-split">
+
+          {/* LEFT: branding + actions */}
           <div className="hero-left">
+            <div className="hero-logo-row">
+              <img src={sfsuLogo} alt="SFSU Marketplace Logo" className="hero-logo-small" />
+              <div className="hero-stats-inline">
+                <span>🗂️ <strong>{stats.listings}</strong> Listings</span>
+                <span>👥 <strong>{stats.users}</strong> Students</span>
+                <span>✅ Verified Only</span>
+              </div>
+            </div>
+
             <p className="hero-tagline">Buy. Sell. Succeed.</p>
             <h1 className="hero-title">
-              <span className="hero-title-gold">CSC 648</span> Spring 2026 Group 09 Marketplace
+              <span className="hero-title-gold">CSC 648</span> Spring 2026<br />Group 09 Marketplace
             </h1>
             <p className="hero-subtitle">
-              The official marketplace for SF State students.<br />
-              Buy and sell textbooks, furniture, electronics, and more —<br />
-              all within your campus community.
-            </p>
-
-            <p className="hero-campus-line">
-              Your Campus, Your Community, Your Marketplace.
+              The official marketplace for SF State students — buy and sell textbooks, furniture, electronics, and more.
             </p>
 
             <div className="hero-actions">
@@ -117,28 +119,43 @@ function Home() {
                 💬 Messages
               </button>
             </div>
+
+            <p className="hero-campus-line">Your Campus, Your Community, Your Marketplace.</p>
           </div>
 
-          {/* Right: logo floats above the frosted stats card */}
-          <div className="hero-right">
-            <div className="hero-logo-wrapper">
-              <img src={sfsuLogo} alt="SFSU Marketplace Logo" className="hero-logo" />
-              <div className="hero-stats-card">
-                <div className="stats-card-item">
-                  <span className="stats-card-icon">🗂️</span>
-                  <span><strong>{stats.listings}</strong> Listings</span>
-                </div>
-                <div className="stats-card-item">
-                  <span className="stats-card-icon">👥</span>
-                  <span><strong>{stats.users}</strong> Students</span>
-                </div>
-                <div className="stats-card-item">
-                  <span className="stats-card-icon">✅</span>
-                  <span>Verified Only</span>
-                </div>
-              </div>
+          {/* RIGHT: live listings preview */}
+          <div className="hero-right hero-listings-panel">
+            <div className="hero-listings-header">
+              <h2 className="hero-listings-title">Recently Added</h2>
+              <button className="view-all-btn-outline hero-view-all" onClick={() => navigate("/listings")}>
+                View All →
+              </button>
+            </div>
+            <div className="hero-listings-grid">
+              {listings.length === 0 ? (
+                <p style={{ color: "rgba(255,255,255,0.6)", fontSize: "0.9rem" }}>Loading listings...</p>
+              ) : (
+                listings.map((item) => (
+                  <div
+                    className="hero-listing-card"
+                    key={item.id}
+                    onClick={() => navigate(`/listings/${item.id}`)}
+                  >
+                    {item.photo ? (
+                      <img src={item.photo} alt={item.title} className="hero-listing-image" />
+                    ) : (
+                      <div className="hero-listing-placeholder">No Image</div>
+                    )}
+                    <div className="hero-listing-body">
+                      <p className="hero-listing-title">{item.title}</p>
+                      <p className="hero-listing-price">${Number(item.price).toFixed(2)}</p>
+                    </div>
+                  </div>
+                ))
+              )}
             </div>
           </div>
+
         </div>
       </div>
 
@@ -200,52 +217,6 @@ function Home() {
             <h3 className="why-card-title">No Fees</h3>
             <p className="why-card-text">Completely free to use — no listing fees, no commissions.</p>
           </div>
-        </div>
-      </div>
-
-      {/* ── Recently Added ── */}
-      <div className="listings-section">
-        <div className="listings-header">
-          <h2 className="listings-heading">Recently Added</h2>
-          <button className="view-all-btn-outline" onClick={() => navigate("/listings")}>
-            View All Listings
-          </button>
-        </div>
-
-        <div className="listings-grid">
-          {listings.length === 0 ? (
-            <p style={{ color: "#888", fontSize: "0.9rem" }}>No listings available yet.</p>
-          ) : (
-            listings.map((item) => (
-              <div
-                className="listing-card"
-                key={item.id}
-                onClick={() => navigate(`/listings/${item.id}`)}
-              >
-                {item.photo ? (
-                  <img src={item.photo} alt={item.title} className="listing-image" />
-                ) : (
-                  <div className="listing-img-placeholder">No Image</div>
-                )}
-                <div className="listing-card-body">
-                  <h3 className="listing-title">{item.title}</h3>
-                  <p className="listing-category">{item.category || "Uncategorized"}</p>
-                  {item.condition && (
-                    <span className={`home-cond-badge home-cond-badge--${item.condition.toLowerCase().replace(" ", "-")}`}>
-                      {item.condition}
-                    </span>
-                  )}
-                  <p className="listing-price">${Number(item.price).toFixed(2)}</p>
-                </div>
-              </div>
-            ))
-          )}
-        </div>
-
-        <div className="listings-bottom">
-          <button className="view-all-btn-filled" onClick={() => navigate("/listings")}>
-            View All Listings ›
-          </button>
         </div>
       </div>
 
