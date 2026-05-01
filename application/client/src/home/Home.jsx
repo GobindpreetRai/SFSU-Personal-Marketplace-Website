@@ -23,30 +23,16 @@ function Home() {
   const [liked, setLiked]       = useState({});
 
   useEffect(() => {
-<<<<<<< Updated upstream
-    const loadStats = async () => {
-      try {
-        const res = await fetch("/api/stats");
-        if (res.ok) {
-          const data = await res.json();
-          setStats({ listings: data.listings, users: data.users });
-        }
-      } catch {
-        // keep defaults on error
-      }
-    };
-
     const loadListings = async () => {
       try {
         const response = await fetch("/api/listings");
         const data = await response.json();
         const items = (data.listings || []).slice(0, 6).map((item) => ({
-          id:        item.listing_id,
-          title:     item.title,
-          category:  item.tags || "",
-          price:     Number(item.price),
-          condition: item.condition || null,
-          photo:     item.photo || null,
+          id:       item.listing_id,
+          title:    item.title,
+          category: item.tags || item.category || "",
+          price:    Number(item.price),
+          photo:    null,
         }));
 
         const withPhotos = await Promise.all(
@@ -63,20 +49,12 @@ function Home() {
           })
         );
         setListings(withPhotos);
-      } catch (error) {
-        console.error("Failed to fetch listings", error);
+      } catch {
         setListings([]);
       }
     };
 
-    loadStats();
     loadListings();
-=======
-    fetch("/api/listings?limit=6&sort=newest")
-      .then((r) => r.ok ? r.json() : Promise.reject())
-      .then((data) => setListings(Array.isArray(data) ? data.slice(0, 6) : (data.listings ?? []).slice(0, 6)))
-      .catch(() => {});
->>>>>>> Stashed changes
   }, []);
 
   const toggleLike = (id, e) => {
@@ -90,31 +68,6 @@ function Home() {
     <div className="home-container">
       <Navbar />
 
-<<<<<<< Updated upstream
-      {/* ── Split Hero Section ── */}
-      <div className="hero-section">
-        <div className="hero-bg" style={{ backgroundImage: `url(${sfsuCampus})` }} />
-
-        <div className="hero-content hero-split">
-
-          {/* LEFT: branding + actions */}
-          <div className="hero-left">
-            <div className="hero-logo-row">
-              <img src={sfsuLogo} alt="SFSU Marketplace Logo" className="hero-logo-small" />
-              <div className="hero-stats-inline">
-                <span>🗂️ <strong>{stats.listings}</strong> Listings</span>
-                <span>👥 <strong>{stats.users}</strong> Students</span>
-                <span>✅ Verified Only</span>
-              </div>
-            </div>
-
-            <p className="hero-tagline">Buy. Sell. Succeed.</p>
-            <h1 className="hero-title">
-              <span className="hero-title-gold">CSC 648</span> Spring 2026<br />Group 09 Marketplace
-            </h1>
-            <p className="hero-subtitle">
-              The official marketplace for SF State students — buy and sell textbooks, furniture, electronics, and more.
-=======
       <div className="home-main">
 
         {/* ── Hero ── */}
@@ -138,7 +91,6 @@ function Home() {
             <p className="hero-subtitle">
               Buy and sell textbooks, furniture, electronics and more — exclusively
               for SF State students.
->>>>>>> Stashed changes
             </p>
 
             <div className="hero-actions">
@@ -165,106 +117,6 @@ function Home() {
               </button>
             </div>
 
-<<<<<<< Updated upstream
-            <p className="hero-campus-line">Your Campus, Your Community, Your Marketplace.</p>
-          </div>
-
-          {/* RIGHT: live listings preview */}
-          <div className="hero-right hero-listings-panel">
-            <div className="hero-listings-header">
-              <h2 className="hero-listings-title">Recently Added</h2>
-              <button className="view-all-btn-outline hero-view-all" onClick={() => navigate("/listings")}>
-                View All →
-              </button>
-            </div>
-            <div className="hero-listings-grid">
-              {listings.length === 0 ? (
-                <p style={{ color: "rgba(255,255,255,0.6)", fontSize: "0.9rem" }}>Loading listings...</p>
-              ) : (
-                listings.map((item) => (
-                  <div
-                    className="hero-listing-card"
-                    key={item.id}
-                    onClick={() => navigate(`/listings/${item.id}`)}
-                  >
-                    {item.photo ? (
-                      <img src={item.photo} alt={item.title} className="hero-listing-image" />
-                    ) : (
-                      <div className="hero-listing-placeholder">No Image</div>
-                    )}
-                    <div className="hero-listing-body">
-                      <p className="hero-listing-title">{item.title}</p>
-                      <p className="hero-listing-price">${Number(item.price).toFixed(2)}</p>
-                    </div>
-                  </div>
-                ))
-              )}
-            </div>
-          </div>
-
-        </div>
-      </div>
-
-      {/* ── Welcome Banner ── */}
-      <div className="welcome-section">
-        <div className="welcome-inner">
-          <h2 className="welcome-title">Welcome to the SFSU Marketplace</h2>
-          <p className="welcome-text">
-            The official student-to-student marketplace exclusively for San Francisco State University. Find
-            textbooks, dorm essentials, electronics, and more — all from verified SFSU students.
-          </p>
-          <div className="welcome-badges">
-            <span className="welcome-badge">✅ Verified SFSU Students Only</span>
-            <span className="welcome-badge">📍 Safe Campus Meetups</span>
-            <span className="welcome-badge">🚫 Zero Fees</span>
-          </div>
-        </div>
-      </div>
-
-      {/* ── Categories ── */}
-      <div className="categories-section">
-        <div className="categories-grid">
-          {homeCategories.map((cat, i) => (
-            <div
-              className="category-card"
-              key={i}
-              onClick={() => navigate(`/listings?category=${encodeURIComponent(cat.navLabel)}`)}
-            >
-              <span className="category-icon">{cat.icon}</span>
-              <span className="category-label">{cat.label}</span>
-              <span className="category-sub">{cat.sub}</span>
-            </div>
-          ))}
-          <div className="category-card category-viewall" onClick={() => navigate("/listings")}>
-            <span className="category-icon">•••</span>
-            <span className="category-label">View All</span>
-            <span className="category-sub">Explore everything</span>
-          </div>
-        </div>
-      </div>
-
-      {/* ── Why Section ── */}
-      <div className="why-section">
-        <h2 className="why-title">Why Use Our Marketplace?</h2>
-        <p className="why-subtitle">Secure, trusted, and exclusively for SFSU students.</p>
-        <div className="why-cards">
-          <div className="why-card">
-            <span className="why-icon">✅</span>
-            <h3 className="why-card-title">Verified Students Only</h3>
-            <p className="why-card-text">Only SFSU students with a valid @sfsu.edu email can buy and sell.</p>
-          </div>
-          <div className="why-card">
-            <span className="why-icon">📍</span>
-            <h3 className="why-card-title">Safe Campus Meetups</h3>
-            <p className="why-card-text">Meet in campus locations you know and trust for every exchange.</p>
-          </div>
-          <div className="why-card">
-            <span className="why-icon">🚫</span>
-            <h3 className="why-card-title">No Fees</h3>
-            <p className="why-card-text">Completely free to use — no listing fees, no commissions.</p>
-          </div>
-        </div>
-=======
             <div className="hero-stats">
               <div className="hero-stat">
                 <span className="hero-stat-num">2,400+</span>
@@ -301,20 +153,20 @@ function Home() {
                 {cards.map((item, i) =>
                   item ? (
                     <div
-                      key={item.listing_id ?? i}
+                      key={item.id ?? i}
                       className="panel-card"
                       style={{ animationDelay: `${i * 55}ms` }}
-                      onClick={() => navigate(`/listings/${item.listing_id}`)}
+                      onClick={() => navigate(`/listings/${item.id}`)}
                     >
                       <div className="panel-img-wrap">
-                        {item.photo_url
-                          ? <img src={item.photo_url} alt={item.title} className="panel-img" />
+                        {item.photo
+                          ? <img src={item.photo} alt={item.title} className="panel-img" />
                           : <div className="panel-img-empty"><span>🛍️</span></div>}
                         <button
-                          className={`panel-heart${liked[item.listing_id] ? " panel-heart--liked" : ""}`}
-                          onClick={(e) => toggleLike(item.listing_id, e)}
+                          className={`panel-heart${liked[item.id] ? " panel-heart--liked" : ""}`}
+                          onClick={(e) => toggleLike(item.id, e)}
                         >
-                          {liked[item.listing_id] ? "❤️" : "♡"}
+                          {liked[item.id] ? "❤️" : "♡"}
                         </button>
                       </div>
                       <div className="panel-card-body">
@@ -398,7 +250,6 @@ function Home() {
           </div>
         </section>
 
->>>>>>> Stashed changes
       </div>
 
       <Footer />
