@@ -174,6 +174,20 @@ const MOCK_CONVERSATIONS = [
       { from: "them", text: "Can you hold it for me until Friday?", time: "Apr 6, 10:20 AM" },
     ],
   },
+  {
+    id: 6,
+    name: "John Doe", initial: "J", avatarBg: "#ddd8f8",
+    item: "Physics Textbook", price: "$35.00", condition: "Good",
+    lastMessage: "Is this still available?",
+    time: "Apr 5", unread: 1, memberSince: "Jan 2026",
+    orderType: "Buying", soldBy: "Test User", soldTo: "John Doe",
+    orderDate: "Apr 5, 2026", orderStatus: "Pending",
+    messages: [
+    { from: "them", text: "Is this still available?", time: "Apr 5, 3:00 PM" },
+    { from: "them", text: "I can sell this for a discount if you purchase it within the next week", time: "Apr 5, 3:05 PM" },
+    { from: "them", text: "Let me know if you're interested!", time: "Apr 5, 3:10 PM" },
+  ],
+},
 ];
 
 function OrderBadge({ status }) {
