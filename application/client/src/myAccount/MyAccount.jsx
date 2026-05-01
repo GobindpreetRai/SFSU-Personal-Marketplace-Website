@@ -5,22 +5,20 @@ import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import { getUser, setUser, isLoggedIn, goToLogin } from "../utils/auth";
 import "./MyAccount.css";
-import imgCalBook    from "./calBook.jpeg";
-import imgDeskLamp   from "./deskLamp.jpg";
-import imgMiniFridge from "./MiniFridge.jpeg";
-import imgHeadphones from "./Headphones.jpg";
 
-const MOCK_TRANSACTIONS = [
-  { id: 1, title: "Calculus Textbook",   subtitle: "with John Doe",     type: "Bought", price: 35.00, date: "Apr 18, 2026", status: "Completed",      photo: imgCalBook    },
-  { id: 2, title: "Desk Lamp",           subtitle: "with Jane Smith",    type: "Sold",   price: 12.00, date: "Apr 15, 2026", status: "Completed",      photo: imgDeskLamp   },
-  { id: 3, title: "Mini Fridge",         subtitle: "with Mike Johnson",  type: "Bought", price: 80.00, date: "Apr 10, 2026", status: "Pending Pickup", photo: imgMiniFridge },
-  { id: 4, title: "Wireless Headphones", subtitle: "with Sarah Lee",     type: "Sold",   price: 45.00, date: "Apr 8, 2026",  status: "Completed",      photo: imgHeadphones },
-];
+/* ── Expected API shapes (ready for backend)
+  GET  /api/users/me?user_id=X
+    → { user: { user_id, username, sfsu_email, bio, photo_url, member_since } }
 
-const MOCK_WISHLIST = [
-  { id: 10, title: "Biology Textbook",  category: "Textbooks",   price: 28.00, status: "Available" },
-  { id: 11, title: "Standing Desk",     category: "Dorm Furniture", price: 120.00, status: "Available" },
-];
+  GET  /api/my-listings?user_id=X
+    → { listings: [{ listing_id, title, tags, price, status, condition, created_at, views }] }
+
+  GET  /api/transactions?user_id=X
+    → { transactions: [{ id, title, type, price, date, status, other_user, photo }] }
+
+  GET  /api/messages/conversations?user_id=X
+    → { conversations: [...] }
+── */
 
 function TypeBadge({ type }) {
   return <span className={`mya-badge mya-badge--${type === "Bought" ? "bought" : "sold"}`}>{type}</span>;
@@ -36,22 +34,17 @@ function TxMenu({ txId, openId, setOpenId, navigate }) {
 
   useEffect(() => {
     const close = (e) => {
-      const inBtn      = btnRef.current?.contains(e.target);
-      const inDropdown = !!e.target.closest("[data-mya-dropdown]");
-      if (!inBtn && !inDropdown) setOpenId(null);
+      if (!btnRef.current?.contains(e.target) && !e.target.closest("[data-mya-dropdown]")) setOpenId(null);
     };
     document.addEventListener("mousedown", close);
     return () => document.removeEventListener("mousedown", close);
   }, [setOpenId]);
 
   const handleOpen = () => {
-    if (openId === txId) {
-      setOpenId(null);
-    } else {
-      const rect = btnRef.current.getBoundingClientRect();
-      setDropPos({ top: rect.bottom + 4, right: window.innerWidth - rect.right });
-      setOpenId(txId);
-    }
+    if (openId === txId) { setOpenId(null); return; }
+    const rect = btnRef.current.getBoundingClientRect();
+    setDropPos({ top: rect.bottom + 4, right: window.innerWidth - rect.right });
+    setOpenId(txId);
   };
 
   return (
@@ -86,12 +79,14 @@ function SellingTipsModal({ onClose }) {
   );
 }
 
-/* ─────────────────────────────────────────
-   SELLER VIEW
-───────────────────────────────────────── */
-function SellerView({ navigate }) {
+/* ── SELLER VIEW ── */
+function SellerView({ navigate, listings, transactions, messageCount }) {
   const [openMenu, setOpenMenu]           = useState(null);
   const [showTipsModal, setShowTipsModal] = useState(false);
+
+  const activeCount = listings.filter((l) => l.status === "Active").length;
+  const soldCount   = listings.filter((l) => l.status === "Sold").length;
+  const recentTx    = transactions.slice(0, 4);
 
   return (
     <>
@@ -101,19 +96,19 @@ function SellerView({ navigate }) {
       <div className="mya-stats-grid">
         <div className="mya-stat-card" onClick={() => navigate("/my-listings")}>
           <div className="mya-stat-icon-wrap mya-stat-icon-wrap--purple">🏷️</div>
-          <p className="mya-stat-num">3</p>
+          <p className="mya-stat-num">{activeCount}</p>
           <p className="mya-stat-label">Active Listings</p>
           <p className="mya-stat-link">View my listings →</p>
         </div>
         <div className="mya-stat-card" onClick={() => navigate("/reviews")}>
           <div className="mya-stat-icon-wrap mya-stat-icon-wrap--yellow">⭐</div>
-          <p className="mya-stat-num">4</p>
+          <p className="mya-stat-num">—</p>
           <p className="mya-stat-label">Reviews Received</p>
           <p className="mya-stat-link">View reviews →</p>
         </div>
         <div className="mya-stat-card" onClick={() => navigate("/messages")}>
           <div className="mya-stat-icon-wrap mya-stat-icon-wrap--teal">💬</div>
-          <p className="mya-stat-num">3</p>
+          <p className="mya-stat-num">{messageCount}</p>
           <p className="mya-stat-label">Messages</p>
           <p className="mya-stat-link">View messages →</p>
         </div>
@@ -134,11 +129,11 @@ function SellerView({ navigate }) {
             </div>
             <div className="mya-insight-row">
               <div className="mya-insight-icon-label"><span>📦</span><span className="mya-insight-key">Items Sold</span></div>
-              <span className="mya-insight-val">5</span>
+              <span className="mya-insight-val">{soldCount}</span>
             </div>
             <div className="mya-insight-row">
               <div className="mya-insight-icon-label"><span>⭐</span><span className="mya-insight-key">Positive Ratings</span></div>
-              <span className="mya-insight-val">4</span>
+              <span className="mya-insight-val">—</span>
             </div>
           </div>
 
@@ -168,27 +163,36 @@ function SellerView({ navigate }) {
               <h3 className="mya-section-title">Recent Transactions</h3>
               <button className="mya-tx-view-all" onClick={() => navigate("/transactions")}>View all →</button>
             </div>
-            <table className="mya-tx-table">
-              <thead><tr><th>Item</th><th>Type</th><th>Price</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
-              <tbody>
-                {MOCK_TRANSACTIONS.map((tx) => (
-                  <tr key={tx.id}>
-                    <td>
-                      <div className="mya-tx-item-cell">
-                        {tx.photo ? <img src={tx.photo} alt={tx.title} className="mya-tx-img" /> : <div className="mya-tx-img-placeholder" />}
-                        <div><p className="mya-tx-item-title">{tx.title}</p><p className="mya-tx-item-sub">{tx.subtitle}</p></div>
-                      </div>
-                    </td>
-                    <td><TypeBadge type={tx.type} /></td>
-                    <td className="mya-tx-price">${tx.price.toFixed(2)}</td>
-                    <td className="mya-tx-date">{tx.date}</td>
-                    <td><StatusBadge status={tx.status} /></td>
-                    <td><TxMenu txId={tx.id} openId={openMenu} setOpenId={setOpenMenu} navigate={navigate} /></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            <div className="mya-tx-footer">🕐 Showing your {MOCK_TRANSACTIONS.length} most recent transactions</div>
+            {recentTx.length === 0 ? (
+              <p style={{ color: "#888", fontSize: "0.9rem", padding: "1rem 0" }}>No transactions yet.</p>
+            ) : (
+              <table className="mya-tx-table">
+                <thead><tr><th>Item</th><th>Type</th><th>Price</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+                <tbody>
+                  {recentTx.map((tx) => (
+                    <tr key={tx.id}>
+                      <td>
+                        <div className="mya-tx-item-cell">
+                          {tx.photo
+                            ? <img src={tx.photo} alt={tx.title} className="mya-tx-img" />
+                            : <div className="mya-tx-img-placeholder" />}
+                          <div>
+                            <p className="mya-tx-item-title">{tx.title}</p>
+                            {tx.other_user && <p className="mya-tx-item-sub">with {tx.other_user}</p>}
+                          </div>
+                        </div>
+                      </td>
+                      <td><TypeBadge type={tx.type} /></td>
+                      <td className="mya-tx-price">${Number(tx.price).toFixed(2)}</td>
+                      <td className="mya-tx-date">{tx.date}</td>
+                      <td><StatusBadge status={tx.status} /></td>
+                      <td><TxMenu txId={tx.id} openId={openMenu} setOpenId={setOpenMenu} navigate={navigate} /></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+            <div className="mya-tx-footer">🕐 Showing your {recentTx.length} most recent transactions</div>
           </div>
         </div>
       </div>
@@ -196,12 +200,10 @@ function SellerView({ navigate }) {
   );
 }
 
-/* ─────────────────────────────────────────
-   BUYER VIEW
-───────────────────────────────────────── */
-function BuyerView({ navigate }) {
+/* ── BUYER VIEW ── */
+function BuyerView({ navigate, transactions, messageCount }) {
   const [openMenu, setOpenMenu] = useState(null);
-  const bought = MOCK_TRANSACTIONS.filter((t) => t.type === "Bought");
+  const bought = transactions.filter((t) => t.type === "Bought");
 
   return (
     <>
@@ -215,13 +217,13 @@ function BuyerView({ navigate }) {
         </div>
         <div className="mya-stat-card">
           <div className="mya-stat-icon-wrap mya-stat-icon-wrap--yellow">❤️</div>
-          <p className="mya-stat-num">{MOCK_WISHLIST.length}</p>
+          <p className="mya-stat-num">0</p>
           <p className="mya-stat-label">Saved Items</p>
           <p className="mya-stat-link">View wishlist →</p>
         </div>
         <div className="mya-stat-card" onClick={() => navigate("/messages")}>
           <div className="mya-stat-icon-wrap mya-stat-icon-wrap--teal">💬</div>
-          <p className="mya-stat-num">3</p>
+          <p className="mya-stat-num">{messageCount}</p>
           <p className="mya-stat-label">Messages</p>
           <p className="mya-stat-link">View messages →</p>
         </div>
@@ -252,22 +254,11 @@ function BuyerView({ navigate }) {
             </div>
           </div>
 
-          {/* Wishlist card */}
+          {/* Saved Items — empty state until wishlist API exists */}
           <div className="mya-wishlist-card">
             <h3 className="mya-section-title"><span className="mya-section-icon">❤️</span> Saved Items</h3>
-            {MOCK_WISHLIST.map((item) => (
-              <div key={item.id} className="mya-wishlist-row" onClick={() => navigate(`/listings/${item.id}`)}>
-                <div>
-                  <p className="mya-wishlist-title">{item.title}</p>
-                  <p className="mya-wishlist-cat">{item.category}</p>
-                </div>
-                <div className="mya-wishlist-right">
-                  <span className="mya-wishlist-price">${item.price.toFixed(2)}</span>
-                  <span className="mya-badge mya-badge--sold" style={{ fontSize: "0.68rem" }}>Available</span>
-                </div>
-              </div>
-            ))}
-            <button className="mya-wishlist-browse" onClick={() => navigate("/listings")}>Browse more listings →</button>
+            <p style={{ fontSize: "0.82rem", color: "#888", padding: "0.5rem 0" }}>No saved items yet.</p>
+            <button className="mya-wishlist-browse" onClick={() => navigate("/listings")}>Browse listings →</button>
           </div>
 
         </aside>
@@ -293,12 +284,14 @@ function BuyerView({ navigate }) {
                     <tr key={tx.id}>
                       <td>
                         <div className="mya-tx-item-cell">
-                          {tx.photo ? <img src={tx.photo} alt={tx.title} className="mya-tx-img" /> : <div className="mya-tx-img-placeholder" />}
+                          {tx.photo
+                            ? <img src={tx.photo} alt={tx.title} className="mya-tx-img" />
+                            : <div className="mya-tx-img-placeholder" />}
                           <div><p className="mya-tx-item-title">{tx.title}</p></div>
                         </div>
                       </td>
-                      <td className="mya-tx-date">{tx.subtitle.replace("with ", "")}</td>
-                      <td className="mya-tx-price">${tx.price.toFixed(2)}</td>
+                      <td className="mya-tx-date">{tx.other_user || "—"}</td>
+                      <td className="mya-tx-price">${Number(tx.price).toFixed(2)}</td>
                       <td className="mya-tx-date">{tx.date}</td>
                       <td><StatusBadge status={tx.status} /></td>
                       <td><TxMenu txId={tx.id} openId={openMenu} setOpenId={setOpenMenu} navigate={navigate} /></td>
@@ -315,9 +308,7 @@ function BuyerView({ navigate }) {
   );
 }
 
-/* ─────────────────────────────────────────
-   MAIN COMPONENT
-───────────────────────────────────────── */
+/* ── MAIN COMPONENT ── */
 function MyAccount() {
   const navigate = useNavigate();
   const fileRef  = useRef(null);
@@ -329,8 +320,45 @@ function MyAccount() {
   const [saved, setSaved]         = useState(false);
   const [roleTab, setRoleTab]     = useState("buyer");
 
+  // API-driven data
+  const [listings, setListings]         = useState([]);
+  const [transactions, setTransactions] = useState([]);
+  const [messageCount, setMessageCount] = useState(0);
+
   useEffect(() => {
-    if (!isLoggedIn()) goToLogin(navigate, "/my-account");
+    if (!isLoggedIn()) { goToLogin(navigate, "/my-account"); return; }
+    const u = getUser();
+    if (!u) return;
+
+    // Fetch profile from API (falls back to localStorage if backend not ready)
+    fetch(`/api/users/me?user_id=${u.user_id}`)
+      .then((r) => r.ok ? r.json() : null)
+      .then((data) => {
+        if (data?.user) {
+          const merged = { ...u, ...data.user };
+          setUser(merged);
+          setLocalUser(merged);
+        }
+      })
+      .catch(() => {});
+
+    // Fetch listings
+    fetch(`/api/my-listings?user_id=${u.user_id}`)
+      .then((r) => r.ok ? r.json() : { listings: [] })
+      .then((data) => setListings(data.listings || []))
+      .catch(() => {});
+
+    // Fetch transactions
+    fetch(`/api/transactions?user_id=${u.user_id}`)
+      .then((r) => r.ok ? r.json() : { transactions: [] })
+      .then((data) => setTransactions(data.transactions || []))
+      .catch(() => {});
+
+    // Fetch message count
+    fetch(`/api/messages/conversations?user_id=${u.user_id}`)
+      .then((r) => r.ok ? r.json() : { conversations: [] })
+      .then((data) => setMessageCount((data.conversations || []).length))
+      .catch(() => {});
   }, [navigate]);
 
   const openModal = () => {
@@ -339,8 +367,20 @@ function MyAccount() {
     setShowModal(true);
   };
 
-  const handleSave = () => {
-    const updated = { ...user, username: editName.trim() || user?.username, sfsu_email: editEmail.trim() || user?.sfsu_email };
+  const handleSave = async () => {
+    const updated = {
+      ...user,
+      username:   editName.trim()  || user?.username,
+      sfsu_email: editEmail.trim() || user?.sfsu_email,
+    };
+    // PUT /api/users/me — ready for backend
+    try {
+      await fetch("/api/users/me", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ user_id: user.user_id, username: updated.username }),
+      });
+    } catch { /* backend not ready */ }
     setUser(updated);
     setLocalUser(updated);
     setShowModal(false);
@@ -364,9 +404,9 @@ function MyAccount() {
 
   const displayName = user.username || "Student";
   const email       = user.sfsu_email || user.email || "";
-  const memberSince = user.memberSince || "January 2026";
+  const memberSince = user.member_since || user.memberSince || "January 2026";
   const initial     = displayName[0].toUpperCase();
-  const photo       = user.photoUrl || null;
+  const photo       = user.photoUrl || user.photo_url || null;
 
   return (
     <div className="mya-page">
@@ -432,16 +472,12 @@ function MyAccount() {
                 <span className="mya-info-icon">📅</span>
                 <div><p className="mya-info-label">Member Since</p><p className="mya-info-value">{memberSince}</p></div>
               </div>
-              <div className="mya-info-row">
-                <span className="mya-info-icon">🪪</span>
-                <div><p className="mya-info-label">SFSU ID</p><p className="mya-info-value">924567890</p></div>
-              </div>
             </div>
 
           </div>
         </div>
 
-        {/* ── Role Toggle Bar ── */}
+        {/* ── Role Toggle ── */}
         <div className="mya-role-toggle-wrap">
           <div className="mya-role-toggle">
             <button
@@ -463,10 +499,10 @@ function MyAccount() {
           </div>
         </div>
 
-        {/* ── Role-specific content ── */}
+        {/* ── Role content ── */}
         {roleTab === "buyer"
-          ? <BuyerView navigate={navigate} />
-          : <SellerView navigate={navigate} />
+          ? <BuyerView navigate={navigate} transactions={transactions} messageCount={messageCount} />
+          : <SellerView navigate={navigate} listings={listings} transactions={transactions} messageCount={messageCount} />
         }
 
         {/* Trust Banner */}

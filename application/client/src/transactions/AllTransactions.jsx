@@ -2,23 +2,8 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
-import { isLoggedIn, goToLogin } from "../utils/auth";
+import { isLoggedIn, goToLogin, getUser } from "../utils/auth";
 import "./AllTransactions.css";
-import imgCalBook    from "../myAccount/calBook.jpeg";
-import imgDeskLamp   from "../myAccount/deskLamp.jpg";
-import imgMiniFridge from "../myAccount/MiniFridge.jpeg";
-import imgHeadphones from "../myAccount/Headphones.jpg";
-
-const ALL_TRANSACTIONS = [
-  { id: 1, title: "Calculus Textbook",   subtitle: "with John Doe",      type: "Bought", price: 35.00, date: "Apr 18, 2026", status: "Completed",      photo: imgCalBook    },
-  { id: 2, title: "Desk Lamp",           subtitle: "with Jane Smith",     type: "Sold",   price: 12.00, date: "Apr 15, 2026", status: "Completed",      photo: imgDeskLamp   },
-  { id: 3, title: "Mini Fridge",         subtitle: "with Mike Johnson",   type: "Bought", price: 80.00, date: "Apr 10, 2026", status: "Pending Pickup", photo: imgMiniFridge },
-  { id: 4, title: "Wireless Headphones", subtitle: "with Sarah Lee",      type: "Sold",   price: 45.00, date: "Apr 8, 2026",  status: "Completed",      photo: imgHeadphones },
-  { id: 5, title: "TI-84 Calculator",    subtitle: "with Carlos Rivera",  type: "Sold",   price: 55.00, date: "Mar 30, 2026", status: "Completed",      photo: null },
-  { id: 6, title: "SFSU Hoodie (M)",     subtitle: "with Emma Torres",    type: "Sold",   price: 18.00, date: "Mar 22, 2026", status: "Completed",      photo: null },
-  { id: 7, title: "Biology Textbook",    subtitle: "with David Kim",      type: "Bought", price: 28.00, date: "Mar 15, 2026", status: "Completed",      photo: null },
-  { id: 8, title: "Standing Desk Fan",   subtitle: "with Lisa Park",      type: "Bought", price: 22.00, date: "Mar 5, 2026",  status: "Completed",      photo: null },
-];
 
 function TypeBadge({ type }) {
   return <span className={`atx-badge atx-badge--${type === "Bought" ? "bought" : "sold"}`}>{type}</span>;
@@ -31,18 +16,32 @@ function StatusBadge({ status }) {
 
 function AllTransactions() {
   const navigate = useNavigate();
-  const [filter, setFilter] = useState("All");
+  const [transactions, setTransactions] = useState([]);
+  const [loading, setLoading]           = useState(true);
+  const [filter, setFilter]             = useState("All");
 
   useEffect(() => {
-    if (!isLoggedIn()) goToLogin(navigate, "/transactions");
+    if (!isLoggedIn()) { goToLogin(navigate, "/transactions"); return; }
+    const user = getUser();
+    const load = async () => {
+      try {
+        const res = await fetch(`/api/transactions?user_id=${user.user_id}`);
+        if (res.ok) {
+          const data = await res.json();
+          setTransactions(data.transactions || []);
+        }
+      } catch { /* backend not ready yet */ }
+      finally { setLoading(false); }
+    };
+    load();
   }, [navigate]);
 
   const filtered = filter === "All"
-    ? ALL_TRANSACTIONS
-    : ALL_TRANSACTIONS.filter((t) => t.type === filter);
+    ? transactions
+    : transactions.filter((t) => t.type === filter);
 
-  const totalSpent = ALL_TRANSACTIONS.filter((t) => t.type === "Bought").reduce((s, t) => s + t.price, 0);
-  const totalEarned = ALL_TRANSACTIONS.filter((t) => t.type === "Sold").reduce((s, t) => s + t.price, 0);
+  const totalSpent  = transactions.filter((t) => t.type === "Bought").reduce((s, t) => s + Number(t.price), 0);
+  const totalEarned = transactions.filter((t) => t.type === "Sold").reduce((s, t) => s + Number(t.price), 0);
 
   return (
     <div className="atx-page">
@@ -56,7 +55,7 @@ function AllTransactions() {
         <div className="atx-header">
           <div>
             <h1 className="atx-title">All Transactions</h1>
-            <p className="atx-subtitle">{ALL_TRANSACTIONS.length} transactions total</p>
+            <p className="atx-subtitle">{transactions.length} transaction{transactions.length !== 1 ? "s" : ""} total</p>
           </div>
         </div>
 
@@ -72,7 +71,7 @@ function AllTransactions() {
           </div>
           <div className="atx-summary-card atx-summary-card--gray">
             <p className="atx-summary-label">Transactions</p>
-            <p className="atx-summary-num">{ALL_TRANSACTIONS.length}</p>
+            <p className="atx-summary-num">{transactions.length}</p>
           </div>
         </div>
 
@@ -91,40 +90,43 @@ function AllTransactions() {
 
         {/* Table */}
         <div className="atx-card">
-          <table className="atx-table">
-            <thead>
-              <tr>
-                <th>Item</th>
-                <th>Type</th>
-                <th>Price</th>
-                <th>Date</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filtered.map((tx) => (
-                <tr key={tx.id}>
-                  <td>
-                    <div className="atx-item-cell">
-                      {tx.photo
-                        ? <img src={tx.photo} alt={tx.title} className="atx-img" />
-                        : <div className="atx-img-placeholder" />}
-                      <div>
-                        <p className="atx-item-title">{tx.title}</p>
-                        <p className="atx-item-sub">{tx.subtitle}</p>
-                      </div>
-                    </div>
-                  </td>
-                  <td><TypeBadge type={tx.type} /></td>
-                  <td className="atx-price">${tx.price.toFixed(2)}</td>
-                  <td className="atx-date">{tx.date}</td>
-                  <td><StatusBadge status={tx.status} /></td>
+          {loading ? (
+            <p className="atx-empty">Loading transactions…</p>
+          ) : filtered.length === 0 ? (
+            <p className="atx-empty">No {filter === "All" ? "" : filter.toLowerCase() + " "}transactions found.</p>
+          ) : (
+            <table className="atx-table">
+              <thead>
+                <tr>
+                  <th>Item</th>
+                  <th>Type</th>
+                  <th>Price</th>
+                  <th>Date</th>
+                  <th>Status</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-          {filtered.length === 0 && (
-            <p className="atx-empty">No {filter.toLowerCase()} transactions found.</p>
+              </thead>
+              <tbody>
+                {filtered.map((tx) => (
+                  <tr key={tx.id}>
+                    <td>
+                      <div className="atx-item-cell">
+                        {tx.photo
+                          ? <img src={tx.photo} alt={tx.title} className="atx-img" />
+                          : <div className="atx-img-placeholder" />}
+                        <div>
+                          <p className="atx-item-title">{tx.title}</p>
+                          {tx.other_user && <p className="atx-item-sub">with {tx.other_user}</p>}
+                        </div>
+                      </div>
+                    </td>
+                    <td><TypeBadge type={tx.type} /></td>
+                    <td className="atx-price">${Number(tx.price).toFixed(2)}</td>
+                    <td className="atx-date">{tx.date}</td>
+                    <td><StatusBadge status={tx.status} /></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           )}
         </div>
 

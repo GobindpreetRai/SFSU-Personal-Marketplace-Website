@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
-import { isLoggedIn, goToLogin } from "../utils/auth";
+import { isLoggedIn, goToLogin, getUser } from "../utils/auth";
 import "./PostListing.css";
 
 const CATEGORIES = [
@@ -489,16 +489,19 @@ function PostListing() {
   const handlePublish = async () => {
     setError("");
     setLoading(true);
+    const user = getUser();
     try {
       const res = await fetch("/api/listings", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          seller_id:   user.user_id,
           title:       form.title.trim(),
           description: form.description.trim(),
           price:       Number(form.price),
           tags:        form.category,
           condition:   form.condition,
+          location:    form.location,
         }),
       });
 
@@ -506,10 +509,16 @@ function PostListing() {
       if (!res.ok) { setError(data.error || "Failed to create listing."); return; }
 
       const listingId = data.listing_id || data.id;
+
+      // Upload each photo individually — backend uses upload.single('photo')
       if (photos.length > 0 && listingId) {
-        const fd = new FormData();
-        photos.forEach((f) => fd.append("photos", f));
-        await fetch(`/api/photos/${listingId}`, { method: "POST", body: fd });
+        for (const photoFile of photos) {
+          const fd = new FormData();
+          fd.append("photo", photoFile);          // must match multer field name
+          fd.append("seller_id", user.user_id);   // required by photoController
+          fd.append("listing_id", listingId);     // required by photoController
+          await fetch("/api/photos", { method: "POST", body: fd });
+        }
       }
 
       navigate(`/listings/${listingId}`);

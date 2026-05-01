@@ -1,58 +1,65 @@
 import { useState, useRef, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { isLoggedIn, getUser, clearUser, goToLogin } from "../utils/auth";
-import sfsuLogo from "../home/Logo.svg";
 import "./Navbar.css";
 
 function Navbar() {
-  const navigate = useNavigate();
-  const location = useLocation();
-  const [query, setQuery]       = useState("");
+  const navigate  = useNavigate();
+  const location  = useLocation();
+  const [query, setQuery]         = useState("");
   const [avatarOpen, setAvatarOpen] = useState(false);
+  const [menuOpen, setMenuOpen]   = useState(false);
   const searchRef = useRef(null);
   const avatarRef = useRef(null);
+  const menuRef   = useRef(null);
 
   const loggedIn = isLoggedIn();
   const user     = getUser();
   const initial  = (user?.username || user?.email || "U")[0].toUpperCase();
   const photo    = user?.photoUrl || null;
 
-  useEffect(() => {
-    if (location.pathname === "/" && searchRef.current) searchRef.current.focus();
-  }, [location.pathname]);
+  // Close mobile menu on route change
+  useEffect(() => { setMenuOpen(false); setAvatarOpen(false); }, [location.pathname]);
 
   useEffect(() => {
     const close = (e) => {
       if (avatarRef.current && !avatarRef.current.contains(e.target)) setAvatarOpen(false);
+      if (menuRef.current   && !menuRef.current.contains(e.target))   setMenuOpen(false);
     };
     document.addEventListener("mousedown", close);
     return () => document.removeEventListener("mousedown", close);
   }, []);
 
-  const handleSearch = () => {
+  const handleSearch = (e) => {
+    e?.preventDefault();
     const path = query.trim() ? `/listings?search=${encodeURIComponent(query.trim())}` : "/listings";
     navigate(path, { replace: location.pathname === "/listings" });
+    setMenuOpen(false);
   };
 
   const handleLogout = async () => {
     try { await fetch("/api/logout", { method: "POST" }); } catch (_) {}
     clearUser();
     setAvatarOpen(false);
+    setMenuOpen(false);
     navigate("/");
   };
 
+  const go = (path) => { navigate(path); setMenuOpen(false); };
+
   return (
-    <nav className="shared-navbar">
+    <nav className="shared-navbar" ref={menuRef}>
 
       {/* ── Left: logo + brand ── */}
       <div className="navbar-left">
-        <div className="navbar-brand" onClick={() => navigate("/")}>
-          <img src={sfsuLogo} alt="SFSU Logo" className="navbar-logo-img" />
+        <div className="navbar-brand" onClick={() => go("/")}>
+          <img src="/Logo2.png" alt="SFSU Logo" className="navbar-logo-img" />
           <span className="navbar-brand-name">SFSU Student Marketplace</span>
+          <span className="navbar-brand-short">SFSU Market</span>
         </div>
       </div>
 
-      {/* ── Center: search ── */}
+      {/* ── Center: search (hidden on mobile, shown in mobile menu) ── */}
       <div className="navbar-search-area">
         <div className="navbar-search-pill">
           <span className="navbar-search-icon">🔍</span>
@@ -75,22 +82,15 @@ function Navbar() {
         </button>
       </div>
 
-      {/* ── Right ── */}
+      {/* ── Right: desktop links ── */}
       <div className="navbar-right">
         {loggedIn ? (
           <>
-            <button className="navbar-text-link" onClick={() => navigate("/my-account")}>
-              My Account
-            </button>
-            <button className="navbar-text-link" onClick={() => navigate("/my-listings")}>
-              My Listings
-            </button>
+            <button className="navbar-text-link" onClick={() => go("/my-account")}>My Account</button>
+            <button className="navbar-text-link" onClick={() => go("/my-listings")}>My Listings</button>
             <div className="navbar-divider" />
-            <button className="navbar-add-btn" onClick={() => navigate("/post-listing", { replace: location.pathname === "/post-listing" })}>
-              + Add a Listing
-            </button>
+            <button className="navbar-add-btn" onClick={() => go("/post-listing")}>+ Add a Listing</button>
 
-            {/* Avatar — right of Add a Listing */}
             <div className="navbar-avatar-wrap" ref={avatarRef}>
               <button
                 className="navbar-avatar"
@@ -108,7 +108,7 @@ function Navbar() {
                   <hr className="navbar-dropdown-divider" />
                   <button
                     className="navbar-dropdown-item navbar-messages-item"
-                    onClick={() => { setAvatarOpen(false); navigate("/messages"); }}
+                    onClick={() => { setAvatarOpen(false); go("/messages"); }}
                   >
                     💬 Messages
                     <span className="navbar-unread-badge">6</span>
@@ -123,19 +123,73 @@ function Navbar() {
           </>
         ) : (
           <>
-            <button className="navbar-text-link" onClick={() => goToLogin(navigate, "/my-account")}>
-              My Account
-            </button>
-            <button className="navbar-text-link" onClick={() => goToLogin(navigate, "/my-listings")}>
-              My Listings
-            </button>
+            <button className="navbar-text-link" onClick={() => goToLogin(navigate, "/my-account")}>My Account</button>
+            <button className="navbar-text-link" onClick={() => goToLogin(navigate, "/my-listings")}>My Listings</button>
             <div className="navbar-divider" />
-            <button className="navbar-signin-btn" onClick={() => navigate("/login")}>
-              Sign In / Sign Up
-            </button>
+            <button className="navbar-signin-btn" onClick={() => go("/login")}>Sign In / Sign Up</button>
           </>
         )}
       </div>
+
+      {/* ── Hamburger button (mobile only) ── */}
+      <button
+        className={`navbar-hamburger${menuOpen ? " navbar-hamburger--open" : ""}`}
+        onClick={() => setMenuOpen((o) => !o)}
+        aria-label="Toggle menu"
+      >
+        <span /><span /><span />
+      </button>
+
+      {/* ── Mobile menu ── */}
+      {menuOpen && (
+        <div className="navbar-mobile-menu">
+          {/* Mobile search */}
+          <div className="mobile-search-row">
+            <div className="mobile-search-pill">
+              <span className="navbar-search-icon">🔍</span>
+              <input
+                type="text"
+                className="navbar-search-input"
+                placeholder="Search listings…"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && handleSearch()}
+              />
+            </div>
+            <button className="navbar-search-btn" onClick={handleSearch}>Search</button>
+          </div>
+
+          <div className="mobile-divider" />
+
+          {/* Mobile nav links */}
+          <button className="mobile-nav-link" onClick={() => go("/listings")}>🔍 Browse All Listings</button>
+
+          {loggedIn ? (
+            <>
+              <button className="mobile-nav-link" onClick={() => go("/my-account")}>👤 My Account</button>
+              <button className="mobile-nav-link" onClick={() => go("/my-listings")}>🏷️ My Listings</button>
+              <button className="mobile-nav-link" onClick={() => go("/messages")}>💬 Messages</button>
+              <div className="mobile-divider" />
+              <button className="mobile-nav-link mobile-nav-link--accent" onClick={() => go("/post-listing")}>
+                + Add a Listing
+              </button>
+              <div className="mobile-divider" />
+              <button className="mobile-nav-link mobile-nav-link--danger" onClick={handleLogout}>
+                Sign Out
+              </button>
+            </>
+          ) : (
+            <>
+              <button className="mobile-nav-link" onClick={() => goToLogin(navigate, "/my-account")}>👤 My Account</button>
+              <button className="mobile-nav-link" onClick={() => goToLogin(navigate, "/my-listings")}>🏷️ My Listings</button>
+              <div className="mobile-divider" />
+              <button className="mobile-nav-link mobile-nav-link--accent" onClick={() => go("/login")}>
+                Sign In / Sign Up
+              </button>
+            </>
+          )}
+        </div>
+      )}
 
     </nav>
   );
