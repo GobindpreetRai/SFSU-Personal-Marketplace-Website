@@ -105,6 +105,10 @@ function Listings() {
 
   if (sortBy === "high-low") filtered = [...filtered].sort((a, b) => b.price - a.price);
   if (sortBy === "low-high") filtered = [...filtered].sort((a, b) => a.price - b.price);
+  if (sortBy === "newest") filtered = [...filtered].sort((a, b) => b.id - a.id);
+  if (sortBy === "oldest") filtered = [...filtered].sort((a, b) => a.id - b.id);
+  if (sortBy === "a-z") filtered = [...filtered].sort((a, b) => a.title.localeCompare(b.title));
+  if (sortBy === "z-a") filtered = [...filtered].sort((a, b) => b.title.localeCompare(a.title));
 
   const headingText = selectedCategory === "All" ? "All Listings" : selectedCategory;
 
@@ -205,10 +209,14 @@ function Listings() {
                 className="gl-sort-select"
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
-              >
+>
                 <option value="default">Sort: Default</option>
                 <option value="high-low">Price: High → Low</option>
                 <option value="low-high">Price: Low → High</option>
+                <option value="newest">Newest First</option>
+                <option value="oldest">Oldest First</option>
+                <option value="a-z">A → Z</option>
+                <option value="z-a">Z → A</option>
               </select>
             </div>
 
