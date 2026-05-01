@@ -1,8 +1,9 @@
 const express = require('express');
 const router = express.Router();
 const listingController = require('../controller/listingController.js');
+const { route } = require('./routes.js');
 
-// "/" is actually GET api/listings/
+// "/" is actually GET /api/listings/
 
 router.get("/", listingController.viewListing);
 
@@ -11,7 +12,11 @@ router.get("/search", listingController.search);
 //api/listings/id number
 router.get('/:id',listingController.idSearch);
 
-// router.post('/listing', listingController.createListing);
+// router.patch('/:id/status',);//NEW
+// router.delete('/:id',listingController.deleteByID);//NEW
+
+//posting new listing
+router.post('/', listingController.createListing);//NEW
 
 // router.patch('/listing', listing);
 

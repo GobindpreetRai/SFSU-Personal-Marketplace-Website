@@ -13,6 +13,8 @@ const MySQLStoreFactory = require('express-mysql-session');
 const userRoutes = require('./api/routes');
 const listingRoutes = require('./api/listings');
 const photoRoutes = require('./api/photos');
+const mylistingRoute = require('./api/my-listings.js');
+const messageRoutes = require('./api/messages.js')
 
 const pool = require('./database/database.js');
 
@@ -61,6 +63,8 @@ app.use(express.urlencoded({ extended: true }));
 app.use('/api', userRoutes);
 app.use('/api/listings', listingRoutes);
 app.use('/api/photos', photoRoutes);
+app.use('/api/my-listing', mylistingRoute);
+app.use('/api/messages', messageRoutes);
 
 // ── Live marketplace stats ──
 app.get('/api/stats', async (req, res) => {

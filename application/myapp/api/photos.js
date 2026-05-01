@@ -2,9 +2,10 @@ const express    = require('express');
 const multer     = require('multer');
 const path       = require('path');
 const { uploadPhoto, getPhotosByListing } = require('../controller/photoController');
+const { route } = require('./routes.js');
 
 const router = express.Router();
-
+// /api/photos
 // ── Multer config ──────────────────────────────────────────────────────────
 const storage = multer.diskStorage({
   // Where to save the file
