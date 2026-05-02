@@ -1,7 +1,7 @@
 /* ── Page shell ── */
 .home-container {
-  height: 100vh;
-  overflow: hidden;
+  min-height: 100vh;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   font-family: "Segoe UI", system-ui, Arial, sans-serif;
@@ -13,15 +13,14 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
 }
 
 /* ════════════════════════════════════════
    HERO — split: left text | right listings
 ════════════════════════════════════════ */
 .hero-section {
-  flex: 2.5;
-  min-height: 0;
+  flex: none;
+  min-height: 72vh;
   position: relative;
   display: flex;
   align-items: stretch;
@@ -394,12 +393,12 @@
    CATEGORIES  — bigger
 ════════════════════════════════════════ */
 .categories-section {
-  flex: 1.6;
-  min-height: 0;
+  flex: none;
   background: #fff;
   display: flex;
   align-items: center;
   border-top: 1px solid #ececec;
+  padding: 2rem 0;
 }
 .categories-inner {
   width: 100%;
@@ -473,14 +472,12 @@
 }
 
 @media (max-width: 960px) {
-  .home-container { height: auto; overflow: visible; }
-  .home-main      { overflow: visible; }
-  .hero-section   { flex: none; min-height: auto; flex-direction: column; }
+  .hero-section   { min-height: auto; flex-direction: column; }
   .hero-bg        { background-position: center center; }
   .hero-left      { flex: none; padding: 2.5rem 1.5rem 1.25rem; }
   .hero-right     { flex: none; padding: 0.75rem 1.25rem 1.5rem; }
   .panel-scroll-row { gap: 0.5rem; }
-  .categories-section { flex: none; padding: 1.5rem 0; }
+  .categories-section { padding: 1.5rem 0; }
   .categories-grid { grid-template-columns: repeat(3, 1fr); }
 }
 
