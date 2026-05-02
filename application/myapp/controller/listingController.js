@@ -18,15 +18,13 @@ async function search(req, res) {
     const {query, tag} = req.query;
     let rows;
     try {
-        //URL Query not empty
+        let result;
         if (query) {
-            rows = await listingModel.filterQuery(query);
+            result = await listingModel.filterQuery(query);
+        } else {
+            result = await listingModel.filterTag(tag);
         }
-        //Clicking on tag to pull up listings? Frontend decision
-        else {
-            rows = await listingModel.filterTag(tag);
-        }
-        //checking if these are truly equal
+        const [rows] = result;
         if (rows.length === 0) {
         return res.status(404).json({ error: 'No listings found.' });
         }
@@ -64,7 +62,7 @@ async function createListing(req, res) {
   //http://54.177.182.16:3000/listings/696977 is a valid item, but does not show up in display all items
   const { seller_id, title, description, tags, price, condition } = req.body;
 
-  if (!seller_id || !title || !description || !price || !condition) {
+  if (!seller_id || !title || !description || price === undefined || price === null || price === "" || !condition) {
     return res.status(400).json({ error: 'seller_id, title, description, price, and condition are required.' });
   }
 
