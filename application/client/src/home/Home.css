@@ -1,7 +1,7 @@
 /* ── Page shell ── */
 .home-container {
-  min-height: 100vh;
-  overflow-y: auto;
+  height: 100vh;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   font-family: "Segoe UI", system-ui, Arial, sans-serif;
@@ -13,14 +13,15 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
 }
 
 /* ════════════════════════════════════════
    HERO — split: left text | right listings
 ════════════════════════════════════════ */
 .hero-section {
-  flex: none;
-  min-height: 72vh;
+  flex: 2.5;
+  min-height: 0;
   position: relative;
   display: flex;
   align-items: stretch;
@@ -272,8 +273,14 @@
   overflow-y: hidden;
   scrollbar-width: none;
   scroll-snap-type: x mandatory;
+  cursor: grab;
 }
 .panel-scroll-row::-webkit-scrollbar { display: none; }
+.panel-scroll-row.is-dragging {
+  cursor: grabbing;
+  scroll-snap-type: none;
+  user-select: none;
+}
 
 /* ── Card — width = 1/5 of visible row area ── */
 .panel-card {
@@ -393,12 +400,13 @@
    CATEGORIES  — bigger
 ════════════════════════════════════════ */
 .categories-section {
-  flex: none;
+  flex: 1;
+  min-height: 0;
   background: #fff;
   display: flex;
   align-items: center;
   border-top: 1px solid #ececec;
-  padding: 2rem 0;
+  padding: 0.6rem 0;
 }
 .categories-inner {
   width: 100%;
@@ -408,17 +416,17 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.9rem;
+  gap: 0.5rem;
 }
 
 .section-title {
-  font-size: 1.1rem;
+  font-size: 0.95rem;
   font-weight: 800;
   margin: 0;
   color: #1a1a1a;
   text-align: center;
   position: relative;
-  padding-bottom: 0.4rem;
+  padding-bottom: 0.3rem;
 }
 .section-title::after {
   content: "";
@@ -443,42 +451,48 @@
   background: #fafafa;
   border: 1.5px solid #ebebeb;
   border-radius: 14px;
-  padding: 1.3rem 0.7rem;
+  padding: 0.65rem 0.5rem;
   text-align: center;
   cursor: pointer;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.25rem;
   transition: border-color 0.2s, box-shadow 0.2s, transform 0.15s, background 0.2s;
 }
 .category-card:hover {
   border-color: #4f46e5;
   background: #f5f3ff;
   box-shadow: 0 4px 14px rgba(79,70,229,0.13);
-  transform: translateY(-3px);
+  transform: translateY(-2px);
 }
 .category-card--viewall { border-style: dashed; background: #f8f8f8; }
 
-.category-icon  { font-size: 2.8rem; line-height: 1; }
-.category-label { font-size: 0.9rem; font-weight: 700; color: #1a1a1a; }
-.category-sub   { font-size: 0.7rem; color: #888; }
+.category-icon  { font-size: 1.9rem; line-height: 1; }
+.category-label { font-size: 0.8rem; font-weight: 700; color: #1a1a1a; }
+.category-sub   { font-size: 0.64rem; color: #888; }
 
 /* ════════════════════════════════════════
-   RESPONSIVE
+   RESPONSIVE — width
 ════════════════════════════════════════ */
 @media (max-width: 1000px) {
   .hero-left { flex: 0 0 50%; padding: 2rem 1.5rem 2rem 5%; }
 }
 
+/* Mobile: stack vertically, allow scrolling */
 @media (max-width: 960px) {
-  .hero-section   { min-height: auto; flex-direction: column; }
+  .home-container { height: auto; overflow-y: auto; }
+  .home-main      { overflow: visible; }
+  .hero-section   { flex: none; min-height: auto; flex-direction: column; }
   .hero-bg        { background-position: center center; }
   .hero-left      { flex: none; padding: 2.5rem 1.5rem 1.25rem; }
   .hero-right     { flex: none; padding: 0.75rem 1.25rem 1.5rem; }
   .panel-scroll-row { gap: 0.5rem; }
-  .categories-section { padding: 1.5rem 0; }
+  .categories-section { flex: none; padding: 1.5rem 0; }
   .categories-grid { grid-template-columns: repeat(3, 1fr); }
+  .category-card  { padding: 1rem 0.6rem; }
+  .category-icon  { font-size: 2.2rem; }
+  .category-label { font-size: 0.85rem; }
 }
 
 @media (max-width: 520px) {
@@ -488,4 +502,31 @@
   .hero-btn     { font-size: 0.8rem; padding: 0.55rem 1rem; }
   .panel-card   { flex: 0 0 115px; }
   .categories-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* ════════════════════════════════════════
+   RESPONSIVE — height (short laptop screens)
+════════════════════════════════════════ */
+@media (max-height: 750px) and (min-width: 961px) {
+  .hero-left    { gap: 0.5rem; padding: 1.2rem 2rem 1.2rem 8%; }
+  .hero-subtitle { font-size: 0.8rem; }
+  .hero-btn     { padding: 0.5rem 1rem; font-size: 0.8rem; }
+  .hero-stats   { gap: 0.8rem; }
+  .panel-img, .panel-img-empty, .skel-img { height: 72px; }
+  .category-icon { font-size: 1.6rem; }
+  .category-card { padding: 0.5rem 0.4rem; gap: 0.15rem; }
+  .category-label { font-size: 0.75rem; }
+  .category-sub   { font-size: 0.6rem; }
+  .section-title  { font-size: 0.85rem; }
+}
+
+@media (max-height: 650px) and (min-width: 961px) {
+  .hero-left    { gap: 0.35rem; padding: 0.8rem 2rem 0.8rem 8%; }
+  .hero-pill    { font-size: 0.62rem; padding: 0.22rem 0.65rem; }
+  .hero-title-gold, .hero-title-light { font-size: clamp(1.5rem, 2.8vw, 2.4rem); }
+  .hero-title-white { font-size: clamp(1rem, 1.8vw, 1.6rem); }
+  .panel-img, .panel-img-empty, .skel-img { height: 58px; }
+  .categories-section { padding: 0.3rem 0; }
+  .category-icon { font-size: 1.3rem; }
+  .category-sub  { display: none; }
 }
