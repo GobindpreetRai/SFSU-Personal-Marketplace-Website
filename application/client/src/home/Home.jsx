@@ -19,7 +19,11 @@ const homeCategories = [
 function Home() {
   const navigate  = useNavigate();
   const location  = useLocation();
-  const rowRef    = useRef(null);
+  const rowRef      = useRef(null);
+  const isDragging  = useRef(false);
+  const dragStartX  = useRef(0);
+  const dragScrollL = useRef(0);
+  const hasDragged  = useRef(false);
 
   const [listings, setListings] = useState([]);
   const [liked,    setLiked]    = useState({});
@@ -72,6 +76,50 @@ function Home() {
   useEffect(() => {
     checkArrows();
   }, [listings]);
+
+  /* wheel → horizontal scroll (must be non-passive to allow preventDefault) */
+  useEffect(() => {
+    const el = rowRef.current;
+    if (!el) return;
+    const onWheel = (e) => {
+      e.preventDefault();
+      el.scrollLeft += e.deltaY + e.deltaX;
+      setTimeout(checkArrows, 50);
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, []);
+
+  /* drag-to-scroll handlers */
+  const onDragStart = (e) => {
+    isDragging.current  = true;
+    hasDragged.current  = false;
+    dragStartX.current  = e.pageX - rowRef.current.offsetLeft;
+    dragScrollL.current = rowRef.current.scrollLeft;
+    rowRef.current.classList.add("is-dragging");
+  };
+
+  const onDragMove = (e) => {
+    if (!isDragging.current) return;
+    const x    = e.pageX - rowRef.current.offsetLeft;
+    const walk = x - dragStartX.current;
+    if (Math.abs(walk) > 4) hasDragged.current = true;
+    rowRef.current.scrollLeft = dragScrollL.current - walk;
+    checkArrows();
+  };
+
+  const onDragEnd = () => {
+    isDragging.current = false;
+    rowRef.current?.classList.remove("is-dragging");
+  };
+
+  /* block card click if the mouse was dragged */
+  const onRowClickCapture = (e) => {
+    if (hasDragged.current) {
+      e.stopPropagation();
+      hasDragged.current = false;
+    }
+  };
 
   const slide = (dir) => {
     const el = rowRef.current;
@@ -190,6 +238,11 @@ function Home() {
                   className="panel-scroll-row"
                   ref={rowRef}
                   onScroll={checkArrows}
+                  onMouseDown={onDragStart}
+                  onMouseMove={onDragMove}
+                  onMouseUp={onDragEnd}
+                  onMouseLeave={onDragEnd}
+                  onClickCapture={onRowClickCapture}
                 >
                   {cards.map((item, i) =>
                     item ? (
