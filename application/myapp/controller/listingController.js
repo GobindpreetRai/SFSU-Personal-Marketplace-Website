@@ -59,7 +59,9 @@ async function idSearch(req, res){
   }
 }
 
-async function createListing(req, res) {
+async function createListing(req, res) { 
+  //Has issues when the "status" in model function is set to "Pending"
+  //http://54.177.182.16:3000/listings/696977 is a valid item, but does not show up in display all items
   const { seller_id, title, description, tags, price, condition } = req.body;
 
   if (!seller_id || !title || !description || !price || !condition) {
