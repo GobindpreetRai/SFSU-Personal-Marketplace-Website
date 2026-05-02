@@ -77,7 +77,7 @@ async function createListing(req, res) {
       tags: tags,
       price,
       condition,
-      status: 'Pending'
+      status: 'Active'
     });
   } catch (err) {
     console.error('[createListing]', err);
@@ -85,4 +85,21 @@ async function createListing(req, res) {
   }
 }
 
-    module.exports = {viewListing, search, idSearch, createListing}
+async function updateStatus(req, res) {
+  const listingId = parseInt(req.params.id, 10);
+  const { status } = req.body;
+  const allowed = ['Active', 'Sold', 'Pending'];
+
+  if (isNaN(listingId)) return res.status(400).json({ error: 'Invalid listing ID.' });
+  if (!allowed.includes(status)) return res.status(400).json({ error: 'Invalid status.' });
+
+  try {
+    await listingModel.updateStatus(listingId, status);
+    return res.status(200).json({ message: 'Status updated.', listing_id: listingId, status });
+  } catch (err) {
+    console.error('[updateStatus]', err);
+    return res.status(500).json({ error: 'Server error.' });
+  }
+}
+
+    module.exports = {viewListing, search, idSearch, createListing, updateStatus}

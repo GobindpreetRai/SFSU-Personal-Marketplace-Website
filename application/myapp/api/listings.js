@@ -12,7 +12,7 @@ router.get("/search", listingController.search);
 //api/listings/id number
 router.get('/:id',listingController.idSearch);
 
-// router.patch('/:id/status',);//NEW
+router.patch('/:id/status', listingController.updateStatus);
 // router.delete('/:id',listingController.deleteByID);//NEW
 
 //posting new listing

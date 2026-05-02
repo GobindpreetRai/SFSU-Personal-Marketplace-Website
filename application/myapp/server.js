@@ -63,7 +63,7 @@ app.use(express.urlencoded({ extended: true }));
 app.use('/api', userRoutes);
 app.use('/api/listings', listingRoutes);
 app.use('/api/photos', photoRoutes);
-app.use('/api/my-listing', mylistingRoute);
+app.use('/api/my-listings', mylistingRoute);
 app.use('/api/messages', messageRoutes);
 
 // ── Live marketplace stats ──
