@@ -13,7 +13,7 @@ async function filterTag(tag) {
     return pool.query(
             `SELECT listing_id, seller_id, title, description, tags, status, price
              FROM listings
-             WHERE tags LIKE ? AND status = 'active'
+             WHERE tags LIKE ? AND status = 'Active'
              ORDER BY price`,
              [`%${tag}%`]
     );
@@ -23,7 +23,7 @@ async function filterQuery(query) {
     return pool.query(
             `SELECT listing_id, seller_id, title, description, tags, status, price
              FROM listings
-             WHERE title LIKE ? AND status = 'active'
+             WHERE title LIKE ? AND status = 'Active'
              ORDER BY price`,
              [`%${query}%`]
     );
@@ -41,15 +41,23 @@ async function idQuery(listingId) {
  async function createListing(seller_id, title, description, tags, price, condition){
      return pool.query(
        `INSERT INTO listings (seller_id, title, description, tags, price, status, \`condition\`)
-        VALUES (?, ?, ?, ?, ?, 'Pending', ?)`,
+        VALUES (?, ?, ?, ?, ?, 'Active', ?)`,
         [seller_id, title, description, tags, price, condition]
      );
  }
 
-module.exports = { 
-    getListing, 
+async function updateStatus(listingId, status) {
+    return pool.query(
+        `UPDATE listings SET status = ? WHERE listing_id = ?`,
+        [status, listingId]
+    );
+}
+
+module.exports = {
+    getListing,
     filterQuery,
     filterTag,
     idQuery,
-    createListing
+    createListing,
+    updateStatus
 }
