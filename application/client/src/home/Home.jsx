@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { isLoggedIn, goToLogin } from "../utils/auth";
 
@@ -17,17 +17,21 @@ const homeCategories = [
 ];
 
 function Home() {
-  const navigate = useNavigate();
-  const location = useLocation();
+  const navigate  = useNavigate();
+  const location  = useLocation();
+  const rowRef    = useRef(null);
+
   const [listings, setListings] = useState([]);
-  const [liked, setLiked]       = useState({});
+  const [liked,    setLiked]    = useState({});
+  const [atStart,  setAtStart]  = useState(true);
+  const [atEnd,    setAtEnd]    = useState(false);
 
   useEffect(() => {
     const loadListings = async () => {
       try {
         const response = await fetch("/api/listings");
-        const data = await response.json();
-        const items = (data.listings || []).slice(0, 6).map((item) => ({
+        const data     = await response.json();
+        const items    = (data.listings || []).slice(0, 8).map((item) => ({
           id:       item.listing_id,
           title:    item.title,
           category: item.tags || item.category || "",
@@ -57,12 +61,34 @@ function Home() {
     loadListings();
   }, []);
 
+  const checkArrows = () => {
+    const el = rowRef.current;
+    if (!el) return;
+    setAtStart(el.scrollLeft <= 1);
+    setAtEnd(el.scrollLeft + el.clientWidth >= el.scrollWidth - 1);
+  };
+
+  /* re-check arrow state after listings load */
+  useEffect(() => {
+    checkArrows();
+  }, [listings]);
+
+  const slide = (dir) => {
+    const el = rowRef.current;
+    if (!el) return;
+    const card = el.firstElementChild;
+    const step = card ? card.offsetWidth + 8 : 130;
+    el.scrollBy({ left: dir * step, behavior: "smooth" });
+    /* update arrows after animation */
+    setTimeout(checkArrows, 380);
+  };
+
   const toggleLike = (id, e) => {
     e.stopPropagation();
     setLiked((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
-  const cards = [...listings, ...Array(Math.max(0, 6 - listings.length)).fill(null)];
+  const cards = [...listings, ...Array(Math.max(0, 8 - listings.length)).fill(null)];
 
   return (
     <div className="home-container">
@@ -135,7 +161,7 @@ function Home() {
             </div>
           </div>
 
-          {/* RIGHT — Latest listings glass panel */}
+          {/* RIGHT — slider panel */}
           <div className="hero-right">
             <div className="listings-panel">
 
@@ -149,44 +175,68 @@ function Home() {
                 </button>
               </div>
 
-              <div className="panel-grid">
-                {cards.map((item, i) =>
-                  item ? (
-                    <div
-                      key={item.id ?? i}
-                      className="panel-card"
-                      style={{ animationDelay: `${i * 55}ms` }}
-                      onClick={() => navigate(`/listings/${item.id}`)}
-                    >
-                      <div className="panel-img-wrap">
-                        {item.photo
-                          ? <img src={item.photo} alt={item.title} className="panel-img" />
-                          : <div className="panel-img-empty"><span>🛍️</span></div>}
-                        <button
-                          className={`panel-heart${liked[item.id] ? " panel-heart--liked" : ""}`}
-                          onClick={(e) => toggleLike(item.id, e)}
-                        >
-                          {liked[item.id] ? "❤️" : "♡"}
-                        </button>
-                      </div>
-                      <div className="panel-card-body">
-                        <div className="panel-card-row">
+              <div className="panel-slider-outer">
+                {/* Left arrow */}
+                <button
+                  className={`slider-arrow slider-arrow--left${atStart ? " slider-arrow--hidden" : ""}`}
+                  onClick={() => slide(-1)}
+                  aria-label="Previous"
+                >
+                  ‹
+                </button>
+
+                {/* Scrollable row (scrollbar hidden, 5 visible) */}
+                <div
+                  className="panel-scroll-row"
+                  ref={rowRef}
+                  onScroll={checkArrows}
+                >
+                  {cards.map((item, i) =>
+                    item ? (
+                      <div
+                        key={item.id ?? i}
+                        className="panel-card"
+                        style={{ animationDelay: `${i * 55}ms` }}
+                        onClick={() => navigate(`/listings/${item.id}`)}
+                      >
+                        <div className="panel-img-wrap">
+                          {item.photo
+                            ? <img src={item.photo} alt={item.title} className="panel-img" />
+                            : <div className="panel-img-empty"><span>🛍️</span></div>}
+                          <button
+                            className={`panel-heart${liked[item.id] ? " panel-heart--liked" : ""}`}
+                            onClick={(e) => toggleLike(item.id, e)}
+                          >
+                            {liked[item.id] ? "❤️" : "♡"}
+                          </button>
+                        </div>
+                        <div className="panel-card-body">
                           <span className="panel-tag">{item.category || "Item"}</span>
+                          <p className="panel-name">{item.title}</p>
                           <span className="panel-price">${Number(item.price).toFixed(0)}</span>
                         </div>
-                        <p className="panel-name">{item.title}</p>
                       </div>
-                    </div>
-                  ) : (
-                    <div key={`sk-${i}`} className="panel-card panel-card--skeleton" style={{ animationDelay: `${i * 55}ms` }}>
-                      <div className="skel-img" />
-                      <div className="panel-card-body">
-                        <div className="skel-line skel-line--short" />
-                        <div className="skel-line" />
+                    ) : (
+                      <div key={`sk-${i}`} className="panel-card panel-card--skeleton" style={{ animationDelay: `${i * 55}ms` }}>
+                        <div className="skel-img" />
+                        <div className="panel-card-body">
+                          <div className="skel-line skel-line--short" />
+                          <div className="skel-line" />
+                          <div className="skel-line skel-line--short" />
+                        </div>
                       </div>
-                    </div>
-                  )
-                )}
+                    )
+                  )}
+                </div>
+
+                {/* Right arrow */}
+                <button
+                  className={`slider-arrow slider-arrow--right${atEnd ? " slider-arrow--hidden" : ""}`}
+                  onClick={() => slide(1)}
+                  aria-label="Next"
+                >
+                  ›
+                </button>
               </div>
 
             </div>
@@ -213,39 +263,6 @@ function Home() {
                   <span className="category-sub">{cat.sub}</span>
                 </div>
               ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ── Why ── */}
-        <section className="why-section">
-          <div className="why-inner">
-            <h2 className="section-title why-section-title">Why Use Our Marketplace?</h2>
-            <div className="why-cards">
-              <div className="why-card">
-                <div className="why-icon-wrap why-icon-wrap--green">
-                  <span className="why-icon-emoji">🛡️</span>
-                  <span className="why-icon-badge why-icon-badge--green">✓</span>
-                </div>
-                <h3 className="why-card-title">Verified Students Only</h3>
-                <p className="why-card-text">Only SFSU students with a valid @sfsu.edu email can buy and sell.</p>
-              </div>
-              <div className="why-card">
-                <div className="why-icon-wrap why-icon-wrap--purple">
-                  <span className="why-icon-emoji">📍</span>
-                  <span className="why-icon-badge why-icon-badge--purple">✓</span>
-                </div>
-                <h3 className="why-card-title">Safe Campus Meetups</h3>
-                <p className="why-card-text">Meet in campus locations you know and trust for every exchange.</p>
-              </div>
-              <div className="why-card">
-                <div className="why-icon-wrap why-icon-wrap--orange">
-                  <span className="why-icon-emoji">🏷️</span>
-                  <span className="why-icon-badge why-icon-badge--orange">✓</span>
-                </div>
-                <h3 className="why-card-title">No Fees</h3>
-                <p className="why-card-text">Completely free — no listing fees, no commissions, no hidden costs.</p>
-              </div>
             </div>
           </div>
         </section>
