@@ -16,7 +16,7 @@ router.get('/:id',listingController.idSearch);
 // router.delete('/:id',listingController.deleteByID);//NEW
 
 //posting new listing
-router.post('/', listingController.createListing);//NEW
+router.post('/', listingController.createListing);
 
 // router.patch('/listing', listing);
 

@@ -57,12 +57,8 @@ async function register(req, res) {
         const { hash, salt } = hashPassword(password);
         // Generate verification token
         const token = crypto.randomBytes(32).toString('hex');
-        console.log('Generated token:', token);
 
         const [result] = await userModel.createUser(username, hash, salt, sfsu_email, token);
-        
-        
-            
 
             // Send verification email
             const verifyUrl = `http://54.177.182.16:3000/api/verify?token=${token}`;
@@ -77,7 +73,6 @@ async function register(req, res) {
             <p>This link will verify your account immediately.</p>
             `
         });
-
 
         // create cookie and include in response
         req.session.regenerate((err) => {
@@ -176,6 +171,25 @@ function logout(req, res) {
     });
 }
 
+async function verifyPage(req, res) {
+  const { token } = req.query;
+  if (!token) {
+    return res.status(400).send('Invalid verification link.');
+  }
+  return res.send(`
+    <html>
+      <body>
+        <h2>Verify your SFSU Marketplace account</h2>
+        <p>Click the button below to verify your email.</p>
+        <form method="POST" action="/api/verify">
+          <input type="hidden" name="token" value="${token}" />
+          <button type="submit">Verify my account</button>
+        </form>
+      </body>
+    </html>
+  `);
+}
+
 async function verify(req, res) {
   const { token } = req.body;
 
@@ -200,23 +214,26 @@ async function verify(req, res) {
   }
 }
 
-async function verifyPage(req, res) {
-  const { token } = req.query;
-  if (!token) {
-    return res.status(400).send('Invalid verification link.');
-  }
-  return res.send(`
-    <html>
-      <body>
-        <h2>Verify your SFSU Marketplace account</h2>
-        <p>Click the button below to verify your email.</p>
-        <form method="POST" action="/api/verify">
-          <input type="hidden" name="token" value="${token}" />
-          <button type="submit">Verify my account</button>
-        </form>
-      </body>
-    </html>
-  `);
-}
+async function resetPassword(req, res) {
+const token = crypto.randomBytes(32).toString('hex');
+console.log(token + "HEHEHAHA");
 
-module.exports = { register, login, logout, verifyPage, verify };
+// Send verification email
+const verifyUrl = `http://54.177.182.16:3000/api/verify?token=${token}`;
+await transporter.sendMail({
+  from: process.env.EMAIL_USER,
+  to: sfsu_email,
+  subject: 'Password Reset SFSU MARKETPLACE ACCOUNT',
+  html: `
+  <h2>Welcome to SFSU Marketplace!</h2>
+  <p>Hi ${username}, please verify your email by clicking the link below:</p>
+  <a href="${verifyUrl}">Verify my account</a>
+  <p>This link will verify your account immediately.</p>
+  `
+});
+
+return res.status(200).json({
+  message: "gya"
+});
+}
+module.exports = { register, login, logout, verifyPage, verify, resetPassword };

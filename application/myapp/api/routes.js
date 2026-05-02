@@ -15,7 +15,7 @@ router.post('/logout', userController.logout);
 
 router.get('/verify', userController.verifyPage);
 router.post('/verify', userController.verify);
-// router.post('/forgot-password',userController.reset); //NEW
+router.post('/forgot-password',userController.resetPassword); //NEW
 // router.post('/report-issue',);
 // router.get('/users/me',);
 // router.post('/users/me');
