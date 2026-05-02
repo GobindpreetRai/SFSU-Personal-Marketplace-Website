@@ -41,7 +41,7 @@ async function idQuery(listingId) {
  async function createListing(seller_id, title, description, tags, price, condition){
      return pool.query(
        `INSERT INTO listings (seller_id, title, description, tags, price, status, \`condition\`)
-        VALUES (?, ?, ?, ?, ?, 'Active', ?)`,
+        VALUES (?, ?, ?, ?, ?, 'Pending', ?)`,
         [seller_id, title, description, tags, price, condition]
      );
  }

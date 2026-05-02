@@ -3,12 +3,12 @@ const router = express.Router();
 const messageController = require('../controller/messageController.js');
 const { route } = require('./routes.js');
 
+// /api/messages
+router.get('/conversations', messageController.messagePage); //new
 
-// router.get('/messages/conversations', messageController.messagePage); //new
+router.get('/:conversation_id', messageController.convoId); //new
 
-// router.get('/messages/:conversation_id', messageController.ConvoId); //new
-
-// router.post('/messages', messageController.msg); //new
+router.post('/', messageController.msg); //new
 
 
 module.exports = router;

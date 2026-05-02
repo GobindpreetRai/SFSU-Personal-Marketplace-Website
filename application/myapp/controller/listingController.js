@@ -77,7 +77,7 @@ async function createListing(req, res) {
       tags: tags,
       price,
       condition,
-      status: 'Active'
+      status: 'Pending'
     });
   } catch (err) {
     console.error('[createListing]', err);
