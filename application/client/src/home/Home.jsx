@@ -13,7 +13,7 @@ const homeCategories = [
   { label: "Electronics",      navLabel: "Electronics",       icon: "💻", sub: "Tech for less" },
   { label: "Daily Needs",      navLabel: "Daily Needs",       icon: "🛒", sub: "Everyday essentials" },
   { label: "Hobbies & Sports", navLabel: "Sports & Outdoors", icon: "🏀", sub: "Gear up & go" },
-  { label: "View All",         navLabel: "",                  icon: "•••", sub: "Explore everything" },
+  { label: "View All",         navLabel: "",                  icon: null,  sub: "Explore everything" },
 ];
 
 function Home() {
@@ -36,11 +36,12 @@ function Home() {
         const response = await fetch("/api/listings");
         const data     = await response.json();
         const items    = (data.listings || []).slice(0, 8).map((item) => ({
-          id:       item.listing_id,
-          title:    item.title,
-          category: item.tags || item.category || "",
-          price:    Number(item.price),
-          photo:    null,
+          id:        item.listing_id,
+          title:     item.title,
+          category:  item.tags || item.category || "",
+          price:     Number(item.price),
+          condition: item.condition || null,
+          photo:     null,
         }));
 
         const withPhotos = await Promise.all(
@@ -196,12 +197,10 @@ function Home() {
                 <span className="hero-stat-num">2,400+</span>
                 <span className="hero-stat-label">SFSU Students</span>
               </div>
-              <div className="hero-stat-divider" />
               <div className="hero-stat">
                 <span className="hero-stat-num">✓</span>
                 <span className="hero-stat-label">Verified Only</span>
               </div>
-              <div className="hero-stat-divider" />
               <div className="hero-stat">
                 <span className="hero-stat-num">$0</span>
                 <span className="hero-stat-label">No Fees Ever</span>
@@ -266,6 +265,11 @@ function Home() {
                         <div className="panel-card-body">
                           <span className="panel-tag">{item.category || "Item"}</span>
                           <p className="panel-name">{item.title}</p>
+                          {item.condition && (
+                            <span className={`panel-cond panel-cond--${item.condition.toLowerCase().replace(" ", "-")}`}>
+                              {item.condition}
+                            </span>
+                          )}
                           <span className="panel-price">${Number(item.price).toFixed(0)}</span>
                         </div>
                       </div>
@@ -311,7 +315,20 @@ function Home() {
                       : navigate(`/listings?category=${encodeURIComponent(cat.navLabel)}`)
                   }
                 >
-                  <span className="category-icon">{cat.icon}</span>
+                  <div className="category-icon-wrap">
+                    {cat.icon ? (
+                      <span className="category-icon">{cat.icon}</span>
+                    ) : (
+                      <span className="category-icon category-icon--viewall">
+                        <svg width="44" height="44" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                          <rect x="4"  y="4"  width="17" height="17" rx="4" fill="rgba(255,255,255,0.35)"/>
+                          <rect x="27" y="4"  width="17" height="17" rx="4" fill="rgba(255,255,255,0.35)"/>
+                          <rect x="4"  y="27" width="17" height="17" rx="4" fill="rgba(255,255,255,0.35)"/>
+                          <rect x="27" y="27" width="17" height="17" rx="4" fill="rgba(240,180,41,0.9)"/>
+                        </svg>
+                      </span>
+                    )}
+                  </div>
                   <span className="category-label">{cat.label}</span>
                   <span className="category-sub">{cat.sub}</span>
                 </div>

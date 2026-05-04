@@ -1,58 +1,94 @@
 /* ── Shared Footer ── */
 .shared-footer {
-  background: #1e1b4b;
-  color: #ccc;
+  background: linear-gradient(135deg, #0c0a2e 0%, #16124a 50%, #0c0a2e 100%);
+  position: relative;
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 0;
-  padding: 1.6rem 2rem;
-  margin-top: auto;
-  flex-wrap: wrap;
+  padding: 1rem 2rem;
+  flex-shrink: 0;
 }
 
-.shared-footer-col {
+/* Glowing top divider */
+.shared-footer::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 8%;
+  right: 8%;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(240, 180, 41, 0.35) 25%,
+    rgba(99, 102, 241, 0.6) 50%,
+    rgba(240, 180, 41, 0.35) 75%,
+    transparent 100%
+  );
+  box-shadow: 0 0 8px rgba(99, 102, 241, 0.3);
+}
+
+.shared-footer-links {
   display: flex;
   align-items: center;
-}
-
-.shared-footer-col:not(:last-child)::after {
-  content: "";
-  display: inline-block;
-  width: 1px;
-  height: 1.1rem;
-  background: rgba(255,255,255,0.2);
-  margin: 0 1.8rem;
+  gap: 0.25rem;
+  flex-wrap: wrap;
+  justify-content: center;
 }
 
 .shared-footer-link {
   all: unset;
   cursor: pointer;
-  font-size: 1rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.82rem;
   font-weight: 600;
-  color: rgba(255,255,255,0.75);
+  color: rgba(255, 255, 255, 0.55);
+  padding: 0.4rem 0.9rem;
+  border-radius: 8px;
   letter-spacing: 0.01em;
-  transition: color 0.2s ease;
+  transition: color 0.2s ease, background 0.2s ease;
   position: relative;
-  padding-bottom: 2px;
 }
 
 .shared-footer-link::after {
   content: "";
   position: absolute;
-  left: 0;
-  bottom: 0;
-  width: 0;
-  height: 2px;
+  bottom: 0.15rem;
+  left: 0.9rem;
+  right: 0.9rem;
+  height: 1.5px;
   background: #f0b429;
-  transition: width 0.2s ease;
-  border-radius: 2px;
+  border-radius: 1px;
+  transform: scaleX(0);
+  transition: transform 0.2s ease;
+  transform-origin: center;
 }
 
 .shared-footer-link:hover {
   color: #ffffff;
+  background: rgba(255, 255, 255, 0.06);
 }
 
 .shared-footer-link:hover::after {
-  width: 100%;
+  transform: scaleX(1);
 }
+
+.shared-footer-link-icon {
+  display: flex;
+  align-items: center;
+  opacity: 0.7;
+  transition: opacity 0.2s;
+}
+
+.shared-footer-link:hover .shared-footer-link-icon {
+  opacity: 1;
+}
+
+/* Separator dots between links */
+.shared-footer-links .shared-footer-link:not(:last-child)::before {
+  content: none;
+}
+
+/* Add subtle dot separators via a wrapper pseudo trick — use gap instead */

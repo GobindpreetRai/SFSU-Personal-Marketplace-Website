@@ -124,7 +124,7 @@ function Messages() {
         const convos = data.conversations || [];
         setConversations(convos);
         if (convos.length > 0 && !activeId) {
-          setActiveId(convos[0].conversation_id);
+          setActiveId(convos[0].convo_id);
         }
       }
     } catch { /* backend not ready */ }
@@ -146,7 +146,7 @@ function Messages() {
         setMessages(data.messages || []);
       }
       // Fetch listing photo for the right panel
-      const activeConv = conversations.find((c) => c.conversation_id === convId);
+      const activeConv = conversations.find((c) => c.convo_id === convId);
       if (activeConv?.listing_id) {
         const photoRes = await fetch(`/api/photos/${activeConv.listing_id}`);
         if (photoRes.ok) {
@@ -171,10 +171,9 @@ function Messages() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          sender_id:    user.user_id,
-          receiver_id:  activeConv.other_user_id,
-          listing_id:   activeConv.listing_id,
-          text:         reply.trim(),
+          seller_id:       activeConv.seller_id,
+          listing_id:      activeConv.listing_id,
+          message_content: reply.trim(),
         }),
       });
       if (res.ok) {
@@ -186,17 +185,19 @@ function Messages() {
     finally { setSending(false); }
   };
 
-  const activeConv = conversations.find((c) => c.conversation_id === activeId) || null;
+  const activeConv = conversations.find((c) => c.convo_id === activeId) || null;
+
+  // Derive the other party's ID since backend doesn't return other_user_id
+  const otherUserId = (c) => c.buyer_id === user?.user_id ? c.seller_id : c.buyer_id;
 
   const filtered = conversations.filter((c) => {
     const isBuying  = c.buyer_id  === user?.user_id;
     const isSelling = c.seller_id === user?.user_id;
     if (filter === "Buying"  && !isBuying)  return false;
     if (filter === "Selling" && !isSelling) return false;
-    if (filter === "Unread"  && !(c.unread_count > 0)) return false;
     if (search) {
       const q = search.toLowerCase();
-      if (!c.other_user_name?.toLowerCase().includes(q) && !c.listing_title?.toLowerCase().includes(q)) return false;
+      if (!c.listing_title?.toLowerCase().includes(q)) return false;
     }
     return true;
   });
@@ -258,26 +259,25 @@ function Messages() {
               ) : (
                 filtered.map((c) => (
                   <div
-                    key={c.conversation_id}
-                    className={`msg-convo-item ${c.conversation_id === activeId ? "msg-convo-item--active" : ""}`}
-                    onClick={() => setActiveId(c.conversation_id)}
+                    key={c.convo_id}
+                    className={`msg-convo-item ${c.convo_id === activeId ? "msg-convo-item--active" : ""}`}
+                    onClick={() => setActiveId(c.convo_id)}
                   >
                     <div
                       className="msg-convo-avatar"
-                      style={{ background: avatarColor(c.other_user_id) }}
+                      style={{ background: avatarColor(otherUserId(c)) }}
                     >
-                      {(c.other_user_name || "?")[0].toUpperCase()}
+                      {c.buyer_id === user?.user_id ? "S" : "B"}
                     </div>
                     <div className="msg-convo-info">
-                      <span className={`msg-convo-name${c.unread_count > 0 ? " msg-convo-name--bold" : ""}`}>
-                        {c.other_user_name || "User"}
+                      <span className="msg-convo-name">
+                        {c.buyer_id === user?.user_id ? "Seller" : "Buyer"} #{otherUserId(c)}
                       </span>
                       <p className="msg-convo-item-label">{c.listing_title}</p>
-                      <p className="msg-convo-last">{c.last_message || "No messages yet"}</p>
+                      <p className="msg-convo-last">Tap to view messages</p>
                     </div>
                     <div className="msg-convo-meta">
-                      <span className="msg-convo-time">{formatTime(c.last_message_time)}</span>
-                      {c.unread_count > 0 && <span className="msg-unread-dot">{c.unread_count}</span>}
+                      <span className="msg-convo-time">{formatTime(c.created_at)}</span>
                     </div>
                   </div>
                 ))
@@ -298,12 +298,14 @@ function Messages() {
                 <div className="msg-chat-header">
                   <div
                     className="msg-chat-avatar-lg"
-                    style={{ background: avatarColor(activeConv.other_user_id) }}
+                    style={{ background: avatarColor(otherUserId(activeConv)) }}
                   >
-                    {(activeConv.other_user_name || "?")[0].toUpperCase()}
+                    {activeConv.buyer_id === user?.user_id ? "S" : "B"}
                   </div>
                   <div className="msg-chat-header-info">
-                    <p className="msg-chat-name">{activeConv.other_user_name || "User"}</p>
+                    <p className="msg-chat-name">
+                      {activeConv.buyer_id === user?.user_id ? "Seller" : "Buyer"} #{otherUserId(activeConv)}
+                    </p>
                     <p className="msg-chat-meta">SFSU Student</p>
                   </div>
                 </div>
@@ -334,19 +336,19 @@ function Messages() {
                     </p>
                   ) : (
                     messages.map((m) => {
-                      const isMe = m.sender_id === user?.user_id;
+                      const isMe = m.author_id === user?.user_id;
                       return (
                         <div key={m.message_id} className={`msg-bubble-row msg-bubble-row--${isMe ? "me" : "them"}`}>
                           {!isMe && (
                             <div
                               className="msg-bubble-avatar"
-                              style={{ background: avatarColor(activeConv.other_user_id) }}
+                              style={{ background: avatarColor(otherUserId(activeConv)) }}
                             >
-                              {(activeConv.other_user_name || "?")[0].toUpperCase()}
+                              {(m.author_username || "?")[0].toUpperCase()}
                             </div>
                           )}
                           <div className={`msg-bubble msg-bubble--${isMe ? "me" : "them"}`}>
-                            <p className="msg-bubble-text">{m.text}</p>
+                            <p className="msg-bubble-text">{m.message_content}</p>
                             <span className="msg-bubble-time">{formatTime(m.created_at)}</span>
                           </div>
                         </div>

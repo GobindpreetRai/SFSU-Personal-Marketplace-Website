@@ -9,6 +9,7 @@ function Navbar() {
   const [query, setQuery]         = useState("");
   const [avatarOpen, setAvatarOpen] = useState(false);
   const [menuOpen, setMenuOpen]   = useState(false);
+  const [unreadCount, setUnreadCount] = useState(0);
   const searchRef = useRef(null);
   const avatarRef = useRef(null);
   const menuRef   = useRef(null);
@@ -20,6 +21,20 @@ function Navbar() {
 
   // Close mobile menu on route change
   useEffect(() => { setMenuOpen(false); setAvatarOpen(false); }, [location.pathname]);
+
+  // Fetch unread message count whenever route changes (so it updates after visiting messages)
+  useEffect(() => {
+    if (!loggedIn || !user?.user_id) { setUnreadCount(0); return; }
+    fetch(`/api/messages/conversations?user_id=${user.user_id}`)
+      .then((r) => r.ok ? r.json() : { conversations: [] })
+      .then((data) => {
+        const total = (data.conversations || []).reduce(
+          (sum, c) => sum + (Number(c.unread_count) || 0), 0
+        );
+        setUnreadCount(total);
+      })
+      .catch(() => setUnreadCount(0));
+  }, [location.pathname, loggedIn]);
 
   useEffect(() => {
     const close = (e) => {
@@ -74,12 +89,6 @@ function Navbar() {
           />
           <button className="navbar-search-btn" onClick={handleSearch}>Search</button>
         </div>
-        <button
-          className="navbar-browse-btn"
-          onClick={() => navigate("/listings", { replace: location.pathname === "/listings" })}
-        >
-          Browse All
-        </button>
       </div>
 
       {/* ── Right: desktop links ── */}
@@ -100,7 +109,9 @@ function Navbar() {
                 {photo
                   ? <img src={photo} alt="profile" className="navbar-avatar-img" />
                   : initial}
-                <span className="navbar-avatar-badge">6</span>
+                {unreadCount > 0 && (
+                  <span className="navbar-avatar-badge">{unreadCount > 99 ? "99+" : unreadCount}</span>
+                )}
               </button>
               {avatarOpen && (
                 <div className="navbar-avatar-dropdown">
@@ -111,7 +122,9 @@ function Navbar() {
                     onClick={() => { setAvatarOpen(false); go("/messages"); }}
                   >
                     💬 Messages
-                    <span className="navbar-unread-badge">6</span>
+                    {unreadCount > 0 && (
+                      <span className="navbar-unread-badge">{unreadCount > 99 ? "99+" : unreadCount}</span>
+                    )}
                   </button>
                   <hr className="navbar-dropdown-divider" />
                   <button className="navbar-dropdown-item danger" onClick={handleLogout}>
