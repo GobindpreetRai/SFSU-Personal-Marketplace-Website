@@ -26,7 +26,6 @@ function Home() {
   const hasDragged  = useRef(false);
 
   const [listings, setListings] = useState([]);
-  const [liked,    setLiked]    = useState({});
   const [atStart,  setAtStart]  = useState(true);
   const [atEnd,    setAtEnd]    = useState(false);
 
@@ -130,11 +129,6 @@ function Home() {
     el.scrollBy({ left: dir * step, behavior: "smooth" });
     /* update arrows after animation */
     setTimeout(checkArrows, 380);
-  };
-
-  const toggleLike = (id, e) => {
-    e.stopPropagation();
-    setLiked((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
   const cards = [...listings, ...Array(Math.max(0, 8 - listings.length)).fill(null)];
