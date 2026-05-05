@@ -11,11 +11,12 @@ const CATEGORIES = [
   "Study & Office","Appliances",
 ];
 
-const LOCATIONS = [
-  "San Francisco, CA (SFSU Campus)",
-  "San Francisco, CA (Off Campus)",
-  "Daly City, CA",
-  "South San Francisco, CA",
+const MEETUP_LOCATIONS = [
+  "J. Paul Leonard Library — Main Entrance",
+  "Cesar Chavez Student Center — 1st Floor Lobby",
+  "Malcolm X Plaza — Center of Campus",
+  "Student Services Building — Front Entrance",
+  "Mashouf Wellness Center — Front Lobby",
 ];
 
 const CONDITIONS  = ["New", "Like New", "Good", "Used"];
@@ -266,16 +267,16 @@ function StepItemDetails({ form, setForm, onNext }) {
         </div>
       </div>
 
-      {/* Location */}
+      {/* Meetup Location */}
       <div className="pl-field">
-        <label className="pl-label">Location <span className="pl-req">*</span></label>
+        <label className="pl-label">Meetup Location <span className="pl-req">*</span></label>
         <div className="pl-location-wrap">
           <span className="pl-location-icon">📍</span>
           <select className="pl-select pl-location-select" value={form.location} onChange={set("location")}>
-            {LOCATIONS.map((l) => <option key={l} value={l}>{l}</option>)}
+            {MEETUP_LOCATIONS.map((l) => <option key={l} value={l}>{l}</option>)}
           </select>
         </div>
-        <p className="pl-hint">Buyers will see your general location, not your exact address.</p>
+        <p className="pl-hint">🛡 All meetup spots are safe, public locations on the SFSU campus.</p>
       </div>
 
       {/* Preferences */}
@@ -433,7 +434,7 @@ function StepReview({ form, previews, onBack, onPublish, loading, error }) {
             <p className="pl-preview-title">{form.title || "Untitled"}</p>
             <p className="pl-preview-price">${Number(form.price || 0).toFixed(2)}</p>
             <p className="pl-preview-condition">{form.condition}</p>
-            <p className="pl-preview-location">📍 {form.location}</p>
+            <p className="pl-preview-location">📍 Meetup: {form.location}</p>
             <p className="pl-preview-desc">{form.description}</p>
           </div>
           <div className="pl-preview-meta">
@@ -473,7 +474,7 @@ function PostListing() {
 
   const [form, setForm] = useState({
     title: "", category: "", condition: "Used", price: "",
-    description: "", location: LOCATIONS[0],
+    description: "", location: MEETUP_LOCATIONS[0],
     availability: "", contactMethod: "", acceptTrades: false,
   });
 

@@ -105,6 +105,7 @@ function ListingDetail() {
   const [showMessageForm, setShowMessageForm] = useState(false);
   const [messageText, setMessageText]   = useState("");
   const [messageSent, setMessageSent]   = useState(false);
+  const [sendingMessage, setSendingMessage] = useState(false);
   const [showDesc, setShowDesc]         = useState(true);
   const [showLoc, setShowLoc]           = useState(false);
 
@@ -155,10 +156,31 @@ function ListingDetail() {
     { label: "Listed",    value: formatDate(listing.created_at) },
   ];
 
-  const handleSendMessage = () => {
-    if (!messageText.trim()) return;
-    setMessageSent(true);
-    setMessageText("");
+  const handleSendMessage = async () => {
+    if (!messageText.trim() || sendingMessage) return;
+    setSendingMessage(true);
+    try {
+      const res = await fetch("/api/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          seller_id:       listing.seller_id,
+          listing_id:      listing.listing_id,
+          message_content: messageText.trim(),
+        }),
+      });
+      if (res.ok) {
+        setMessageSent(true);
+        setMessageText("");
+        setShowMessageForm(false);
+      } else {
+        alert("Failed to send message. Please try again.");
+      }
+    } catch {
+      alert("Could not reach the server. Please try again.");
+    } finally {
+      setSendingMessage(false);
+    }
   };
 
   return (
@@ -302,7 +324,9 @@ function ListingDetail() {
                   />
                   <div className="ld-message-actions">
                     <button className="ld-message-cancel" onClick={() => { setShowMessageForm(false); setMessageText(""); }}>Cancel</button>
-                    <button className="ld-message-send" onClick={handleSendMessage} disabled={!messageText.trim()}>Send</button>
+                    <button className="ld-message-send" onClick={handleSendMessage} disabled={!messageText.trim() || sendingMessage}>
+                      {sendingMessage ? "Sending…" : "Send"}
+                    </button>
                   </div>
                 </div>
               ) : (

@@ -97,7 +97,7 @@ function Listings() {
 
   let filtered = allListings.filter((item) => {
     if (priceRange < 1000 && item.price > priceRange) return false;
-    if (selectedConditions.length > 0 && item.condition && !selectedConditions.some((c) => c.toLowerCase() === item.condition.toLowerCase())) return false;
+    if (selectedConditions.length > 0 && !selectedConditions.some((c) => c.toLowerCase() === (item.condition || "").toLowerCase())) return false;
     if (selectedCategory !== "All" && !item.category.toLowerCase().includes(selectedCategory.toLowerCase())) return false;
     if (searchQuery && !item.title.toLowerCase().includes(searchQuery.toLowerCase()) && !(item.description || "").toLowerCase().includes(searchQuery.toLowerCase())) return false;
     return true;

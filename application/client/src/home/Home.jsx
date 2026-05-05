@@ -255,12 +255,6 @@ function Home() {
                           {item.photo
                             ? <img src={item.photo} alt={item.title} className="panel-img" />
                             : <div className="panel-img-empty"><span>🛍️</span></div>}
-                          <button
-                            className={`panel-heart${liked[item.id] ? " panel-heart--liked" : ""}`}
-                            onClick={(e) => toggleLike(item.id, e)}
-                          >
-                            {liked[item.id] ? "❤️" : "♡"}
-                          </button>
                         </div>
                         <div className="panel-card-body">
                           <span className="panel-tag">{item.category || "Item"}</span>
