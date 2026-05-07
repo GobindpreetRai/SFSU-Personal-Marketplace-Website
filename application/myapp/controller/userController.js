@@ -260,4 +260,4 @@ async function resetPasswordPage(req, res) {
   `);
 }
 
-module.exports = { register, login, logout, verifyPage, verify, resetPassword, resetPasswordPage }; //test
+module.exports = { register, login, logout, verifyPage, verify, resetPassword, resetPasswordPage }; //test 2
