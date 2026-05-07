@@ -5,20 +5,6 @@ import Footer from "../components/Footer";
 import { isLoggedIn, goToLogin, getUser } from "../utils/auth";
 import "./Messages.css";
 
-/* ── Expected API shapes (ready for backend)
-  GET /api/messages/conversations?user_id=X
-    → { conversations: [{ conversation_id, listing_id, buyer_id, seller_id,
-          listing_title, listing_price, listing_condition,
-          other_user_id, other_user_name,
-          last_message, last_message_time, unread_count }] }
-
-  GET /api/messages/:conversation_id?user_id=X
-    → { messages: [{ message_id, sender_id, sender_name, text, created_at }] }
-
-  POST /api/messages
-    body: { sender_id, receiver_id, listing_id, text }
-    → { message_id, conversation_id }
-── */
 
 function avatarColor(id) {
   const colors = ["#ddd8f8","#d1fae5","#fef3c7","#fce7f3","#e0f2fe","#ffe4e6"];
@@ -112,7 +98,8 @@ function Messages() {
   useEffect(() => {
     if (!isLoggedIn()) { goToLogin(navigate, "/messages"); return; }
     fetchConversations();
-  }, [navigate]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const fetchConversations = async () => {
     if (!user) return;
@@ -127,7 +114,7 @@ function Messages() {
           setActiveId(convos[0].convo_id);
         }
       }
-    } catch { /* backend not ready */ }
+    } catch (err) { console.error("[fetchConversations]", err); }
     finally { setLoadingConvos(false); }
   };
 
@@ -155,7 +142,7 @@ function Messages() {
           if (first) setListingPhoto(`/${first.image_file_path}`);
         }
       }
-    } catch { /* backend not ready */ }
+    } catch (err) { console.error("[fetchMessages]", err); }
     finally { setLoadingMsgs(false); }
   };
 
@@ -171,7 +158,7 @@ function Messages() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          seller_id:       activeConv.seller_id,
+          seller_id:       otherUserId(activeConv),
           listing_id:      activeConv.listing_id,
           message_content: reply.trim(),
         }),
@@ -181,7 +168,7 @@ function Messages() {
         await fetchMessages(activeId);
         await fetchConversations();
       }
-    } catch { /* backend not ready */ }
+    } catch (err) { console.error("[handleSend]", err); }
     finally { setSending(false); }
   };
 
