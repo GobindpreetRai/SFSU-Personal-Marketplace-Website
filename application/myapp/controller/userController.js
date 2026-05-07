@@ -216,24 +216,48 @@ async function verify(req, res) {
 
 async function resetPassword(req, res) {
 const token = crypto.randomBytes(32).toString('hex');
-console.log(token + "HEHEHAHA");
+const {sfsu_email} = req.body
+const [rows] = await userModel.passwordReset(sfsu_email,token);
+console.log(sfsu_email);
+//send verification email + add token to given email
+//if reset is done or user logs in, clear token field
 
 // Send verification email
-const verifyUrl = `http://54.177.182.16:3000/api/verify?token=${token}`;
+const resetPasswordUrl = `http://54.177.182.16:3000/api/resetPassword?token=${token}`;
 await transporter.sendMail({
   from: process.env.EMAIL_USER,
   to: sfsu_email,
   subject: 'Password Reset SFSU MARKETPLACE ACCOUNT',
   html: `
   <h2>Welcome to SFSU Marketplace!</h2>
-  <p>Hi ${username}, please verify your email by clicking the link below:</p>
-  <a href="${verifyUrl}">Verify my account</a>
-  <p>This link will verify your account immediately.</p>
+  <p>Hi ${rows[0].username}, you can reset your password by clicking the link below:</p>
+  <a href="${resetPasswordUrl}">Password Reset</a>
+  <p>This link will take you to a page to reset your password.</p>
   `
 });
 
 return res.status(200).json({
-  message: "gya"
+  message: "reset password email sent"
 });
 }
-module.exports = { register, login, logout, verifyPage, verify, resetPassword };
+
+async function resetPasswordPage(req, res) {
+  const { token } = req.query;
+  if (!token) {
+    return res.status(400).send('Invalid verification link.');
+  }
+  return res.send(`
+    <html>
+      <body>
+        <h2>Verify your SFSU Marketplace account</h2>
+        <p>Click the button below to verify your email.</p>
+        <form method="POST" action="/api/verify">
+          <input type="hidden" name="token" value="${token}" />
+          <button type="submit">Verify my account</button>
+        </form>
+      </body>
+    </html>
+  `);
+}
+
+module.exports = { register, login, logout, verifyPage, verify, resetPassword, resetPasswordPage }; //test

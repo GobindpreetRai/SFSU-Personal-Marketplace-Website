@@ -50,4 +50,17 @@ async function markVerified(user_id) {
   );
 }
 
-module.exports = { createUser, duplicateCheck, loginUser, saveVerificationToken, verifyUserToken, markVerified };
+async function passwordReset(sfsu_email,token) {
+  // Store token in database
+  await pool.query(
+    "UPDATE users SET verification_token = ? WHERE sfsu_email = ?",
+    [token, sfsu_email]
+  );
+
+  return pool.query(
+    "SELECT username FROM users WHERE sfsu_email = ?",
+    [sfsu_email]
+  );
+}
+
+module.exports = { createUser, duplicateCheck, loginUser, saveVerificationToken, verifyUserToken, markVerified, passwordReset };
