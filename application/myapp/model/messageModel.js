@@ -45,11 +45,16 @@ async function createConversation(buyer_id, seller_id, listing_id) {
 }
 
 // Check if conversation already exists
-async function findConversation(buyer_id, seller_id, listing_id) {
+async function findConversation(user1_id, user2_id, listing_id) {
   return pool.query(
     `SELECT convo_id FROM conversations 
-     WHERE buyer_id = ? AND seller_id = ? AND listing_id = ?`,
-    [buyer_id, seller_id, listing_id]
+     WHERE listing_id = ?
+     AND (
+       (buyer_id = ? AND seller_id = ?)
+       OR
+       (buyer_id = ? AND seller_id = ?)
+     )`,
+    [listing_id, user1_id, user2_id, user2_id, user1_id]
   );
 }
 

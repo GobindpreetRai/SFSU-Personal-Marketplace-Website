@@ -55,4 +55,7 @@ const getPhotosByListing = async (req, res) => {
   }
 };
 
+//delete photo needs to be added
+//max size/max photos (no more than 5 mb)
+
 module.exports = { uploadPhoto, getPhotosByListing };

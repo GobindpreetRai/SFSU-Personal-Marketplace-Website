@@ -214,7 +214,7 @@ async function verify(req, res) {
   }
 }
 
-async function resetPassword(req, res) {
+async function resetPasswordRequest(req, res) {
 const token = crypto.randomBytes(32).toString('hex');
 const {sfsu_email} = req.body
 const [rows] = await userModel.passwordReset(sfsu_email,token);
@@ -223,7 +223,7 @@ console.log(sfsu_email);
 //if reset is done or user logs in, clear token field
 
 // Send verification email
-const resetPasswordUrl = `http://54.177.182.16:3000/api/resetPassword?token=${token}`;
+const resetPasswordUrl = `http://54.177.182.16:3000/api/resetPasswordPage?token=${token}`;
 await transporter.sendMail({
   from: process.env.EMAIL_USER,
   to: sfsu_email,
@@ -237,12 +237,14 @@ await transporter.sendMail({
 });
 
 return res.status(200).json({
-  message: "reset password email sent"
+  message: "Reset password email sent and token field filled"
 });
 }
 
 async function resetPasswordPage(req, res) {
   const { token } = req.query;
+
+  console.log("GOOBY");
   if (!token) {
     return res.status(400).send('Invalid verification link.');
   }
@@ -250,7 +252,7 @@ async function resetPasswordPage(req, res) {
     <html>
       <body>
         <h2>Verify your SFSU Marketplace account</h2>
-        <p>Click the button below to verify your email.</p>
+        <p>Fill in the fields and .</p>
         <form method="POST" action="/api/verify">
           <input type="hidden" name="token" value="${token}" />
           <button type="submit">Verify my account</button>
@@ -260,4 +262,29 @@ async function resetPasswordPage(req, res) {
   `);
 }
 
-module.exports = { register, login, logout, verifyPage, verify, resetPassword, resetPasswordPage }; //test
+async function resetPassword (req, res) {
+
+const { token } = req.body;
+
+if (!token) {
+  return res.status(400).json({ error: 'Verification token is required.' });
+}
+
+try {
+  const [rows] = await userModel.resetPassword(token);
+
+  if (rows.length === 0) {
+    return res.status(400).json({ error: 'Invalid or expired token.' });
+  }
+
+  await userModel.markVerified(rows[0].user_id);
+
+  return res.status(200).json({ message: 'Email verified successfully. You can now log in.' });
+
+} catch (err) {
+  console.error('[verify]', err);
+  return res.status(500).json({ error: 'Server error. Please try again later.' });
+}
+}
+
+module.exports = { register, login, logout, verifyPage, verify, resetPasswordRequest, resetPasswordPage, resetPassword }; 

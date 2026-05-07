@@ -15,5 +15,5 @@ async function getMyListings(req, res) {
         return res.status(500).json({ error: 'Server error.' });
     }
 }
-
+//delete own listings ?
 module.exports = { getMyListings };
