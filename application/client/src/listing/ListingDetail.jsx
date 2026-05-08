@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
-import { isLoggedIn, goToLogin } from "../utils/auth";
+import { isLoggedIn, goToLogin, authFetch } from "../utils/auth";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import "./ListingDetail.css";
@@ -14,13 +14,6 @@ const REPORT_REASONS = [
   { value: "other",      label: "Other",                               desc: "Something else not listed above" },
 ];
 
-/* ─── Safety tips data ─── */
-const SAFETY_TIPS = [
-  { icon: "📍", title: "Meet in public",         desc: "Always meet on SFSU campus — the library, student union, or other busy areas." },
-  { icon: "🔍", title: "Inspect before paying",  desc: "Check the item carefully in person before handing over any money." },
-  { icon: "💸", title: "No online payments",     desc: "Never send money before seeing the item. Scammers ask for advance payment." },
-  { icon: "💬", title: "Use in-app messaging",   desc: "Keep all communication inside SFSU Marketplace. Never share personal details." },
-];
 
 /* ─────────────────────────────────────────────
    Report Modal
@@ -136,47 +129,6 @@ function ReportModal({ listingId, onClose }) {
   );
 }
 
-/* ─────────────────────────────────────────────
-   Safety Modal (learn more)
-───────────────────────────────────────────── */
-function SafetyModal({ onClose }) {
-  return (
-    <div className="ld-modal-overlay" onClick={onClose}>
-      <div className="ld-modal" onClick={(e) => e.stopPropagation()}>
-        <div className="ld-modal-header">
-          <h3 className="ld-modal-title">🛡 Staying Safe on SFSU Marketplace</h3>
-          <button className="ld-modal-close" onClick={onClose}>✕</button>
-        </div>
-        <div className="ld-modal-body">
-          <p className="ld-modal-intro">
-            Your safety is our top priority. Follow these guidelines for a secure experience on campus.
-          </p>
-          <ul className="ld-modal-list">
-            {SAFETY_TIPS.map((t) => (
-              <li key={t.title}>
-                <span className="ld-modal-icon">{t.icon}</span>
-                <div>
-                  <strong>{t.title}</strong>
-                  <p>{t.desc}</p>
-                </div>
-              </li>
-            ))}
-            <li>
-              <span className="ld-modal-icon">🚩</span>
-              <div>
-                <strong>Trust your instincts</strong>
-                <p>If something feels off — price too good to be true, seller is pushy — trust your gut and walk away.</p>
-              </div>
-            </li>
-          </ul>
-        </div>
-        <div className="ld-modal-footer">
-          <button className="ld-modal-got-it" onClick={onClose}>Got it, thanks!</button>
-        </div>
-      </div>
-    </div>
-  );
-}
 
 /* ─────────────────────────────────────────────
    Condition Badge
@@ -220,7 +172,6 @@ function ListingDetail() {
   const [photos, setPhotos]                   = useState([]);
   const [activePhoto, setActivePhoto]         = useState(0);
   const [loading, setLoading]                 = useState(true);
-  const [showSafety, setShowSafety]           = useState(false);
   const [showReport, setShowReport]           = useState(false);
   const [showMessageForm, setShowMessageForm] = useState(false);
   const [messageText, setMessageText]         = useState("");
@@ -270,7 +221,7 @@ function ListingDetail() {
     if (!messageText.trim() || sendingMessage) return;
     setSendingMessage(true);
     try {
-      const res = await fetch("/api/messages", {
+      const res = await authFetch("/api/messages", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -283,8 +234,15 @@ function ListingDetail() {
         setMessageSent(true);
         setMessageText("");
         setShowMessageForm(false);
+      } else if (res.status === 401) {
+        // authFetch already redirected
       } else {
-        alert("Failed to send message. Please try again.");
+        const data = await res.json().catch(() => ({}));
+        if (data.error === "You cannot message yourself.") {
+          alert("You cannot message your own listing.");
+        } else {
+          alert("Failed to send message. Please try again.");
+        }
       }
     } catch {
       alert("Could not reach the server. Please try again.");
@@ -303,7 +261,6 @@ function ListingDetail() {
   return (
     <div className="ld-page">
       <Navbar />
-      {showSafety && <SafetyModal onClose={() => setShowSafety(false)} />}
       {showReport && <ReportModal listingId={id} onClose={() => setShowReport(false)} />}
 
       <div className="ld-wrapper">
@@ -371,30 +328,9 @@ function ListingDetail() {
             </div>
 
             {/* Description */}
-            <div className="ld-card">
+            <div className="ld-card ld-desc-card">
               <h4 className="ld-card-heading">📋 Description</h4>
               <p className="ld-desc-text">{listing.description || "No description provided."}</p>
-            </div>
-
-            {/* Safety Tips — flex:1 so bottom aligns with location card */}
-            <div className="ld-card ld-safety-card">
-              <div className="ld-safety-header">
-                <h4 className="ld-card-heading">🛡 Safety Tips</h4>
-                <button className="ld-safety-more" onClick={() => setShowSafety(true)}>
-                  Learn more →
-                </button>
-              </div>
-              <div className="ld-safety-grid">
-                {SAFETY_TIPS.map((t) => (
-                  <div className="ld-safety-item" key={t.title}>
-                    <span className="ld-safety-icon">{t.icon}</span>
-                    <div>
-                      <p className="ld-safety-title">{t.title}</p>
-                      <p className="ld-safety-desc">{t.desc}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
             </div>
           </div>
 
@@ -461,6 +397,7 @@ function ListingDetail() {
 
             {/* Seller card */}
             <div className="ld-card">
+              <h4 className="ld-card-heading">About the Seller</h4>
               <div className="ld-seller-row">
                 <div className="ld-seller-avatar">S</div>
                 <div className="ld-seller-info">
@@ -487,7 +424,7 @@ function ListingDetail() {
                 src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3155.0!2d-122.4784!3d37.7225!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x808f7e07b4a0a0a9%3A0xd7e8e2b1c8e3a0c5!2sSan%20Francisco%20State%20University!5e0!3m2!1sen!2sus!4v1"
                 width="100%"
                 height="175"
-                style={{ border: 0, borderRadius: "10px", display: "block" }}
+                style={{ border: 0, borderRadius: "12px", display: "block" }}
                 allowFullScreen=""
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
