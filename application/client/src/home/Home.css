@@ -645,3 +645,34 @@
   .category-sub  { display: none; }
 }
 
+/* ── Fix hero stats getting cut off ── */
+@media (max-height: 800px) and (min-width: 961px) {
+  .hero-stats {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .hero-stat {
+    padding: 0.4rem 1rem;
+  }
+
+  .hero-left {
+    gap: 0.5rem;
+  }
+}
+
+@media (max-width: 1200px) and (min-width: 961px) {
+  .hero-left {
+    flex: 0 0 48%;
+    padding: 2rem 1.5rem 2rem 4%;
+  }
+
+  .hero-stats {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .hero-stat {
+    padding: 0.4rem 1rem;
+  }
+}
