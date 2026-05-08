@@ -215,12 +215,7 @@ function BuyerView({ navigate, transactions, messageCount }) {
           <p className="mya-stat-label">Items Purchased</p>
           <p className="mya-stat-link">View purchase history →</p>
         </div>
-        <div className="mya-stat-card">
-          <div className="mya-stat-icon-wrap mya-stat-icon-wrap--yellow">❤️</div>
-          <p className="mya-stat-num">0</p>
-          <p className="mya-stat-label">Saved Items</p>
-          <p className="mya-stat-link">View wishlist →</p>
-        </div>
+        
         <div className="mya-stat-card" onClick={() => navigate("/messages")}>
           <div className="mya-stat-icon-wrap mya-stat-icon-wrap--teal">💬</div>
           <p className="mya-stat-num">{messageCount}</p>
@@ -254,12 +249,7 @@ function BuyerView({ navigate, transactions, messageCount }) {
             </div>
           </div>
 
-          {/* Saved Items — empty state until wishlist API exists */}
-          <div className="mya-wishlist-card">
-            <h3 className="mya-section-title"><span className="mya-section-icon">❤️</span> Saved Items</h3>
-            <p style={{ fontSize: "0.82rem", color: "#888", padding: "0.5rem 0" }}>No saved items yet.</p>
-            <button className="mya-wishlist-browse" onClick={() => navigate("/listings")}>Browse listings →</button>
-          </div>
+          
 
         </aside>
 
