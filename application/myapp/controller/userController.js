@@ -122,10 +122,15 @@ async function login(req,res) {
         if (!match) {
           return res.status(401).json({error: "Invalid email or password."});
         }
-        console.log(user.verified);
+
         if (user.verified === 0) {
           return res.status(401).json({error: "Unverified User. Please check your email for verification request."});
         }
+
+        if (user.verification_token) {
+          await userModel.clearToken(user.verification_token);
+        }
+          
         req.session.regenerate((err) => {
             if (err) {
                 console.error('[login session regenerate]', err);
@@ -217,7 +222,7 @@ async function verify(req, res) {
 async function resetPasswordRequest(req, res) {
 const token = crypto.randomBytes(32).toString('hex');
 const {sfsu_email} = req.body
-const [rows] = await userModel.passwordReset(sfsu_email,token);
+const [rows] = await userModel.passwordResetToken(sfsu_email,token);
 console.log(sfsu_email);
 //send verification email + add token to given email
 //if reset is done or user logs in, clear token field
@@ -244,18 +249,24 @@ return res.status(200).json({
 async function resetPasswordPage(req, res) {
   const { token } = req.query;
 
-  console.log("GOOBY");
   if (!token) {
     return res.status(400).send('Invalid verification link.');
   }
+
+  
+  if ((await userModel.verifyUserToken(token)).length == 0) {
+    return res.status(400).send('Password reset request has been cleared. Please resend the request.')
+  }
+
   return res.send(`
     <html>
       <body>
-        <h2>Verify your SFSU Marketplace account</h2>
-        <p>Fill in the fields and .</p>
-        <form method="POST" action="/api/verify">
+        <h2>SFSU Marketplace Account Password Reset</h2>
+        <p>Fill in the fields and submit to update your password.</p>
+        <form method="POST" action="/api/resetPassword">
           <input type="hidden" name="token" value="${token}" />
-          <button type="submit">Verify my account</button>
+          <input type="text" name="password">
+          <button type="submit">Submit</button>
         </form>
       </body>
     </html>
@@ -264,25 +275,27 @@ async function resetPasswordPage(req, res) {
 
 async function resetPassword (req, res) {
 
-const { token } = req.body;
+const { token, password } = req.body;
 
 if (!token) {
-  return res.status(400).json({ error: 'Verification token is required.' });
+  return res.status(400).json({ error: 'Verification token missing. Please resend password reset request.' });
 }
 
+//Max password length on mysql is 255, reject if registering with one over that
+if (password.length > 255) {
+      return res.status(400).json({ error: 'Password length too long' });
+}
+
+const { hash, salt } = hashPassword(password);
+
 try {
-  const [rows] = await userModel.resetPassword(token);
 
-  if (rows.length === 0) {
-    return res.status(400).json({ error: 'Invalid or expired token.' });
-  }
-
-  await userModel.markVerified(rows[0].user_id);
-
-  return res.status(200).json({ message: 'Email verified successfully. You can now log in.' });
+  await userModel.resetPassword(token, hash, salt);
+  await userModel.clearToken(token);
+  return res.status(200).json({ message: 'Password reset successful.' });
 
 } catch (err) {
-  console.error('[verify]', err);
+  console.error('[resetPassword]', err);
   return res.status(500).json({ error: 'Server error. Please try again later.' });
 }
 }

@@ -21,7 +21,7 @@ async function loginUser(sfsu_email) {
   // to see if there is one registered based on email and password,
   // if so we are able to login
   return pool.query
-  ("SELECT user_id, username, sfsu_email, check_role, password_hash, password_salt, verified FROM users WHERE sfsu_email = ?",
+  ("SELECT user_id, username, sfsu_email, check_role, password_hash, password_salt, verification_token, verified FROM users WHERE sfsu_email = ?",
     //Tries to match email and password with what is found from query results
     [sfsu_email.toLowerCase()] 
   );
@@ -50,7 +50,7 @@ async function markVerified(user_id) {
   );
 }
 
-async function passwordReset(sfsu_email,token) {
+async function passwordResetToken(sfsu_email,token) {
   // Store token in database
   await pool.query(
     "UPDATE users SET verification_token = ? WHERE sfsu_email = ?",
@@ -63,4 +63,20 @@ async function passwordReset(sfsu_email,token) {
   );
 }
 
-module.exports = { createUser, duplicateCheck, loginUser, saveVerificationToken, verifyUserToken, markVerified, passwordReset };
+async function resetPassword(token, hash, salt) {
+  // Update password on token
+  await pool.query(
+    "UPDATE users SET password_hash = ?, password_salt = ? WHERE verification_token = ?",
+    [hash, salt, token]
+  );
+}
+
+async function clearToken(token) {
+  // Clearing token
+  await pool.query(
+    "UPDATE users SET verification_token = NULL WHERE verification_token = ?",
+    [token]
+  );
+}
+
+module.exports = { createUser, duplicateCheck, loginUser, saveVerificationToken, verifyUserToken, markVerified, passwordResetToken, resetPassword, clearToken };
