@@ -914,3 +914,7 @@
   .mya-tx-table th:nth-child(4),
   .mya-tx-table td:nth-child(4) { display: none; }
 }
+/* ── Buyer view: 2 stat cards fill full width ── */
+.mya-stats-grid:has(.mya-stat-card:nth-child(2):last-child) {
+  grid-template-columns: repeat(2, 1fr);
+}
