@@ -100,12 +100,7 @@ function SellerView({ navigate, listings, transactions, messageCount }) {
           <p className="mya-stat-label">Active Listings</p>
           <p className="mya-stat-link">View my listings →</p>
         </div>
-        <div className="mya-stat-card" onClick={() => navigate("/reviews")}>
-          <div className="mya-stat-icon-wrap mya-stat-icon-wrap--yellow">⭐</div>
-          <p className="mya-stat-num">—</p>
-          <p className="mya-stat-label">Reviews Received</p>
-          <p className="mya-stat-link">View reviews →</p>
-        </div>
+        
         <div className="mya-stat-card" onClick={() => navigate("/messages")}>
           <div className="mya-stat-icon-wrap mya-stat-icon-wrap--teal">💬</div>
           <p className="mya-stat-num">{messageCount}</p>
