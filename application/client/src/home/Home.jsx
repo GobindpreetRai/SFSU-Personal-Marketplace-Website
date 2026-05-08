@@ -327,6 +327,20 @@ function Home() {
 
       </div>
 
+      {/* ── Disclaimer ── */}
+      <div className="home-disclaimer">
+        <p>
+          <strong>Academic Disclaimer:</strong> This website is a student project built for
+          CSC 648 — Software Engineering at San Francisco State University (Spring 2026).
+          It is intended solely for educational and demonstration purposes. No real transactions
+          occur, no actual money is exchanged, and no personal data is collected or stored beyond
+          what is required for the course demo. All listings, users, and content are fictional or
+          created by students for testing purposes only. This site is not affiliated with, endorsed
+          by, or operated by San Francisco State University. Any resemblance to real products,
+          services, or marketplaces is coincidental.
+        </p>
+      </div>
+
       <Footer />
     </div>
   );

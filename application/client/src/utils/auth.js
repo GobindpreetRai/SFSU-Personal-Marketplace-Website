@@ -7,3 +7,13 @@ export const isLoggedIn = () => getUser() !== null;
 
 export const goToLogin = (navigate, returnTo) =>
   navigate(`/login?returnTo=${encodeURIComponent(returnTo)}`);
+
+// Wrapper around fetch that auto-logs out on 401 (expired server session)
+export const authFetch = async (url, options = {}) => {
+  const res = await fetch(url, options);
+  if (res.status === 401) {
+    clearUser();
+    window.location.href = `/login?returnTo=${encodeURIComponent(window.location.pathname)}`;
+  }
+  return res;
+};

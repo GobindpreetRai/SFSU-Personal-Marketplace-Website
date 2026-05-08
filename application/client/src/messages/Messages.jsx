@@ -2,7 +2,7 @@ import { useEffect, useState, useRef } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
-import { isLoggedIn, goToLogin, getUser } from "../utils/auth";
+import { isLoggedIn, goToLogin, getUser, authFetch } from "../utils/auth";
 import "./Messages.css";
 
 
@@ -105,7 +105,7 @@ function Messages() {
     if (!user) return;
     setLoadingConvos(true);
     try {
-      const res = await fetch(`/api/messages/conversations?user_id=${user.user_id}`);
+      const res = await authFetch(`/api/messages/conversations?user_id=${user.user_id}`);
       if (res.ok) {
         const data = await res.json();
         const convos = data.conversations || [];
@@ -127,7 +127,7 @@ function Messages() {
     setLoadingMsgs(true);
     setListingPhoto(null);
     try {
-      const res = await fetch(`/api/messages/${convId}?user_id=${user.user_id}`);
+      const res = await authFetch(`/api/messages/${convId}?user_id=${user.user_id}`);
       if (res.ok) {
         const data = await res.json();
         setMessages(data.messages || []);
@@ -154,7 +154,7 @@ function Messages() {
     if (!reply.trim() || !activeConv || sending) return;
     setSending(true);
     try {
-      const res = await fetch("/api/messages", {
+      const res = await authFetch("/api/messages", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

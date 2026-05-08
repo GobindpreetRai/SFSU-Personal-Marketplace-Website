@@ -1,3 +1,18 @@
+/* ── Disclaimer ── */
+.home-disclaimer {
+  background: #f9f9f9;
+  border-top: 1px solid #e5e5e5;
+  padding: 1rem 2rem;
+  text-align: center;
+  font-size: 0.75rem;
+  color: #888;
+  line-height: 1.6;
+}
+
+.home-disclaimer strong {
+  color: #555;
+}
+
 /* ── Page shell ── */
 .home-container {
   height: 100vh;
@@ -629,3 +644,4 @@
   .category-card { padding: 0.6rem 0.4rem; gap: 0.15rem; }
   .category-sub  { display: none; }
 }
+

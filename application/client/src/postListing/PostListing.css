@@ -491,17 +491,83 @@
 .pl-drop-title { font-size: 1rem; font-weight: 700; color: #333; margin: 0; }
 .pl-drop-sub   { font-size: 0.8rem; color: #888; margin: 0; line-height: 1.5; }
 
+.pl-reorder-hint {
+  font-size: 0.78rem;
+  color: #9090ac;
+  margin: 0;
+}
+
 .pl-photo-grid { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 
 .pl-photo-thumb-wrap {
   position: relative;
-  width: 90px;
-  height: 90px;
+  width: 100px;
+  height: 100px;
   border-radius: 10px;
   overflow: hidden;
   flex-shrink: 0;
+  cursor: grab;
+  border: 2px solid transparent;
+  transition: border-color 0.15s, opacity 0.15s, transform 0.15s;
 }
-.pl-photo-thumb { width: 100%; height: 100%; object-fit: cover; }
+.pl-photo-thumb-wrap:hover .pl-photo-arrows { opacity: 1; }
+.pl-photo-thumb-wrap--dragging {
+  opacity: 0.35;
+  cursor: grabbing;
+}
+.pl-photo-thumb-wrap--over {
+  border-color: #4f46e5;
+  transform: scale(1.04);
+}
+
+.pl-photo-thumb { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* Cover badge on first photo */
+.pl-photo-cover-badge {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #4f46e5;
+  color: #fff;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0.15rem 0.45rem;
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+/* Arrow buttons — shown on hover */
+.pl-photo-arrows {
+  position: absolute;
+  bottom: 4px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.pl-photo-arrow {
+  all: unset;
+  cursor: pointer;
+  width: 22px;
+  height: 22px;
+  background: rgba(0,0,0,0.6);
+  color: #fff;
+  border-radius: 4px;
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s;
+  line-height: 1;
+}
+.pl-photo-arrow:hover:not(:disabled) { background: #4f46e5; }
+.pl-photo-arrow:disabled { opacity: 0.3; cursor: default; }
 
 .pl-photo-remove {
   all: unset;
@@ -522,7 +588,7 @@
 }
 .pl-photo-remove:hover { background: rgba(220,38,38,0.85); }
 
-.pl-photo-count { font-size: 0.8rem; color: #888; text-align: right; }
+.pl-photo-count { font-size: 0.78rem; color: #9090ac; text-align: right; }
 
 .pl-photo-tips {
   background: #f8f8fb;

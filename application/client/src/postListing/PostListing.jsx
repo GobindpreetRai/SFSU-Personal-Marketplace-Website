@@ -329,7 +329,9 @@ function StepItemDetails({ form, setForm, onNext }) {
 
 /* ── Step 2: Photos ── */
 function StepPhotos({ photos, setPhotos, previews, setPreviews, onNext, onBack }) {
-  const [dragging, setDragging] = useState(false);
+  const [dropZoneDragging, setDropZoneDragging] = useState(false);
+  const [dragIdx, setDragIdx]   = useState(null);
+  const [overIdx, setOverIdx]   = useState(null);
   const inputRef = useRef(null);
 
   const addFiles = useCallback((files) => {
@@ -344,10 +346,41 @@ function StepPhotos({ photos, setPhotos, previews, setPreviews, onNext, onBack }
     setPreviews((p) => p.filter((_, idx) => idx !== i));
   };
 
-  const onDrop = (e) => {
+  const movePhoto = (from, to) => {
+    if (to < 0 || to >= photos.length) return;
+    const reorder = (arr) => {
+      const next = [...arr];
+      const [item] = next.splice(from, 1);
+      next.splice(to, 0, item);
+      return next;
+    };
+    setPhotos(reorder);
+    setPreviews(reorder);
+  };
+
+  /* drag-to-reorder handlers */
+  const onThumbDragStart = (e, i) => {
+    setDragIdx(i);
+    e.dataTransfer.effectAllowed = "move";
+  };
+  const onThumbDragOver = (e, i) => {
     e.preventDefault();
-    setDragging(false);
-    addFiles(e.dataTransfer.files);
+    e.dataTransfer.dropEffect = "move";
+    if (i !== overIdx) setOverIdx(i);
+  };
+  const onThumbDrop = (e, i) => {
+    e.preventDefault();
+    if (dragIdx !== null && dragIdx !== i) movePhoto(dragIdx, i);
+    setDragIdx(null);
+    setOverIdx(null);
+  };
+  const onThumbDragEnd = () => { setDragIdx(null); setOverIdx(null); };
+
+  /* drop-zone file handler (must not trigger on thumb drags) */
+  const onZoneDrop = (e) => {
+    e.preventDefault();
+    setDropZoneDragging(false);
+    if (e.dataTransfer.files.length) addFiles(e.dataTransfer.files);
   };
 
   return (
@@ -361,10 +394,10 @@ function StepPhotos({ photos, setPhotos, previews, setPreviews, onNext, onBack }
       </div>
 
       <div
-        className={`pl-drop-zone ${dragging ? "pl-drop-zone--over" : ""}`}
-        onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
-        onDragLeave={() => setDragging(false)}
-        onDrop={onDrop}
+        className={`pl-drop-zone ${dropZoneDragging ? "pl-drop-zone--over" : ""}`}
+        onDragOver={(e) => { e.preventDefault(); setDropZoneDragging(true); }}
+        onDragLeave={() => setDropZoneDragging(false)}
+        onDrop={onZoneDrop}
         onClick={() => inputRef.current.click()}
       >
         <input
@@ -381,18 +414,44 @@ function StepPhotos({ photos, setPhotos, previews, setPreviews, onNext, onBack }
       </div>
 
       {previews.length > 0 && (
-        <div className="pl-photo-grid">
-          {previews.map((src, i) => (
-            <div className="pl-photo-thumb-wrap" key={i}>
-              <img src={src} alt={`Photo ${i + 1}`} className="pl-photo-thumb" />
-              <button className="pl-photo-remove" onClick={() => removePhoto(i)}>✕</button>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {previews.length > 0 && (
-        <p className="pl-photo-count">You've added {previews.length} of 10 photos</p>
+        <>
+          <p className="pl-reorder-hint">Drag photos to reorder · First photo is the cover</p>
+          <div className="pl-photo-grid">
+            {previews.map((src, i) => (
+              <div
+                key={i}
+                className={`pl-photo-thumb-wrap
+                  ${dragIdx === i       ? "pl-photo-thumb-wrap--dragging" : ""}
+                  ${overIdx === i && dragIdx !== i ? "pl-photo-thumb-wrap--over" : ""}
+                `}
+                draggable
+                onDragStart={(e) => onThumbDragStart(e, i)}
+                onDragOver={(e)  => onThumbDragOver(e, i)}
+                onDrop={(e)      => onThumbDrop(e, i)}
+                onDragEnd={onThumbDragEnd}
+              >
+                <img src={src} alt={`Photo ${i + 1}`} className="pl-photo-thumb" />
+                {i === 0 && <span className="pl-photo-cover-badge">Cover</span>}
+                <button className="pl-photo-remove" onClick={() => removePhoto(i)}>✕</button>
+                <div className="pl-photo-arrows">
+                  <button
+                    className="pl-photo-arrow"
+                    onClick={() => movePhoto(i, i - 1)}
+                    disabled={i === 0}
+                    title="Move left"
+                  >‹</button>
+                  <button
+                    className="pl-photo-arrow"
+                    onClick={() => movePhoto(i, i + 1)}
+                    disabled={i === previews.length - 1}
+                    title="Move right"
+                  >›</button>
+                </div>
+              </div>
+            ))}
+          </div>
+          <p className="pl-photo-count">{previews.length} of 10 photos added</p>
+        </>
       )}
 
       <div className="pl-actions">
