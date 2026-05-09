@@ -26,21 +26,22 @@ function SoldToModal({ item, currentUserId, onClose, onConfirm }) {
     fetch(`/api/messages/conversations?user_id=${currentUserId}`)
       .then((r) => r.ok ? r.json() : { conversations: [] })
       .then((data) => {
-        const convos = (data.conversations || []).filter(
-          (c) => Number(c.listing_id) === Number(item.id)
-        );
-        // collect unique buyers (person who is NOT the current seller)
-        const seen = new Set();
-        const uniqueBuyers = [];
-        convos.forEach((c) => {
-          const buyerId   = c.buyer_id;
-          const buyerName = c.buyer_username;
-          if (!seen.has(buyerId)) {
-            seen.add(buyerId);
-            uniqueBuyers.push({ user_id: buyerId, username: buyerName });
-          }
-        });
-        setBuyers(uniqueBuyers);
+        try {
+          const convos = (data.conversations || []).filter(
+            (c) => Number(c.listing_id) === Number(item.id)
+          );
+          const seen = new Set();
+          const uniqueBuyers = [];
+          convos.forEach((c) => {
+            const buyerId   = c.buyer_id;
+            const buyerName = c.buyer_username || `User #${c.buyer_id}`;
+            if (!seen.has(buyerId)) {
+              seen.add(buyerId);
+              uniqueBuyers.push({ user_id: buyerId, username: buyerName });
+            }
+          });
+          setBuyers(uniqueBuyers);
+        } catch { setBuyers([]); }
       })
       .catch(() => setBuyers([]))
       .finally(() => setLoading(false));
@@ -87,7 +88,7 @@ function SoldToModal({ item, currentUserId, onClose, onConfirm }) {
                   className={`myl-soldto-result ${selected?.user_id === u.user_id ? "myl-soldto-result--selected" : ""}`}
                   onClick={() => setSelected(u)}
                 >
-                  <div className="myl-soldto-avatar">{u.username[0].toUpperCase()}</div>
+                  <div className="myl-soldto-avatar">{u.username?.[0]?.toUpperCase() ?? "?"}</div>
                   <div>
                     <p className="myl-soldto-name">{u.username}</p>
                   </div>
@@ -243,7 +244,6 @@ function MyListings() {
             status:    l.status || "Active",
             condition: l.condition || "—",
             date:      l.created_at ? new Date(l.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "—",
-            views:     l.views || 0,
             photo:     first?.image_file_path ? `/${first.image_file_path}` : null,
           };
         });
@@ -340,7 +340,6 @@ function MyListings() {
                 <th>Category</th>
                 <th>Price</th>
                 <th>Condition</th>
-                <th>Views</th>
                 <th>Date Posted</th>
                 <th>Status</th>
                 <th></th>
@@ -360,7 +359,6 @@ function MyListings() {
                   <td className="myl-category">{item.category}</td>
                   <td className="myl-price">${item.price.toFixed(2)}</td>
                   <td className="myl-condition">{item.condition}</td>
-                  <td className="myl-views">{item.views}</td>
                   <td className="myl-date">{item.date}</td>
                   <td><StatusBadge status={item.status} /></td>
                   <td>
