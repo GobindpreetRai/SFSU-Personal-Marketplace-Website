@@ -41,7 +41,7 @@ const upload = multer({
 // ── Routes ─────────────────────────────────────────────────────────────────
 router.post('/', upload.single('photo'), photoController.uploadPhoto);
 router.get('/:listing_id', photoController.getPhotosByListing);
-router.delete('/:listing_id',photoController.deletePhoto);
+router.delete('/:photo_id', photoController.deletePhoto);
 
 // ── Multer error handler ───────────────────────────────────────────────────
 // Must be defined after the routes so multer errors are caught here

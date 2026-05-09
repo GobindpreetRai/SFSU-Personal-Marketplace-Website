@@ -66,14 +66,14 @@ async function getPhotosByListing (req, res) {
 // DELETE /api/photos/:photo_id
 async function deletePhoto (req, res) {
   const photoId = parseInt(req.params.photo_id, 10);
-  const userId  = req.session.userId;
-  userId = 27;
+  const userId  = 26;//req.session.userId;
 
   if (!userId) {
     return res.status(401).json({ error: 'You must be logged in to delete a photo.' });
   }
 
   if (isNaN(photoId)) {
+    
     return res.status(400).json({ error: 'Invalid photo ID.' });
   }
 
