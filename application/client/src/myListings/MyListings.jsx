@@ -45,7 +45,7 @@ function SoldToModal({ item, currentUserId, onClose, onConfirm }) {
       })
       .catch(() => setBuyers([]))
       .finally(() => setLoading(false));
-  }, [item.id, isTest]);
+  }, [item.id]);
 
   const handleConfirm = async () => {
     if (!selected || saving) return;
