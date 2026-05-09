@@ -300,4 +300,10 @@ try {
 }
 }
 
-module.exports = { register, login, logout, verifyPage, verify, resetPasswordRequest, resetPasswordPage, resetPassword }; 
+async function loadUserInfo (req, res) {
+console.log(req.session.userId);
+const user_id = req.session.userId;
+
+return res.status(200).json({ message: 'endpoint working'});
+}
+module.exports = { register, login, logout, verifyPage, verify, resetPasswordRequest, resetPasswordPage, resetPassword, loadUserInfo }; 
