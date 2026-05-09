@@ -258,7 +258,7 @@ function Messages() {
                     </div>
                     <div className="msg-convo-info">
                       <span className="msg-convo-name">
-                        {c.buyer_id === user?.user_id ? "Seller" : "Buyer"} #{otherUserId(c)}
+                        {c.buyer_id === user?.user_id ? (c.seller_username || `Seller #${c.seller_id}`) : (c.buyer_username || `Buyer #${c.buyer_id}`)}
                       </span>
                       <p className="msg-convo-item-label">{c.listing_title}</p>
                       <p className="msg-convo-last">Tap to view messages</p>
@@ -291,7 +291,7 @@ function Messages() {
                   </div>
                   <div className="msg-chat-header-info">
                     <p className="msg-chat-name">
-                      {activeConv.buyer_id === user?.user_id ? "Seller" : "Buyer"} #{otherUserId(activeConv)}
+                      {activeConv.buyer_id === user?.user_id ? (activeConv.seller_username || `Seller #${activeConv.seller_id}`) : (activeConv.buyer_username || `Buyer #${activeConv.buyer_id}`)}
                     </p>
                     <p className="msg-chat-meta">SFSU Student</p>
                   </div>
@@ -403,7 +403,11 @@ function Messages() {
                 </div>
                 <div className="msg-order-row">
                   <span className="msg-order-label">{orderType === "Buying" ? "Seller" : "Buyer"}</span>
-                  <span className="msg-order-value">{activeConv.other_user_name}</span>
+                  <span className="msg-order-value">
+                    {activeConv.buyer_id === user?.user_id
+                      ? (activeConv.seller_username || `Seller #${activeConv.seller_id}`)
+                      : (activeConv.buyer_username  || `Buyer #${activeConv.buyer_id}`)}
+                  </span>
                 </div>
                 <div className="msg-order-row">
                   <span className="msg-order-label">Listing</span>
