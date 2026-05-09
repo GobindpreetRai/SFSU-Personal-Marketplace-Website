@@ -163,19 +163,6 @@ async function login(req,res) {
 
 }
 
-function getMe(req, res) {
-  if (!req.session.userId) {
-    return res.status(401).json({ error: 'Not logged in.' });
-  }
-  return res.status(200).json({
-    user: {
-      user_id:    req.session.userId,
-      username:   req.session.username,
-      sfsu_email: req.session.sfsu_email,
-      check_role: req.session.check_role,
-    }
-  });
-}
 
 function logout(req, res) {
     req.session.destroy((err) => {
@@ -313,9 +300,16 @@ try {
 }
 
 async function loadUserInfo (req, res) {
+
+if (!req.session.userId) {
+  return res.status(401).json({ error: 'Not logged in.' });
+}
+
 console.log(req.session.userId);
 const user_id = req.session.userId;
 
+const [rows] = await userModel.getListings(user_id);
+console.log(rows.length);
 return res.status(200).json({ message: 'endpoint working'});
 }
 module.exports = { register, login, logout, verifyPage, verify, resetPasswordRequest, resetPasswordPage, resetPassword, loadUserInfo }; 

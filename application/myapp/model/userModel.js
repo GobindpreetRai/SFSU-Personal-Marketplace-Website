@@ -79,4 +79,14 @@ async function clearToken(token) {
   );
 }
 
-module.exports = { createUser, duplicateCheck, loginUser, saveVerificationToken, verifyUserToken, markVerified, passwordResetToken, resetPassword, clearToken };
+async function getListings(userId) {
+return pool.query(
+  "SELECT * FROM listings WHERE seller_id = ? ORDER BY created_at DESC",
+  [userId]
+);
+}
+
+module.exports = { 
+  createUser, duplicateCheck, loginUser, saveVerificationToken, verifyUserToken, 
+  markVerified, passwordResetToken, resetPassword, clearToken, getListings
+ };
