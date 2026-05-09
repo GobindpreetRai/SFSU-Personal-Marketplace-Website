@@ -143,17 +143,15 @@ async function login(req,res) {
             req.session.check_role = user.check_role;
             
             req.session.save(() => {
-              res.redirect('/listings');
-            });
-
-            return res.status(200).json({
+              return res.status(200).json({
                 message: 'Login successful.',
                 user: {
-                    user_id: user.user_id,
-                    username: user.username,
-                    sfsu_email: user.sfsu_email,
-                    check_role: user.check_role
+                  user_id:    user.user_id,
+                  username:   user.username,
+                  sfsu_email: user.sfsu_email,
+                  check_role: user.check_role
                 }
+              });
             });
         });
     }
@@ -163,6 +161,20 @@ async function login(req,res) {
         return res.status(500).json({ error: 'Server error. Please try again later.' });
     }
 
+}
+
+function getMe(req, res) {
+  if (!req.session.userId) {
+    return res.status(401).json({ error: 'Not logged in.' });
+  }
+  return res.status(200).json({
+    user: {
+      user_id:    req.session.userId,
+      username:   req.session.username,
+      sfsu_email: req.session.sfsu_email,
+      check_role: req.session.check_role,
+    }
+  });
 }
 
 function logout(req, res) {
@@ -300,4 +312,4 @@ try {
 }
 }
 
-module.exports = { register, login, logout, verifyPage, verify, resetPasswordRequest, resetPasswordPage, resetPassword }; 
+module.exports = { register, login, logout, getMe, verifyPage, verify, resetPasswordRequest, resetPasswordPage, resetPassword }; 
