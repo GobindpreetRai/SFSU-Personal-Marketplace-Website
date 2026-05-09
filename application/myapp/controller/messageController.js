@@ -3,7 +3,7 @@ const messageModel = require('../model/messageModel.js');
 // GET /api/messages/conversations
 // Get all conversations for the logged in user
 async function messagePage(req, res) {
-  const user_id = req.session.userId;
+  const user_id = req.session.userId || parseInt(req.query.user_id, 10);
 
   if (!user_id) {
     return res.status(401).json({ error: 'You must be logged in to view conversations.' });

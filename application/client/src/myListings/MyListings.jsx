@@ -8,13 +8,127 @@ import "./MyListings.css";
 
 const STATUSES = ["Active", "Sold", "Pending"];
 
+
 function StatusBadge({ status }) {
   const cls = status === "Active" ? "active" : status === "Sold" ? "sold" : "pending";
   return <span className={`myl-badge myl-badge--${cls}`}>{status}</span>;
 }
 
-function ChangeStatusModal({ item, onClose, onSave }) {
+/* ── Buyer Search Modal ── */
+function SoldToModal({ item, currentUserId, onClose, onConfirm }) {
+  const [buyers, setBuyers]     = useState([]);
+  const [filter, setFilter]     = useState("");
+  const [selected, setSelected] = useState(null);
+  const [loading, setLoading]   = useState(true);
+  const [saving, setSaving]     = useState(false);
+
+  useEffect(() => {
+    fetch(`/api/messages/conversations?user_id=${currentUserId}`)
+      .then((r) => r.ok ? r.json() : { conversations: [] })
+      .then((data) => {
+        const convos = (data.conversations || []).filter(
+          (c) => Number(c.listing_id) === Number(item.id)
+        );
+        // collect unique buyers (person who is NOT the current seller)
+        const seen = new Set();
+        const uniqueBuyers = [];
+        convos.forEach((c) => {
+          const buyerId   = c.buyer_id;
+          const buyerName = c.buyer_username;
+          if (!seen.has(buyerId)) {
+            seen.add(buyerId);
+            uniqueBuyers.push({ user_id: buyerId, username: buyerName });
+          }
+        });
+        setBuyers(uniqueBuyers);
+      })
+      .catch(() => setBuyers([]))
+      .finally(() => setLoading(false));
+  }, [item.id, isTest]);
+
+  const handleConfirm = async () => {
+    if (!selected || saving) return;
+    setSaving(true);
+    await onConfirm(item, selected);
+    setSaving(false);
+  };
+
+  return (
+    <div className="myl-modal-overlay" onClick={onClose}>
+      <div className="myl-modal myl-soldto-modal" onClick={(e) => e.stopPropagation()}>
+        <div className="myl-modal-header">
+          <h3 className="myl-modal-title">Who bought this?</h3>
+          <button className="myl-modal-close" onClick={onClose}>✕</button>
+        </div>
+        <p className="myl-modal-desc">
+          Select the buyer for <strong>{item.title}</strong> from people who messaged you about it.
+        </p>
+
+        <div className="myl-soldto-search-wrap">
+          {!loading && buyers.length > 0 && (
+            <input
+              className="myl-soldto-input"
+              type="text"
+              placeholder="Filter by username…"
+              value={filter}
+              onChange={(e) => { setFilter(e.target.value); setSelected(null); }}
+              autoFocus
+            />
+          )}
+          {loading ? (
+            <p className="myl-soldto-hint">Loading…</p>
+          ) : buyers.length === 0 ? (
+            <p className="myl-soldto-hint">No one has messaged you about this listing yet.</p>
+          ) : (
+            <ul className="myl-soldto-results">
+              {buyers.filter((u) => u.username.toLowerCase().includes(filter.toLowerCase())).map((u) => (
+                <li
+                  key={u.user_id}
+                  className={`myl-soldto-result ${selected?.user_id === u.user_id ? "myl-soldto-result--selected" : ""}`}
+                  onClick={() => setSelected(u)}
+                >
+                  <div className="myl-soldto-avatar">{u.username[0].toUpperCase()}</div>
+                  <div>
+                    <p className="myl-soldto-name">{u.username}</p>
+                  </div>
+                  {selected?.user_id === u.user_id && <span className="myl-soldto-check">✓</span>}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        {selected && (
+          <div className="myl-soldto-selected-banner">
+            Selling to <strong>{selected.username}</strong>
+          </div>
+        )}
+
+        <div className="myl-modal-actions">
+          <button
+            className="myl-modal-save-btn"
+            onClick={handleConfirm}
+            disabled={!selected || saving}
+          >
+            {saving ? "Saving…" : "Confirm Sale"}
+          </button>
+          <button className="myl-modal-cancel-btn" onClick={onClose}>Cancel</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ── Change Status Modal ── */
+function ChangeStatusModal({ item, onClose, onSave, onSoldSelected }) {
   const [selected, setSelected] = useState(item.status);
+  const handleSave = () => {
+    if (selected === "Sold") {
+      onSoldSelected(item);
+    } else {
+      onSave(item.id, selected);
+    }
+  };
   return (
     <div className="myl-modal-overlay" onClick={onClose}>
       <div className="myl-modal" onClick={(e) => e.stopPropagation()}>
@@ -38,7 +152,7 @@ function ChangeStatusModal({ item, onClose, onSave }) {
           ))}
         </div>
         <div className="myl-modal-actions">
-          <button className="myl-modal-save-btn" onClick={() => onSave(item.id, selected)}>Save</button>
+          <button className="myl-modal-save-btn" onClick={handleSave}>Save</button>
           <button className="myl-modal-cancel-btn" onClick={onClose}>Cancel</button>
         </div>
       </div>
@@ -96,10 +210,13 @@ function ItemMenu({ item, openId, setOpenId, onChangeStatus, navigate }) {
 
 function MyListings() {
   const navigate = useNavigate();
-  const [listings, setListings]     = useState([]);
-  const [loading, setLoading]       = useState(true);
-  const [openMenu, setOpenMenu]     = useState(null);
+  const [listings, setListings]         = useState([]);
+  const [loading, setLoading]           = useState(true);
+  const [openMenu, setOpenMenu]         = useState(null);
   const [statusTarget, setStatusTarget] = useState(null);
+  const [soldTarget, setSoldTarget]     = useState(null);
+
+  const currentUser = getUser();
 
   useEffect(() => {
     if (!isLoggedIn()) { goToLogin(navigate, "/my-listings"); return; }
@@ -140,6 +257,7 @@ function MyListings() {
     fetchMyListings();
   }, [navigate]);
 
+  /* Plain status change (non-Sold) */
   const handleSaveStatus = async (id, newStatus) => {
     try {
       await fetch(`/api/listings/${id}/status`, {
@@ -147,9 +265,28 @@ function MyListings() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status: newStatus }),
       });
-    } catch { /* optimistic update still applies */ }
+    } catch { /* optimistic */ }
     setListings((prev) => prev.map((l) => l.id === id ? { ...l, status: newStatus } : l));
     setStatusTarget(null);
+  };
+
+  /* Seller picked "Sold" → open buyer search */
+  const handleSoldSelected = (item) => {
+    setStatusTarget(null);
+    setSoldTarget(item);
+  };
+
+  /* Buyer confirmed → mark sold */
+  const handleConfirmSale = async (item, buyer) => {
+    try {
+      await fetch(`/api/listings/${item.id}/status`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: "Sold" }),
+      });
+    } catch { /* optimistic */ }
+    setListings((prev) => prev.map((l) => l.id === item.id ? { ...l, status: "Sold" } : l));
+    setSoldTarget(null);
   };
 
   const active = listings.filter((l) => l.status === "Active").length;
@@ -163,6 +300,16 @@ function MyListings() {
           item={statusTarget}
           onClose={() => setStatusTarget(null)}
           onSave={handleSaveStatus}
+          onSoldSelected={handleSoldSelected}
+        />
+      )}
+
+      {soldTarget && (
+        <SoldToModal
+          item={soldTarget}
+          currentUserId={currentUser?.user_id}
+          onClose={() => setSoldTarget(null)}
+          onConfirm={handleConfirmSale}
         />
       )}
 

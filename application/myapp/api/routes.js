@@ -16,6 +16,10 @@ router.post('/logout', userController.logout);
 router.get('/verify', userController.verifyPage);
 router.post('/verify', userController.verify);
 
+router.get('/users/me', userController.getMe);
+
+router.get('/users/me', userController.getMe);
+
 router.post('/forgot-password',userController.resetPasswordRequest); 
 router.get('/resetPasswordPage',userController.resetPasswordPage); 
 router.post('/resetPassword',userController.resetPassword);

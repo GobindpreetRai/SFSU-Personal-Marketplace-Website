@@ -3,10 +3,13 @@ const pool = require('../database/database.js');
 // Get all conversations for a user
 async function getConversations(user_id) {
   return pool.query(
-    `SELECT conversations.convo_id, conversations.buyer_id, conversations.seller_id, 
-    conversations.listing_id, conversations.created_at, listings.title AS listing_title
+    `SELECT conversations.convo_id, conversations.buyer_id, conversations.seller_id,
+      conversations.listing_id, conversations.created_at, listings.title AS listing_title,
+      u_buyer.username AS buyer_username, u_seller.username AS seller_username
     FROM conversations
     JOIN listings ON conversations.listing_id = listings.listing_id
+    JOIN users u_buyer  ON conversations.buyer_id  = u_buyer.user_id
+    JOIN users u_seller ON conversations.seller_id = u_seller.user_id
     WHERE conversations.buyer_id = ? OR conversations.seller_id = ?
     ORDER BY conversations.created_at DESC`,
     [user_id, user_id]
