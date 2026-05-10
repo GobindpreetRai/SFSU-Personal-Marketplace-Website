@@ -748,3 +748,39 @@
   .msg-sidebar { height: 200px; }
   .msg-chat    { height: 360px; }
 }
+
+/* ── Report User ── */
+.msg-report-user-btn {
+  all: unset;
+  cursor: pointer;
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  text-align: center;
+  padding: 0.6rem 1rem;
+  border: 1.5px solid #fca5a5;
+  border-radius: 10px;
+  color: #dc2626;
+  font-size: 0.85rem;
+  font-weight: 600;
+  background: #fff5f5;
+  transition: background 0.15s, border-color 0.15s;
+}
+.msg-report-user-btn:hover { background: #fee2e2; border-color: #f87171; }
+
+.msg-report-modal { max-width: 460px; padding: 1.5rem; }
+.msg-report-fields { display: flex; flex-direction: column; gap: 0.6rem; margin: 1rem 0; }
+.msg-report-label { font-size: 0.82rem; font-weight: 600; color: #555; }
+.msg-report-input { width: 100%; padding: 0.5rem 0.75rem; border: 1px solid #d1d5db; border-radius: 8px; font-size: 0.9rem; box-sizing: border-box; outline: none; font-family: inherit; }
+.msg-report-input:focus { border-color: #4f46e5; box-shadow: 0 0 0 3px rgba(79,70,229,.1); }
+.msg-report-textarea { resize: none; }
+.msg-report-char { font-size: 0.75rem; color: #9ca3af; text-align: right; }
+.msg-report-error { font-size: 0.83rem; color: #dc2626; background: #fef2f2; padding: 0.4rem 0.75rem; border-radius: 6px; margin-bottom: 0.5rem; }
+.msg-report-actions { display: flex; gap: 0.75rem; margin-top: 0.5rem; }
+.msg-report-submit-btn { all: unset; cursor: pointer; flex: 1; text-align: center; background: #dc2626; color: #fff; font-weight: 700; font-size: 0.9rem; padding: 0.65rem 1rem; border-radius: 9px; transition: background 0.2s; }
+.msg-report-submit-btn:hover { background: #b91c1c; }
+.msg-report-cancel-btn { all: unset; cursor: pointer; flex: 1; text-align: center; background: #f3f3f8; color: #555; font-weight: 700; font-size: 0.9rem; padding: 0.65rem 1rem; border-radius: 9px; transition: background 0.2s; }
+.msg-report-cancel-btn:hover { background: #e8e8f0; }
+.msg-report-success { display: flex; flex-direction: column; align-items: center; gap: 0.75rem; padding: 1rem 0; text-align: center; }
+.msg-report-success-title { font-size: 1.1rem; font-weight: 700; color: #111; margin: 0; }
+.msg-report-success-sub { font-size: 0.88rem; color: #6b7280; margin: 0; }

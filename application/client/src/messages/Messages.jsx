@@ -22,6 +22,84 @@ function formatTime(ts) {
   return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
 
+const REPORT_TYPES = ["Suspicious behavior","Scam or fraud","Inappropriate messages","Harassment","Fake profile","Other"];
+
+function ReportUserModal({ reportedUserId, reportedUsername, onClose }) {
+  const [issueType, setIssueType]     = useState("");
+  const [description, setDescription] = useState("");
+  const [loading, setLoading]         = useState(false);
+  const [submitted, setSubmitted]     = useState(false);
+  const [error, setError]             = useState("");
+  const currentUser = getUser();
+
+  const handleSubmit = async () => {
+    setError("");
+    if (!issueType) { setError("Please select a reason."); return; }
+    if (!description.trim()) { setError("Please describe the issue."); return; }
+    setLoading(true);
+    try {
+      await fetch("/api/report-issue", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          reporter_user_id:  currentUser?.user_id,
+          reported_user_id:  reportedUserId,
+          report_type:       "USER",
+          reason_category:   issueType,
+          description:       description.trim(),
+        }),
+      });
+      setSubmitted(true);
+    } catch {
+      setError("Could not submit report. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="msg-modal-overlay" onClick={onClose}>
+      <div className="msg-modal msg-report-modal" onClick={(e) => e.stopPropagation()}>
+        {submitted ? (
+          <div className="msg-report-success">
+            <div style={{ fontSize: "2.5rem" }}>✅</div>
+            <p className="msg-report-success-title">Report Submitted</p>
+            <p className="msg-report-success-sub">Our admin team will review your report within 1–2 business days.</p>
+            <button className="msg-report-submit-btn" onClick={onClose}>Close</button>
+          </div>
+        ) : (
+          <>
+            <h2 className="msg-modal-title">🚩 Report User</h2>
+            <p className="msg-modal-intro">Reporting <strong>{reportedUsername}</strong> — this will be reviewed by our admin team.</p>
+            {error && <p className="msg-report-error">{error}</p>}
+            <div className="msg-report-fields">
+              <label className="msg-report-label">Reason</label>
+              <select className="msg-report-input" value={issueType} onChange={(e) => setIssueType(e.target.value)}>
+                <option value="">Select a reason…</option>
+                {REPORT_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
+              </select>
+              <label className="msg-report-label">Description</label>
+              <textarea
+                className="msg-report-input msg-report-textarea"
+                rows={4}
+                placeholder="Describe the issue in detail…"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                maxLength={2000}
+              />
+              <span className="msg-report-char">{description.length}/2000</span>
+            </div>
+            <div className="msg-report-actions">
+              <button className="msg-report-submit-btn" onClick={handleSubmit} disabled={loading}>{loading ? "Submitting…" : "Submit Report"}</button>
+              <button className="msg-report-cancel-btn" onClick={onClose}>Cancel</button>
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function LearnMoreModal({ onClose }) {
   return (
     <div className="msg-modal-overlay" onClick={onClose}>
@@ -94,6 +172,7 @@ function Messages() {
   const [sending, setSending]             = useState(false);
   const [showLearnMore, setShowLearnMore]   = useState(false);
   const [showSafetyTips, setShowSafetyTips] = useState(false);
+  const [showReport, setShowReport]         = useState(false);
 
   useEffect(() => {
     if (!isLoggedIn()) { goToLogin(navigate, "/messages"); return; }
@@ -198,6 +277,13 @@ function Messages() {
       <Navbar />
       {showLearnMore  && <LearnMoreModal  onClose={() => setShowLearnMore(false)} />}
       {showSafetyTips && <SafetyTipsModal onClose={() => setShowSafetyTips(false)} />}
+      {showReport && activeConv && (
+        <ReportUserModal
+          reportedUserId={otherUserId(activeConv)}
+          reportedUsername={activeConv.buyer_id === user?.user_id ? (activeConv.seller_username || `Seller #${activeConv.seller_id}`) : (activeConv.buyer_username || `Buyer #${activeConv.buyer_id}`)}
+          onClose={() => setShowReport(false)}
+        />
+      )}
 
       <div className="msg-body">
 
@@ -429,6 +515,13 @@ function Messages() {
                 View all safety tips →
               </button>
             </div>
+
+            {/* Report user */}
+            {activeConv && (
+              <button className="msg-report-user-btn" onClick={() => setShowReport(true)}>
+                🚩 Report this user
+              </button>
+            )}
 
           </aside>
         </div>
