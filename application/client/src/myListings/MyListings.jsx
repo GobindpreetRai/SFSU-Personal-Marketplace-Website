@@ -14,6 +14,129 @@ function StatusBadge({ status }) {
   return <span className={`myl-badge myl-badge--${cls}`}>{status}</span>;
 }
 
+/* ── Edit Listing Modal ── */
+function EditListingModal({ item, onClose, onSaved }) {
+  const [form, setForm]       = useState({ title: item.title, description: "", price: item.price, condition: item.condition, tags: item.category });
+  const [photos, setPhotos]   = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving]   = useState(false);
+  const [error, setError]     = useState("");
+
+  useEffect(() => {
+    // Fetch full listing details
+    fetch(`/api/listings/${item.id}`)
+      .then((r) => r.ok ? r.json() : null)
+      .then((data) => {
+        if (data?.listing) {
+          setForm({
+            title:       data.listing.title       || item.title,
+            description: data.listing.description || "",
+            price:       data.listing.price       || item.price,
+            condition:   data.listing.condition   || item.condition,
+            tags:        data.listing.tags        || item.category,
+          });
+        }
+      })
+      .catch(() => {});
+
+    // Fetch photos
+    fetch(`/api/photos/${item.id}`)
+      .then((r) => r.ok ? r.json() : { photos: [] })
+      .then((data) => setPhotos(data.photos || []))
+      .catch(() => setPhotos([]))
+      .finally(() => setLoading(false));
+  }, [item.id]);
+
+  const handleDeletePhoto = async (photo) => {
+    try {
+      const res = await fetch(`/api/photos/${photo.photo_id}`, { method: "DELETE" });
+      if (!res.ok) throw new Error();
+      setPhotos((prev) => prev.filter((p) => p.photo_id !== photo.photo_id));
+    } catch {
+      setError("Failed to delete photo.");
+    }
+  };
+
+  const handleSave = async () => {
+    setSaving(true);
+    setError("");
+    try {
+      const res = await fetch(`/api/listings/${item.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
+      if (!res.ok) throw new Error();
+      onSaved(item.id, form);
+      onClose();
+    } catch {
+      setError("Could not save changes — backend update endpoint not ready yet.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="myl-modal-overlay" onClick={onClose}>
+      <div className="myl-modal myl-edit-modal" onClick={(e) => e.stopPropagation()}>
+        <div className="myl-modal-header">
+          <h3 className="myl-modal-title">Edit Listing</h3>
+          <button className="myl-modal-close" onClick={onClose}>✕</button>
+        </div>
+
+        {error && <p className="myl-edit-error">{error}</p>}
+
+        <div className="myl-edit-fields">
+          <label className="myl-edit-label">Title</label>
+          <input className="myl-edit-input" value={form.title} onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))} />
+
+          <label className="myl-edit-label">Description</label>
+          <textarea className="myl-edit-textarea" value={form.description} onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))} rows={3} />
+
+          <div className="myl-edit-row">
+            <div>
+              <label className="myl-edit-label">Price ($)</label>
+              <input className="myl-edit-input" type="number" min="0" step="0.01" value={form.price} onChange={(e) => setForm((f) => ({ ...f, price: e.target.value }))} />
+            </div>
+            <div>
+              <label className="myl-edit-label">Condition</label>
+              <select className="myl-edit-input" value={form.condition} onChange={(e) => setForm((f) => ({ ...f, condition: e.target.value }))}>
+                {["New", "Like New", "Good", "Fair", "Poor"].map((c) => <option key={c}>{c}</option>)}
+              </select>
+            </div>
+          </div>
+
+          <label className="myl-edit-label">Category / Tags</label>
+          <input className="myl-edit-input" value={form.tags} onChange={(e) => setForm((f) => ({ ...f, tags: e.target.value }))} />
+        </div>
+
+        <div className="myl-edit-photos-section">
+          <p className="myl-edit-label">Photos</p>
+          {loading ? (
+            <p className="myl-soldto-hint">Loading photos…</p>
+          ) : photos.length === 0 ? (
+            <p className="myl-soldto-hint">No photos uploaded.</p>
+          ) : (
+            <div className="myl-edit-photos-grid">
+              {photos.map((p) => (
+                <div key={p.photo_id} className="myl-edit-photo-wrap">
+                  <img src={`/${p.image_file_path}`} alt="" className="myl-edit-photo-thumb" />
+                  <button className="myl-edit-photo-delete" onClick={() => handleDeletePhoto(p)} title="Delete photo">✕</button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="myl-modal-actions">
+          <button className="myl-modal-save-btn" onClick={handleSave} disabled={saving}>{saving ? "Saving…" : "Save Changes"}</button>
+          <button className="myl-modal-cancel-btn" onClick={onClose}>Cancel</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /* ── Buyer Search Modal ── */
 function SoldToModal({ item, currentUserId, onClose, onConfirm }) {
   const [buyers, setBuyers]     = useState([]);
@@ -161,7 +284,7 @@ function ChangeStatusModal({ item, onClose, onSave, onSoldSelected }) {
   );
 }
 
-function ItemMenu({ item, openId, setOpenId, onChangeStatus, navigate }) {
+function ItemMenu({ item, openId, setOpenId, onChangeStatus, onEdit, navigate }) {
   const btnRef = useRef(null);
   const [dropPos, setDropPos] = useState({ top: 0, right: 0 });
 
@@ -192,6 +315,12 @@ function ItemMenu({ item, openId, setOpenId, onChangeStatus, navigate }) {
         <div data-myl-dropdown className="myl-dropdown" style={{ top: dropPos.top, right: dropPos.right }}>
           <button
             className="myl-drop-item"
+            onClick={() => { setOpenId(null); onEdit(item); }}
+          >
+            ✏️ Edit Listing
+          </button>
+          <button
+            className="myl-drop-item"
             onClick={() => { setOpenId(null); onChangeStatus(item); }}
           >
             🔄 Change Status
@@ -216,6 +345,7 @@ function MyListings() {
   const [openMenu, setOpenMenu]         = useState(null);
   const [statusTarget, setStatusTarget] = useState(null);
   const [soldTarget, setSoldTarget]     = useState(null);
+  const [editTarget, setEditTarget]     = useState(null);
 
   const currentUser = getUser();
 
@@ -257,6 +387,18 @@ function MyListings() {
     fetchMyListings();
   }, [navigate]);
 
+  /* Edit listing saved */
+  const handleEditSaved = (id, updatedFields) => {
+    setListings((prev) => prev.map((l) => l.id === id ? {
+      ...l,
+      title:     updatedFields.title     || l.title,
+      category:  updatedFields.tags      || l.category,
+      price:     Number(updatedFields.price) || l.price,
+      condition: updatedFields.condition || l.condition,
+    } : l));
+    setEditTarget(null);
+  };
+
   /* Plain status change (non-Sold) */
   const handleSaveStatus = async (id, newStatus) => {
     try {
@@ -294,6 +436,14 @@ function MyListings() {
   return (
     <div className="myl-page">
       <Navbar />
+
+      {editTarget && (
+        <EditListingModal
+          item={editTarget}
+          onClose={() => setEditTarget(null)}
+          onSaved={handleEditSaved}
+        />
+      )}
 
       {statusTarget && (
         <ChangeStatusModal
@@ -367,6 +517,7 @@ function MyListings() {
                       openId={openMenu}
                       setOpenId={setOpenMenu}
                       onChangeStatus={setStatusTarget}
+                      onEdit={setEditTarget}
                       navigate={navigate}
                     />
                   </td>

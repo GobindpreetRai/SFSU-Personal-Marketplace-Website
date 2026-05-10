@@ -353,21 +353,23 @@ function MyAccount() {
   };
 
   const handleSave = async () => {
-    const updated = {
-      ...user,
-      username:   editName.trim()  || user?.username,
-      sfsu_email: editEmail.trim() || user?.sfsu_email,
-    };
-    // PUT /api/users/me — ready for backend
+    const newUsername  = editName.trim()  || user?.username;
+    const newEmail     = editEmail.trim() || user?.sfsu_email;
     try {
-      await fetch("/api/users/me", {
+      const res = await fetch("/api/users/me", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ user_id: user.user_id, username: updated.username }),
+        body: JSON.stringify({ username: newUsername, sfsu_email: newEmail }),
       });
-    } catch { /* backend not ready */ }
-    setUser(updated);
-    setLocalUser(updated);
+      const data = await res.json();
+      const merged = { ...user, username: data.user?.username ?? newUsername, sfsu_email: data.user?.sfsu_email ?? newEmail };
+      setUser(merged);
+      setLocalUser(merged);
+    } catch {
+      const merged = { ...user, username: newUsername, sfsu_email: newEmail };
+      setUser(merged);
+      setLocalUser(merged);
+    }
     setShowModal(false);
     setSaved(true);
     setTimeout(() => setSaved(false), 2500);

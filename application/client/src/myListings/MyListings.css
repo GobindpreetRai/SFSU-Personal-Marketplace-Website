@@ -386,3 +386,24 @@
   .myl-table th:nth-child(6),
   .myl-table td:nth-child(6) { display: none; }
 }
+
+/* ── Edit Listing Modal ── */
+.myl-edit-modal { max-width: 560px; width: 100%; max-height: 90vh; overflow-y: auto; }
+
+.myl-edit-fields { display: flex; flex-direction: column; gap: 0.6rem; margin-bottom: 1.25rem; }
+.myl-edit-label { font-size: 0.82rem; font-weight: 600; color: #555; margin-bottom: 0.15rem; display: block; }
+.myl-edit-input,
+.myl-edit-textarea { width: 100%; padding: 0.55rem 0.75rem; border: 1px solid #d1d5db; border-radius: 8px; font-size: 0.92rem; box-sizing: border-box; outline: none; }
+.myl-edit-input:focus,
+.myl-edit-textarea:focus { border-color: #4f46e5; box-shadow: 0 0 0 3px rgba(79,70,229,.12); }
+.myl-edit-textarea { resize: vertical; }
+.myl-edit-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+
+.myl-edit-error { color: #dc2626; font-size: 0.85rem; margin-bottom: 0.75rem; padding: 0.5rem 0.75rem; background: #fef2f2; border-radius: 6px; }
+
+.myl-edit-photos-section { margin-bottom: 1.25rem; }
+.myl-edit-photos-grid { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.5rem; }
+.myl-edit-photo-wrap { position: relative; width: 90px; height: 90px; border-radius: 8px; overflow: hidden; border: 1px solid #e5e7eb; }
+.myl-edit-photo-thumb { width: 100%; height: 100%; object-fit: cover; }
+.myl-edit-photo-delete { position: absolute; top: 3px; right: 3px; background: rgba(0,0,0,.55); color: #fff; border: none; border-radius: 50%; width: 22px; height: 22px; cursor: pointer; font-size: 0.75rem; display: flex; align-items: center; justify-content: center; }
+.myl-edit-photo-delete:hover { background: #dc2626; }
