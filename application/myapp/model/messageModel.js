@@ -62,4 +62,22 @@ async function findConversation(user1_id, user2_id, listing_id) {
   );
 }
 
-module.exports = { getConversations, getMessagesByConvoId, createMessage, createConversation, findConversation };
+// Delete all messages tied to a listing (via its conversations)
+async function deleteMessagesByListingId(listing_id) {
+  return pool.query(
+    `DELETE messages FROM messages
+     JOIN conversations ON messages.convo_id = conversations.convo_id
+     WHERE conversations.listing_id = ?`,
+    [listing_id]
+  );
+}
+
+// Delete all conversations tied to a listing
+async function deleteConversationsByListingId(listing_id) {
+  return pool.query(
+    `DELETE FROM conversations WHERE listing_id = ?`,
+    [listing_id]
+  );
+}
+
+module.exports = { getConversations, getMessagesByConvoId, createMessage, createConversation, findConversation, deleteConversationsByListingId, deleteMessagesByListingId };

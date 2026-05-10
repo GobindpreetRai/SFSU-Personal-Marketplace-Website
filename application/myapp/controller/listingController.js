@@ -1,4 +1,8 @@
+const fs           = require('fs');
+const path         = require('path');
 const listingModel = require('../model/listingModel.js');
+const photoModel   = require('../model/photoModel');
+const messageModel = require('../model/messageModel.js');
 
 async function viewListing(req, res){
     try {
@@ -104,7 +108,7 @@ async function updateStatus(req, res) {
 
 async function deleteListing(req, res) {
   const listingId = parseInt(req.params.id, 10);
-  const userId    = req.session.userId;
+  const userId    = 26; //req.session.userId;
 
   if (!userId) {
     return res.status(401).json({ error: 'You must be logged in to delete a listing.' });
@@ -125,6 +129,23 @@ async function deleteListing(req, res) {
       return res.status(403).json({ error: 'You do not have permission to delete this listing.' });
     }
 
+    // 1. Delete all messages in conversations tied to this listing
+    await messageModel.deleteMessagesByListingId(listingId);
+
+    // 2. Delete all conversations tied to this listing
+    await messageModel.deleteConversationsByListingId(listingId);
+
+    // Delete each photo file from disk and its database record
+    const photos = await photoModel.getPhotosByListing(listingId);
+    for (const photo of photos) {
+      const filePath = path.join(__dirname, '..', 'views', 'uploads', photo.filename);
+      fs.unlink(filePath, (err) => {
+        if (err) console.error(`[deleteListing] could not delete file ${photo.filename}:`, err);
+      });
+      await photoModel.deletePhoto(photo.photo_id);
+    }
+
+    // Delete the listing
     await listingModel.deleteById(listingId);
     return res.status(200).json({ message: 'Listing deleted successfully.', listing_id: listingId });
 
@@ -134,4 +155,14 @@ async function deleteListing(req, res) {
   }
 }
 
-module.exports = { viewListing, search, idSearch, createListing, updateStatus, deleteListing }
+async function updateListing(req, res) {
+  const {user_id, listing_id, title, category, condition, price, description} = req.body; 
+  return res.status(200).json({
+    message: 'OK'
+  });
+
+}
+
+module.exports = { 
+  viewListing, search, idSearch, createListing, updateStatus, 
+  deleteListing, updateListing }

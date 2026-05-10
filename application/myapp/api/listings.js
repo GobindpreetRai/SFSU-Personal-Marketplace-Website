@@ -13,11 +13,11 @@ router.get("/search", listingController.search);
 router.get('/:id',listingController.idSearch);
 
 router.patch('/:id/status', listingController.updateStatus);
-// router.delete('/:id',listingController.deleteByID);//NEW
+router.delete('/:id',listingController.deleteListing);//NEW
 
 //posting new listing
 router.post('/', listingController.createListing);
 
-// router.patch('/listing', listing);
+router.patch('/:id', listingController.updateListing);
 
 module.exports = router;
