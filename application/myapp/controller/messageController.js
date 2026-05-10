@@ -5,6 +5,10 @@ const messageModel = require('../model/messageModel.js');
 async function messagePage(req, res) {
   const user_id = req.session.userId || parseInt(req.query.user_id, 10);
 
+  if (!req.session || !req.session.userId) {
+    return res.status(401).json({ error: 'Session expired. Please log in again.' });
+}
+
   if (!user_id) {
     return res.status(401).json({ error: 'You must be logged in to view conversations.' });
   }
@@ -29,6 +33,10 @@ async function messagePage(req, res) {
 async function convoId(req, res) {
   const conversation_id = parseInt(req.params.conversation_id, 10);
   const user_id = req.session.userId;
+
+  if (!req.session || !req.session.userId) {
+    return res.status(401).json({ error: 'Session expired. Please log in again.' });
+}
 
   if (!user_id) {
     return res.status(401).json({ error: 'You must be logged in to view messages.' });
@@ -58,6 +66,10 @@ async function convoId(req, res) {
 async function msg(req, res) {
   const { seller_id, listing_id, message_content } = req.body;
   const author_id = req.session.userId;
+
+  if (!req.session || !req.session.userId) {
+    return res.status(401).json({ error: 'Session expired. Please log in again.' });
+}
 
   if (!author_id) {
     return res.status(401).json({ error: 'You must be logged in to send a message.' });

@@ -307,11 +307,12 @@ try {
   console.error('[resetPassword]', err);
   return res.status(500).json({ error: 'Server error. Please try again later.' });
 }
+
 }
 
 async function loadUserInfo (req, res) {
 
-if (!req.session.userId) {
+if (!req.session || !req.session.userId) {
   return res.status(401).json({ error: 'Not logged in.' });
 }
 
@@ -328,15 +329,19 @@ return res.status(200).json({
 }
 
 async function updateInfo (req, res) {
+
   const {username, sfsu_email} = req.body;
+  if (!req.session || !req.session.userId) {
+    return res.status(401).json({ error: 'Session expired. Please log in again.' });
+}
   if (req.session.username == username && req.session.sfsu_email == sfsu_email.toLowerCase()) {
     return res.status(400).json({
       message: 'No changes made'
     });
   }
-  // emailCheck(sfsu_email);
+  emailCheck(sfsu_email);
   
-  //await userModel.updateUserInfo(username,sfsu_email,req.session.userId);
+  await userModel.updateUserInfo(username,sfsu_email,req.session.userId);
   return res.status(200).json({
     message: 'Changes saved'
   });

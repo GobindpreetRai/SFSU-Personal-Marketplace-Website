@@ -6,6 +6,10 @@ const photoModel = require('../model/photoModel');
 async function uploadPhoto  (req, res) {
   const { seller_id, listing_id } = req.body;
 
+  if (!req.session || !req.session.userId) {
+    return res.status(401).json({ error: 'Session expired. Please log in again.' });
+}
+
   // Check a file was actually uploaded
   if (!req.file) {
     return res.status(400).json({ error: 'No file uploaded.' });
@@ -40,6 +44,10 @@ async function uploadPhoto  (req, res) {
 async function getPhotosByListing (req, res) {
   const listingId = parseInt(req.params.listing_id, 10);
 
+  if (!req.session || !req.session.userId) {
+    return res.status(401).json({ error: 'Session expired. Please log in again.' });
+}
+
   if (isNaN(listingId)) {
     return res.status(400).json({ error: 'Invalid listing ID.' });
   }
@@ -65,6 +73,9 @@ async function getPhotosByListing (req, res) {
 async function deletePhoto (req, res) {
   const photoId = parseInt(req.params.photo_id, 10);
   const userId  = 26;//req.session.userId;
+  if (!req.session || !req.session.userId) {
+    return res.status(401).json({ error: 'Session expired. Please log in again.' });
+}
 
   if (!userId) {
     return res.status(401).json({ error: 'You must be logged in to delete a photo.' });
@@ -100,6 +111,7 @@ async function deletePhoto (req, res) {
   } catch (err) {
     console.error('[deletePhoto]', err);
     return res.status(500).json({ error: 'Server error. Please try again later.' });
+    
   }
 };
 

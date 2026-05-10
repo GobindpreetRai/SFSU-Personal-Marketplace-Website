@@ -43,6 +43,10 @@ async function search(req, res) {
 async function idSearch(req, res){
     const listingId = parseInt(req.params.id, 10);
 
+    if (!req.session || !req.session.userId) {
+    return res.status(401).json({ error: 'Session expired. Please log in again.' });
+}
+
     //If listing ID is null, error message
     if (isNaN(listingId)) {
         return res.status(400).json({ error: 'Invalid listing ID.' });
@@ -65,6 +69,10 @@ async function createListing(req, res) {
   //Has issues when the "status" in model function is set to "Pending"
   //http://54.177.182.16:3000/listings/696977 is a valid item, but does not show up in display all items
   const { seller_id, title, description, tags, price, condition } = req.body;
+
+  if (!req.session || !req.session.userId) {
+    return res.status(401).json({ error: 'Session expired. Please log in again.' });
+}
 
   if (!seller_id || !title || !description || price === undefined || price === null || price === "" || !condition) {
     return res.status(400).json({ error: 'seller_id, title, description, price, and condition are required.' });
@@ -94,6 +102,10 @@ async function updateStatus(req, res) {
   const { status } = req.body;
   const allowed = ['Active', 'Sold', 'Pending'];
 
+  if (!req.session || !req.session.userId) {
+    return res.status(401).json({ error: 'Session expired. Please log in again.' });
+}
+
   if (isNaN(listingId)) return res.status(400).json({ error: 'Invalid listing ID.' });
   if (!allowed.includes(status)) return res.status(400).json({ error: 'Invalid status.' });
 
@@ -108,7 +120,11 @@ async function updateStatus(req, res) {
 
 async function deleteListing(req, res) {
   const listingId = parseInt(req.params.id, 10);
-  const userId    = 26; //req.session.userId;
+  const userId    = req.session.userId;
+
+  if (!req.session || !req.session.userId) {
+    return res.status(401).json({ error: 'Session expired. Please log in again.' });
+}
 
   if (!userId) {
     return res.status(401).json({ error: 'You must be logged in to delete a listing.' });
@@ -156,7 +172,13 @@ async function deleteListing(req, res) {
 }
 
 async function updateListing(req, res) {
-  const {user_id, listing_id, title, category, condition, price, description} = req.body; 
+  const {seller_id, listing_id, title, category, condition, price, description} = req.body; 
+
+  if (!req.session || !req.session.userId) {
+    return res.status(401).json({ error: 'Session expired. Please log in again.' });
+}
+
+  await listingModel.update
   return res.status(200).json({
     message: 'OK'
   });
