@@ -102,4 +102,36 @@ async function updateStatus(req, res) {
   }
 }
 
-    module.exports = {viewListing, search, idSearch, createListing, updateStatus}
+async function deleteListing(req, res) {
+  const listingId = parseInt(req.params.id, 10);
+  const userId    = req.session.userId;
+
+  if (!userId) {
+    return res.status(401).json({ error: 'You must be logged in to delete a listing.' });
+  }
+
+  if (isNaN(listingId)) {
+    return res.status(400).json({ error: 'Invalid listing ID.' });
+  }
+
+  try {
+    // Make sure the listing exists and belongs to this seller
+    const [rows] = await listingModel.idQuery(listingId);
+    if (rows.length === 0) {
+      return res.status(404).json({ error: 'Listing not found.' });
+    }
+
+    if (rows[0].seller_id !== userId) {
+      return res.status(403).json({ error: 'You do not have permission to delete this listing.' });
+    }
+
+    await listingModel.deleteById(listingId);
+    return res.status(200).json({ message: 'Listing deleted successfully.', listing_id: listingId });
+
+  } catch (err) {
+    console.error('[deleteListing]', err);
+    return res.status(500).json({ error: 'Server error. Please try again later.' });
+  }
+}
+
+module.exports = { viewListing, search, idSearch, createListing, updateStatus, deleteListing }

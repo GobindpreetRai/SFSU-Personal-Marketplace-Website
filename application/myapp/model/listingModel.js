@@ -53,11 +53,19 @@ async function updateStatus(listingId, status) {
     );
 }
 
+async function deleteById(listingId) {
+    return pool.query(
+        `DELETE FROM listings WHERE listing_id = ?`,
+        [listingId]
+    );
+}
+
 module.exports = {
     getListing,
     filterQuery,
     filterTag,
     idQuery,
     createListing,
-    updateStatus
+    updateStatus,
+    deleteById
 }
