@@ -86,7 +86,20 @@ return pool.query(
 );
 }
 
+async function getConvos(userId) {
+  return pool.query(
+    "SELECT * FROM conversations WHERE buyer_id = ? OR seller_id = ? ORDER BY created_at DESC",
+    [userId,userId]
+  );
+}
+
+async function updateUserInfo(username, email,userId) {
+  "UPDATE users SET username = ? sfsu_email = ? WHERE user_id = ?",
+  [username,email,userId]
+}
+
 module.exports = { 
   createUser, duplicateCheck, loginUser, saveVerificationToken, verifyUserToken, 
-  markVerified, passwordResetToken, resetPassword, clearToken, getListings
+  markVerified, passwordResetToken, resetPassword, clearToken, getListings,
+  getConvos, updateUserInfo
  };

@@ -10,7 +10,7 @@ const transporter = nodemailer.createTransport({
     pass: process.env.EMAIL_PASS
   }
 });
-
+//Helper Functions
 function hashPassword(plaintext) {
     const salt = crypto.randomBytes(16).toString('hex');
     const hash = crypto.scryptSync(plaintext, salt, 64).toString('hex');
@@ -22,6 +22,15 @@ function verifyPassword(plaintext, storedHash, storedSalt){
     return hash === storedHash;
 }
 
+function emailCheck(email) {
+  //If email does not end in "@sfsu.edu" exactly, reject register request
+  const SFSU_EMAILRE = /^[a-zA-Z0-9.%+-]+@sfsu.edu$/i;
+  if (!SFSU_EMAILRE.test(email)) {
+      return res.status(400).json({ error: "Only SFSU email addresses (@sfsu.edu) are allowed." });
+  }
+}
+
+//App Functions
 async function register(req, res) {
   const { username, password, sfsu_email } = req.body;
 
@@ -40,11 +49,12 @@ async function register(req, res) {
            return res.status(400).json({ error: 'Password length too long' });
       }
 
-      //If email does not end in "@sfsu.edu" exactly, reject register request
-      const SFSU_EMAILRE = /^[a-zA-Z0-9.%+-]+@sfsu.edu$/i;
-      if (!SFSU_EMAILRE.test(sfsu_email)) {
-          return res.status(400).json({ error: "Only SFSU email addresses (@sfsu.edu) are allowed." });
-      }
+      // //If email does not end in "@sfsu.edu" exactly, reject register request
+      // const SFSU_EMAILRE = /^[a-zA-Z0-9.%+-]+@sfsu.edu$/i;
+      // if (!SFSU_EMAILRE.test(sfsu_email)) {
+      //     return res.status(400).json({ error: "Only SFSU email addresses (@sfsu.edu) are allowed." });
+      // }
+      emailCheck(sfsu_email);
 
       //Checking for duplicate usernames and emails
       const [rows] = await userModel.duplicateCheck(username,sfsu_email);
@@ -305,11 +315,33 @@ if (!req.session.userId) {
   return res.status(401).json({ error: 'Not logged in.' });
 }
 
-console.log(req.session.userId);
 const user_id = req.session.userId;
 
-const [rows] = await userModel.getListings(user_id);
-console.log(rows.length);
-return res.status(200).json({ message: 'endpoint working'});
+const [listings] = await userModel.getListings(user_id);
+const [convos] = await userModel.getConvos(user_id);
+
+return res.status(200).json({ 
+  message: 'Data loaded',
+  listings: listings,
+  conversations: convos
+});
 }
-module.exports = { register, login, logout, verifyPage, verify, resetPasswordRequest, resetPasswordPage, resetPassword, loadUserInfo }; 
+
+async function updateInfo (req, res) {
+  const {username, sfsu_email} = req.body;
+  if (req.session.username == username && req.session.sfsu_email == sfsu_email.toLowerCase()) {
+    return res.status(400).json({
+      message: 'No changes made'
+    });
+  }
+  // emailCheck(sfsu_email);
+  
+  //await userModel.updateUserInfo(username,sfsu_email,req.session.userId);
+  return res.status(200).json({
+    message: 'Changes saved'
+  });
+
+}
+module.exports = { 
+  register, login, logout, verifyPage, verify, 
+  resetPasswordRequest, resetPasswordPage, resetPassword, loadUserInfo, updateInfo }; 

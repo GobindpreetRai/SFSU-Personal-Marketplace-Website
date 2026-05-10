@@ -16,13 +16,13 @@ router.post('/logout', userController.logout);
 router.get('/verify', userController.verifyPage);
 router.post('/verify', userController.verify);
 
-router.post('/forgot-password',userController.resetPasswordRequest); 
-router.get('/resetPasswordPage',userController.resetPasswordPage); 
-router.post('/resetPassword',userController.resetPassword);
+router.post('/forgot-password', userController.resetPasswordRequest); 
+router.get('/resetPasswordPage', userController.resetPasswordPage); 
+router.post('/resetPassword', userController.resetPassword);
 
 // router.post('/report-issue',);
-router.get('/users/me',userController.loadUserInfo);
-// router.put('/users/me');
+router.get('/users/me', userController.loadUserInfo);
+router.put('/users/me', userController.updateInfo);
 
 module.exports = router;
 

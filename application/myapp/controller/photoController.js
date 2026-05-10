@@ -59,8 +59,6 @@ async function getPhotosByListing (req, res) {
   }
 };
 
-//delete photo needs to be added
-//max size/max photos (no more than 5 mb)
 
 // Delete a single photo by photo_id
 // DELETE /api/photos/:photo_id
@@ -73,7 +71,6 @@ async function deletePhoto (req, res) {
   }
 
   if (isNaN(photoId)) {
-    
     return res.status(400).json({ error: 'Invalid photo ID.' });
   }
 
