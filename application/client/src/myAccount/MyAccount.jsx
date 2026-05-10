@@ -53,7 +53,7 @@ function TxMenu({ txId, openId, setOpenId, navigate }) {
       {openId === txId && createPortal(
         <div data-mya-dropdown className="mya-tx-dropdown" style={{ position: "fixed", top: dropPos.top, right: dropPos.right }}>
           <button className="mya-tx-drop-item" onClick={() => { setOpenId(null); navigate(`/listings/${txId}`); }}>👁 Item Detail</button>
-          <button className="mya-tx-drop-item mya-tx-drop-item--danger" onClick={() => { setOpenId(null); navigate("/report-issue"); }}>🚩 Report Issue</button>
+          <button className="mya-tx-drop-item mya-tx-drop-item--danger" onClick={() => { setOpenId(null); }}>🚩 Report Issue</button>
         </div>,
         document.body
       )}

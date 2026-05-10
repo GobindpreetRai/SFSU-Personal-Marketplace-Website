@@ -6,7 +6,8 @@ import { isLoggedIn, goToLogin, getUser } from "../utils/auth";
 import { useEffect, useState, useRef } from "react";
 import "./MyListings.css";
 
-const STATUSES = ["Active", "Sold", "Pending"];
+const STATUSES    = ["Active", "Sold", "Pending"];
+const CATEGORIES  = ["Textbooks","Dorm Furniture","Electronics","Daily Needs","Bicycles","Clothing","Sports & Outdoors","Musical Instruments","Study & Office","Appliances"];
 
 
 function StatusBadge({ status }) {
@@ -14,16 +15,99 @@ function StatusBadge({ status }) {
   return <span className={`myl-badge myl-badge--${cls}`}>{status}</span>;
 }
 
+const ISSUE_TYPES = ["Suspicious listing","Scam or fraud","Inappropriate content","Item not as described","Payment issue","Safety concern","Other"];
+
+/* ── Report Issue Modal ── */
+function ReportIssueModal({ item, onClose }) {
+  const [issueType, setIssueType]     = useState("");
+  const [description, setDescription] = useState("");
+  const [loading, setLoading]         = useState(false);
+  const [submitted, setSubmitted]     = useState(false);
+  const [error, setError]             = useState("");
+
+  const currentUser = getUser();
+
+  const handleSubmit = async () => {
+    setError("");
+    if (!issueType) { setError("Please select an issue type."); return; }
+    if (!description.trim()) { setError("Please describe the issue."); return; }
+    setLoading(true);
+    try {
+      await fetch("/api/report-issue", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          reporter_user_id:    currentUser?.user_id,
+          reported_listing_id: item?.id,
+          report_type:         "LISTING",
+          reason_category:     issueType,
+          description:         description.trim(),
+        }),
+      });
+      setSubmitted(true);
+    } catch {
+      setError("Could not submit report. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="myl-modal-overlay" onClick={onClose}>
+      <div className="myl-modal myl-report-modal" onClick={(e) => e.stopPropagation()}>
+        <div className="myl-modal-header">
+          <h3 className="myl-modal-title">🚩 Report an Issue</h3>
+          <button className="myl-modal-close" onClick={onClose}>✕</button>
+        </div>
+
+        {submitted ? (
+          <div className="myl-report-success">
+            <div className="myl-report-success-icon">✅</div>
+            <p className="myl-report-success-title">Report Submitted</p>
+            <p className="myl-report-success-sub">Our admin team will review your report within 1–2 business days.</p>
+            <button className="myl-modal-save-btn" onClick={onClose}>Close</button>
+          </div>
+        ) : (
+          <>
+            {error && <p className="myl-edit-error">{error}</p>}
+            <div className="myl-edit-fields">
+              <label className="myl-edit-label">Issue Type</label>
+              <select className="myl-edit-input" value={issueType} onChange={(e) => setIssueType(e.target.value)}>
+                <option value="">Select an issue type…</option>
+                {ISSUE_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
+              </select>
+              <label className="myl-edit-label">Description</label>
+              <textarea
+                className="myl-edit-input myl-report-textarea"
+                rows={4}
+                placeholder="Describe the issue in detail…"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                maxLength={2000}
+              />
+              <span className="myl-report-char">{description.length}/2000</span>
+            </div>
+            <div className="myl-modal-actions">
+              <button className="myl-modal-save-btn myl-modal-save-btn--danger" onClick={handleSubmit} disabled={loading}>{loading ? "Submitting…" : "Submit Report"}</button>
+              <button className="myl-modal-cancel-btn" onClick={onClose}>Cancel</button>
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
 /* ── Edit Listing Modal ── */
 function EditListingModal({ item, onClose, onSaved }) {
-  const [form, setForm]       = useState({ title: item.title, description: "", price: item.price, condition: item.condition, tags: item.category });
-  const [photos, setPhotos]   = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving]   = useState(false);
-  const [error, setError]     = useState("");
+  const [form, setForm]             = useState({ title: item.title, description: "", price: item.price, condition: item.condition, tags: item.category });
+  const [photos, setPhotos]         = useState([]);
+  const [pendingDeletes, setPendingDeletes] = useState(new Set());
+  const [loading, setLoading]       = useState(true);
+  const [saving, setSaving]         = useState(false);
+  const [error, setError]           = useState("");
 
   useEffect(() => {
-    // Fetch full listing details
     fetch(`/api/listings/${item.id}`)
       .then((r) => r.ok ? r.json() : null)
       .then((data) => {
@@ -39,7 +123,6 @@ function EditListingModal({ item, onClose, onSaved }) {
       })
       .catch(() => {});
 
-    // Fetch photos
     fetch(`/api/photos/${item.id}`)
       .then((r) => r.ok ? r.json() : { photos: [] })
       .then((data) => setPhotos(data.photos || []))
@@ -47,20 +130,21 @@ function EditListingModal({ item, onClose, onSaved }) {
       .finally(() => setLoading(false));
   }, [item.id]);
 
-  const handleDeletePhoto = async (photo) => {
-    try {
-      const res = await fetch(`/api/photos/${photo.photo_id}`, { method: "DELETE" });
-      if (!res.ok) throw new Error();
-      setPhotos((prev) => prev.filter((p) => p.photo_id !== photo.photo_id));
-    } catch {
-      setError("Failed to delete photo.");
-    }
+  const markDelete = (photo) => {
+    setPendingDeletes((prev) => new Set([...prev, photo.photo_id]));
   };
 
   const handleSave = async () => {
     setSaving(true);
     setError("");
     try {
+      // Delete photos marked for removal
+      await Promise.all(
+        [...pendingDeletes].map((photoId) =>
+          fetch(`/api/photos/${photoId}`, { method: "DELETE" })
+        )
+      );
+      // Save listing fields (once backend is ready)
       const res = await fetch(`/api/listings/${item.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
@@ -91,23 +175,26 @@ function EditListingModal({ item, onClose, onSaved }) {
           <input className="myl-edit-input" value={form.title} onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))} />
 
           <label className="myl-edit-label">Description</label>
-          <textarea className="myl-edit-textarea" value={form.description} onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))} rows={3} />
+          <textarea className="myl-edit-textarea myl-edit-textarea--noresize" value={form.description} onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))} rows={3} />
 
           <div className="myl-edit-row">
             <div>
               <label className="myl-edit-label">Price ($)</label>
-              <input className="myl-edit-input" type="number" min="0" step="0.01" value={form.price} onChange={(e) => setForm((f) => ({ ...f, price: e.target.value }))} />
+              <input className="myl-edit-input myl-edit-input--nospinner" type="number" min="0" step="0.01" value={form.price} onChange={(e) => setForm((f) => ({ ...f, price: e.target.value }))} />
             </div>
             <div>
               <label className="myl-edit-label">Condition</label>
               <select className="myl-edit-input" value={form.condition} onChange={(e) => setForm((f) => ({ ...f, condition: e.target.value }))}>
-                {["New", "Like New", "Good", "Fair", "Poor"].map((c) => <option key={c}>{c}</option>)}
+                {["New", "Like New", "Good", "Used"].map((c) => <option key={c}>{c}</option>)}
               </select>
             </div>
           </div>
 
-          <label className="myl-edit-label">Category / Tags</label>
-          <input className="myl-edit-input" value={form.tags} onChange={(e) => setForm((f) => ({ ...f, tags: e.target.value }))} />
+          <label className="myl-edit-label">Category</label>
+          <select className="myl-edit-input" value={form.tags} onChange={(e) => setForm((f) => ({ ...f, tags: e.target.value }))}>
+            <option value="">Select a category</option>
+            {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+          </select>
         </div>
 
         <div className="myl-edit-photos-section">
@@ -119,9 +206,12 @@ function EditListingModal({ item, onClose, onSaved }) {
           ) : (
             <div className="myl-edit-photos-grid">
               {photos.map((p) => (
-                <div key={p.photo_id} className="myl-edit-photo-wrap">
+                <div key={p.photo_id} className={`myl-edit-photo-wrap ${pendingDeletes.has(p.photo_id) ? "myl-edit-photo-wrap--deleted" : ""}`}>
                   <img src={`/${p.image_file_path}`} alt="" className="myl-edit-photo-thumb" />
-                  <button className="myl-edit-photo-delete" onClick={() => handleDeletePhoto(p)} title="Delete photo">✕</button>
+                  {pendingDeletes.has(p.photo_id)
+                    ? <button className="myl-edit-photo-undo" onClick={() => setPendingDeletes((prev) => { const s = new Set(prev); s.delete(p.photo_id); return s; })} title="Undo">↩</button>
+                    : <button className="myl-edit-photo-delete" onClick={() => markDelete(p)} title="Remove photo">✕</button>
+                  }
                 </div>
               ))}
             </div>
@@ -284,7 +374,7 @@ function ChangeStatusModal({ item, onClose, onSave, onSoldSelected }) {
   );
 }
 
-function ItemMenu({ item, openId, setOpenId, onChangeStatus, onEdit, navigate }) {
+function ItemMenu({ item, openId, setOpenId, onChangeStatus, onEdit, onReport, navigate }) {
   const btnRef = useRef(null);
   const [dropPos, setDropPos] = useState({ top: 0, right: 0 });
 
@@ -327,7 +417,7 @@ function ItemMenu({ item, openId, setOpenId, onChangeStatus, onEdit, navigate })
           </button>
           <button
             className="myl-drop-item myl-drop-item--danger"
-            onClick={() => { setOpenId(null); navigate("/report-issue"); }}
+            onClick={() => { setOpenId(null); onReport(item); }}
           >
             🚩 Report Issue
           </button>
@@ -346,6 +436,7 @@ function MyListings() {
   const [statusTarget, setStatusTarget] = useState(null);
   const [soldTarget, setSoldTarget]     = useState(null);
   const [editTarget, setEditTarget]     = useState(null);
+  const [reportTarget, setReportTarget] = useState(null);
 
   const currentUser = getUser();
 
@@ -437,6 +528,13 @@ function MyListings() {
     <div className="myl-page">
       <Navbar />
 
+      {reportTarget && (
+        <ReportIssueModal
+          item={reportTarget}
+          onClose={() => setReportTarget(null)}
+        />
+      )}
+
       {editTarget && (
         <EditListingModal
           item={editTarget}
@@ -518,6 +616,7 @@ function MyListings() {
                       setOpenId={setOpenMenu}
                       onChangeStatus={setStatusTarget}
                       onEdit={setEditTarget}
+                      onReport={setReportTarget}
                       navigate={navigate}
                     />
                   </td>

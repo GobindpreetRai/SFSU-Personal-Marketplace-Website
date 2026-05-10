@@ -14,7 +14,6 @@ import MyListings from "./myListings/MyListings";
 import Reviews from "./reviews/Reviews";
 import Messages from "./messages/Messages";
 import AllTransactions from "./transactions/AllTransactions";
-import ReportIssue from "./reportIssue/ReportIssue";
 
 import Sofiene from "./about/members/sofiene.jsx";
 import Bruce from "./about/members/Bruce.jsx";
@@ -40,7 +39,6 @@ function App() {
       <Route path="/reviews" element={<Reviews />} />
       <Route path="/messages" element={<Messages />} />
       <Route path="/transactions" element={<AllTransactions />} />
-      <Route path="/report-issue" element={<ReportIssue />} />
       <Route path="/how-it-works" element={<HowItWorks />} />
       <Route path="/support" element={<Support />} />
       <Route path="/contact" element={<Contact />} />
