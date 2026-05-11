@@ -22,14 +22,6 @@ function verifyPassword(plaintext, storedHash, storedSalt){
     return hash === storedHash;
 }
 
-function emailCheck(email) {
-  //If email does not end in "@sfsu.edu" exactly, reject register request
-  const SFSU_EMAILRE = /^[a-zA-Z0-9.%+-]+@sfsu.edu$/i;
-  if (!SFSU_EMAILRE.test(email)) {
-      return res.status(400).json({ error: "Only SFSU email addresses (@sfsu.edu) are allowed." });
-  }
-}
-
 //App Functions
 async function register(req, res) {
   const { username, password, sfsu_email } = req.body;
@@ -50,11 +42,10 @@ async function register(req, res) {
       }
 
       // //If email does not end in "@sfsu.edu" exactly, reject register request
-      // const SFSU_EMAILRE = /^[a-zA-Z0-9.%+-]+@sfsu.edu$/i;
-      // if (!SFSU_EMAILRE.test(sfsu_email)) {
-      //     return res.status(400).json({ error: "Only SFSU email addresses (@sfsu.edu) are allowed." });
-      // }
-      emailCheck(sfsu_email);
+      const SFSU_EMAILRE = /^[a-zA-Z0-9.%+-]+@sfsu.edu$/i;
+      if (!SFSU_EMAILRE.test(sfsu_email)) {
+          return res.status(400).json({ error: "Only SFSU email addresses (@sfsu.edu) are allowed." });
+      }
 
       //Checking for duplicate usernames and emails
       const [rows] = await userModel.duplicateCheck(username,sfsu_email);
@@ -232,7 +223,6 @@ async function resetPasswordRequest(req, res) {
 const token = crypto.randomBytes(32).toString('hex');
 const {sfsu_email} = req.body
 const [rows] = await userModel.passwordResetToken(sfsu_email,token);
-console.log(sfsu_email);
 //send verification email + add token to given email
 //if reset is done or user logs in, clear token field
 
@@ -340,7 +330,11 @@ async function updateInfo (req, res) {
       message: 'No changes made'
     });
   }
-  emailCheck(sfsu_email);
+
+  const SFSU_EMAILRE = /^[a-zA-Z0-9.%+-]+@sfsu.edu$/i;
+  if (!SFSU_EMAILRE.test(sfsu_email)) {
+      return res.status(400).json({ error: "Only SFSU email addresses (@sfsu.edu) are allowed." });
+  }  
   
   await userModel.updateUserInfo(username,sfsu_email,req.session.userId);
   return res.status(200).json({

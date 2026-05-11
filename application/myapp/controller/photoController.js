@@ -1,6 +1,7 @@
 const fs         = require('fs');
 const path       = require('path');
 const photoModel = require('../model/photoModel');
+const { resourceLimits } = require('worker_threads');
 
 // Upload a photo
 async function uploadPhoto  (req, res) {
@@ -72,7 +73,7 @@ async function getPhotosByListing (req, res) {
 // DELETE /api/photos/:photo_id
 async function deletePhoto (req, res) {
   const photoId = parseInt(req.params.photo_id, 10);
-  const userId  = 26;//req.session.userId;
+  const userId  = req.session.userId;
   if (!req.session || !req.session.userId) {
     return res.status(401).json({ error: 'Session expired. Please log in again.' });
 }

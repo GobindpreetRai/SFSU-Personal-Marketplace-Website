@@ -94,8 +94,10 @@ async function getConvos(userId) {
 }
 
 async function updateUserInfo(username, email,userId) {
-  "UPDATE users SET username = ? sfsu_email = ? WHERE user_id = ?",
+  pool.query(
+  "UPDATE users SET username = ?, sfsu_email = ? WHERE user_id = ?",
   [username,email,userId]
+  );
 }
 
 module.exports = { 
