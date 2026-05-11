@@ -333,7 +333,8 @@ async function updateInfo (req, res) {
   const {username, sfsu_email} = req.body;
   if (!req.session || !req.session.userId) {
     return res.status(401).json({ error: 'Session expired. Please log in again.' });
-}
+  }
+
   if (req.session.username == username && req.session.sfsu_email == sfsu_email.toLowerCase()) {
     return res.status(400).json({
       message: 'No changes made'
@@ -345,8 +346,14 @@ async function updateInfo (req, res) {
   return res.status(200).json({
     message: 'Changes saved'
   });
-
 }
+
+async function report(req, res) {
+const {} = req.body
+}
+
 module.exports = { 
   register, login, logout, verifyPage, verify, 
-  resetPasswordRequest, resetPasswordPage, resetPassword, loadUserInfo, updateInfo }; 
+  resetPasswordRequest, resetPasswordPage, resetPassword, loadUserInfo, updateInfo,
+  report
+ }; 

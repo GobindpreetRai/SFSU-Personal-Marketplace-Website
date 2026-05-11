@@ -176,11 +176,11 @@ async function updateListing(req, res) {
 
   if (!req.session || !req.session.userId) {
     return res.status(401).json({ error: 'Session expired. Please log in again.' });
-}
+  }
 
-  await listingModel.update
+  await listingModel.updateListing(listing_id,title,category,condition,price,description);
   return res.status(200).json({
-    message: 'OK'
+    message: 'Listing updated'
   });
 
 }

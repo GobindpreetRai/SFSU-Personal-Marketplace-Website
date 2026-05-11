@@ -20,9 +20,11 @@ router.post('/forgot-password', userController.resetPasswordRequest);
 router.get('/resetPasswordPage', userController.resetPasswordPage); 
 router.post('/resetPassword', userController.resetPassword);
 
-// router.post('/report-issue',);
+
 router.get('/users/me', userController.loadUserInfo);
 router.put('/users/me', userController.updateInfo);
+
+router.post('/report-issue', userController.report);
 
 module.exports = router;
 
