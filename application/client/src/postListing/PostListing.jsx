@@ -156,7 +156,7 @@ function Sidebar({ step, onOpenGuidelines }) {
 }
 
 /* ── Step 1: Item Details ── */
-function StepItemDetails({ form, setForm, onNext }) {
+function StepItemDetails({ form, setForm, onNext, onSaveDraft, draftSaving, draftMsg }) {
   const [error, setError] = useState("");
 
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
@@ -279,46 +279,16 @@ function StepItemDetails({ form, setForm, onNext }) {
         <p className="pl-hint">🛡 All meetup spots are safe, public locations on the SFSU campus.</p>
       </div>
 
-      {/* Preferences */}
-      <div className="pl-field">
-        <label className="pl-label pl-label--optional">✦ Preferences <span className="pl-optional">(Optional)</span></label>
-        <div className="pl-row">
-          <div className="pl-field">
-            <label className="pl-label pl-label--sm">Availability</label>
-            <select className="pl-select" value={form.availability} onChange={set("availability")}>
-              <option value="">Select availability</option>
-              <option value="Weekdays (Mornings)">Weekdays (Mornings)</option>
-              <option value="Weekdays (Afternoons)">Weekdays (Afternoons)</option>
-              <option value="Weekends">Weekends</option>
-              <option value="Flexible">Flexible</option>
-            </select>
-          </div>
-          <div className="pl-field">
-            <label className="pl-label pl-label--sm">Preferred Contact Method</label>
-            <select className="pl-select" value={form.contactMethod} onChange={set("contactMethod")}>
-              <option value="">Select preferred method</option>
-              <option value="Chat in App">Chat in App</option>
-              <option value="Email">Email</option>
-              <option value="Phone">Phone</option>
-            </select>
-          </div>
-        </div>
-        <label className="pl-checkbox-label">
-          <input
-            type="checkbox"
-            checked={form.acceptTrades}
-            onChange={(e) => setForm((f) => ({ ...f, acceptTrades: e.target.checked }))}
-          />
-          <span>
-            <strong>Accept trades</strong>
-            <span className="pl-checkbox-sub">Allow others to offer item trades.</span>
-          </span>
-        </label>
-      </div>
-
       {/* Actions */}
+      {draftMsg && (
+        <div className={`pl-draft-banner${draftMsg.startsWith("✅") ? " pl-draft-banner--saved" : " pl-draft-banner--error"}`}>
+          {draftMsg}
+        </div>
+      )}
       <div className="pl-actions">
-        <button type="button" className="pl-draft-btn">Save Draft</button>
+        <button type="button" className="pl-draft-btn" onClick={onSaveDraft} disabled={draftSaving}>
+          {draftSaving ? "Saving…" : "Save Draft"}
+        </button>
         <button type="button" className="pl-next-btn" onClick={handleNext}>
           Next: Add Photos →
         </button>
@@ -498,11 +468,9 @@ function StepReview({ form, previews, onBack, onPublish, loading, error }) {
           </div>
           <div className="pl-preview-meta">
             {[
-              ["Category",       form.category || "—"],
-              ["Condition",      form.condition],
-              ["Availability",   form.availability  || "Not set"],
-              ["Contact Method", form.contactMethod || "Not set"],
-              ["Accept Trades",  form.acceptTrades ? "Yes" : "No"],
+              ["Category",  form.category || "—"],
+              ["Condition", form.condition],
+              ["Location",  form.location  || "—"],
             ].map(([k, v]) => (
               <div className="pl-meta-row" key={k}>
                 <span className="pl-meta-key">{k}</span>
@@ -534,49 +502,110 @@ function PostListing() {
   const [form, setForm] = useState({
     title: "", category: "", condition: "Used", price: "",
     description: "", location: MEETUP_LOCATIONS[0],
-    availability: "", contactMethod: "", acceptTrades: false,
   });
 
-  const [photos,   setPhotos]   = useState([]);
-  const [previews, setPreviews] = useState([]);
-  const [loading,  setLoading]  = useState(false);
-  const [error,    setError]    = useState("");
+  const [photos,      setPhotos]      = useState([]);
+  const [previews,    setPreviews]    = useState([]);
+  const [loading,     setLoading]     = useState(false);
+  const [error,       setError]       = useState("");
+  const [draftId,     setDraftId]     = useState(null);
+  const [draftSaving, setDraftSaving] = useState(false);
+  const [draftMsg,    setDraftMsg]    = useState("");
 
   useEffect(() => {
     if (!isLoggedIn()) goToLogin(navigate, "/post-listing");
   }, [navigate]);
+
+  const handleSaveDraft = async () => {
+    setDraftSaving(true);
+    setDraftMsg("");
+    const user = getUser();
+    try {
+      const body = {
+        seller_id:   user.user_id,
+        title:       form.title.trim()       || "Untitled Draft",
+        description: form.description.trim() || "(Draft)",
+        price:       Number(form.price)      || 0,
+        tags:        form.category           || "",
+        condition:   form.condition,
+        location:    form.location,
+        status:      "Draft",
+      };
+      const url    = draftId ? `/api/listings/${draftId}` : "/api/listings";
+      const method = draftId ? "PATCH" : "POST";
+      const res = await fetch(url, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(draftId ? { ...body, listing_id: draftId } : body),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) { setDraftMsg(data.error || "Failed to save draft."); return; }
+      if (!draftId) setDraftId(data.listing_id);
+      setDraftMsg("✅ Draft saved! Find it in My Listings.");
+      setTimeout(() => setDraftMsg(""), 3500);
+    } catch {
+      setDraftMsg("Could not connect to server.");
+    } finally {
+      setDraftSaving(false);
+    }
+  };
 
   const handlePublish = async () => {
     setError("");
     setLoading(true);
     const user = getUser();
     try {
-      const res = await fetch("/api/listings", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          seller_id:   user.user_id,
-          title:       form.title.trim(),
-          description: form.description.trim(),
-          price:       Number(form.price),
-          tags:        form.category,
-          condition:   form.condition,
-          location:    form.location,
-        }),
-      });
+      let listingId = draftId;
 
-      const data = await res.json();
-      if (!res.ok) { setError(data.error || "Failed to create listing."); return; }
+      if (draftId) {
+        // Promote existing draft to Pending with final field values
+        const res = await fetch(`/api/listings/${draftId}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            listing_id:  draftId,
+            seller_id:   user.user_id,
+            title:       form.title.trim(),
+            description: form.description.trim(),
+            price:       Number(form.price),
+            tags:        form.category,
+            condition:   form.condition,
+            location:    form.location,
+            status:      "Pending",
+          }),
+        });
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          setError(data.error || "Failed to publish listing.");
+          return;
+        }
+      } else {
+        // No draft — create the listing fresh
+        const res = await fetch("/api/listings", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            seller_id:   user.user_id,
+            title:       form.title.trim(),
+            description: form.description.trim(),
+            price:       Number(form.price),
+            tags:        form.category,
+            condition:   form.condition,
+            location:    form.location,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) { setError(data.error || "Failed to create listing."); return; }
+        listingId = data.listing_id || data.id;
+      }
 
-      const listingId = data.listing_id || data.id;
-
-      // Upload each photo individually — backend uses upload.single('photo')
+      // Upload photos
       if (photos.length > 0 && listingId) {
         for (const photoFile of photos) {
           const fd = new FormData();
-          fd.append("photo", photoFile);          // must match multer field name
-          fd.append("seller_id", user.user_id);   // required by photoController
-          fd.append("listing_id", listingId);     // required by photoController
+          fd.append("photo", photoFile);
+          fd.append("seller_id", user.user_id);
+          fd.append("listing_id", listingId);
           await fetch("/api/photos", { method: "POST", body: fd });
         }
       }
@@ -607,7 +636,13 @@ function PostListing() {
         <Sidebar step={step} onOpenGuidelines={() => setShowGuidelines(true)} />
 
         {step === 1 && (
-          <StepItemDetails form={form} setForm={setForm} onNext={() => setStep(2)} />
+          <StepItemDetails
+            form={form} setForm={setForm}
+            onNext={() => setStep(2)}
+            onSaveDraft={handleSaveDraft}
+            draftSaving={draftSaving}
+            draftMsg={draftMsg}
+          />
         )}
         {step === 2 && (
           <StepPhotos

@@ -42,11 +42,13 @@ function ReportUserModal({ reportedUserId, reportedUsername, onClose }) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          reporter_user_id:  currentUser?.user_id,
-          reported_user_id:  reportedUserId,
-          report_type:       "USER",
-          reason_category:   issueType,
-          description:       description.trim(),
+          reporter_user_id:    currentUser?.user_id,
+          reported_user_id:    reportedUserId,
+          reported_listing_id: null,
+          report_type:         "USER",
+          reason_category:     issueType,
+          description:         description.trim(),
+          status:              "PENDING",
         }),
       });
       setSubmitted(true);

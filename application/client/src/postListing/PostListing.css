@@ -695,6 +695,38 @@
   border-top: 1px solid #f0f0f5;
 }
 
+.pl-draft-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #fefce8;
+  border: 1.5px solid #fde047;
+  border-radius: 10px;
+  padding: 0.55rem 1rem;
+  font-size: 0.86rem;
+  color: #854d0e;
+  font-weight: 500;
+  margin-bottom: 0.5rem;
+}
+.pl-draft-banner--saved {
+  background: #f0fdf4;
+  border-color: #86efac;
+  color: #166534;
+}
+.pl-draft-banner--error {
+  background: #fef2f2;
+  border-color: #fca5a5;
+  color: #991b1b;
+}
+.pl-draft-clear {
+  all: unset;
+  cursor: pointer;
+  font-size: 0.8rem;
+  color: #b45309;
+  text-decoration: underline;
+}
+.pl-draft-clear:hover { color: #92400e; }
+
 .pl-draft-btn, .pl-back-btn {
   all: unset;
   cursor: pointer;
