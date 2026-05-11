@@ -8,6 +8,13 @@ import "./MyListings.css";
 
 const STATUSES    = ["Active", "Sold", "Pending"];
 const CATEGORIES  = ["Textbooks","Dorm Furniture","Electronics","Daily Needs","Bicycles","Clothing","Sports & Outdoors","Musical Instruments","Study & Office","Appliances"];
+const MEETUP_LOCATIONS = [
+  "J. Paul Leonard Library — Main Entrance",
+  "Cesar Chavez Student Center — 1st Floor Lobby",
+  "Malcolm X Plaza — Center of Campus",
+  "Student Services Building — Front Entrance",
+  "Mashouf Wellness Center — Front Lobby",
+];
 
 
 function StatusBadge({ status }) {
@@ -15,14 +22,83 @@ function StatusBadge({ status }) {
   return <span className={`myl-badge myl-badge--${cls}`}>{status}</span>;
 }
 
+/* ── Delete Confirm Modal ── */
+function DeleteModal({ item, onClose, onConfirm }) {
+  const [deleting, setDeleting] = useState(false);
+  const [error, setError]       = useState("");
+
+  const handleDelete = async () => {
+    setDeleting(true);
+    setError("");
+    try {
+      const res = await fetch(`/api/listings/${item.id}`, { method: "DELETE" });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        setError(data.error || "Failed to delete listing.");
+        return;
+      }
+      onConfirm(item.id);
+      onClose();
+    } catch {
+      setError("Could not connect to server.");
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  return (
+    <div className="myl-modal-overlay" onClick={onClose}>
+      <div className="myl-del-modal" onClick={(e) => e.stopPropagation()}>
+
+        {/* Close */}
+        <button className="myl-del-close" onClick={onClose}>✕</button>
+
+        {/* Icon + Title */}
+        <div className="myl-del-header">
+          <div className="myl-del-icon-wrap">
+            <span className="myl-del-icon">🗑</span>
+          </div>
+          <h2 className="myl-del-title">Delete Listing</h2>
+        </div>
+
+        <div className="myl-del-divider" />
+
+        {/* Body */}
+        <div className="myl-del-body">
+          <p className="myl-del-text">
+            Are you sure you want to delete <strong className="myl-del-name">{item.title}</strong>?
+          </p>
+          <p className="myl-del-sub">
+            This will also delete all photos and messages related to it. This cannot be undone.
+          </p>
+          {error && <p className="myl-del-error">{error}</p>}
+        </div>
+
+        {/* Buttons */}
+        <div className="myl-del-actions">
+          <button className="myl-del-btn-cancel" onClick={onClose}>Cancel</button>
+          <button className="myl-del-btn-confirm" onClick={handleDelete} disabled={deleting}>
+            {deleting ? "Deleting…" : "🗑 Yes, Delete"}
+          </button>
+        </div>
+
+      </div>
+    </div>
+  );
+}
+
 /* ── Edit Listing Modal ── */
 function EditListingModal({ item, onClose, onSaved }) {
-  const [form, setForm]             = useState({ title: item.title, description: "", price: item.price, condition: item.condition, tags: item.category });
+  const [form, setForm]             = useState({ title: item.title, description: "", price: item.price, condition: item.condition, tags: item.category, location: item.location || MEETUP_LOCATIONS[0] });
   const [photos, setPhotos]         = useState([]);
   const [pendingDeletes, setPendingDeletes] = useState(new Set());
   const [loading, setLoading]       = useState(true);
   const [saving, setSaving]         = useState(false);
+  const [uploading, setUploading]   = useState(false);
+  const [uploadError, setUploadError] = useState("");
   const [error, setError]           = useState("");
+  const fileInputRef                = useRef(null);
+  const currentUser                 = getUser();
 
   useEffect(() => {
     fetch(`/api/listings/${item.id}`)
@@ -35,6 +111,7 @@ function EditListingModal({ item, onClose, onSaved }) {
             price:       data.listing.price       || item.price,
             condition:   data.listing.condition   || item.condition,
             tags:        data.listing.tags        || item.category,
+            location:    data.listing.location    || item.location || MEETUP_LOCATIONS[0],
           });
         }
       })
@@ -51,6 +128,36 @@ function EditListingModal({ item, onClose, onSaved }) {
     setPendingDeletes((prev) => new Set([...prev, photo.photo_id]));
   };
 
+  const handleAddPhoto = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    e.target.value = "";
+    setUploading(true);
+    setUploadError("");
+    const formData = new FormData();
+    formData.append("photo", file);
+    formData.append("seller_id", currentUser?.user_id);
+    formData.append("listing_id", item.id);
+    try {
+      const res = await fetch("/api/photos", { method: "POST", body: formData });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setUploadError(data.error || "Failed to upload photo.");
+        return;
+      }
+      // Refetch photos to get updated list with correct photo_ids
+      const photoRes = await fetch(`/api/photos/${item.id}`);
+      if (photoRes.ok) {
+        const photoData = await photoRes.json();
+        setPhotos(photoData.photos || []);
+      }
+    } catch {
+      setUploadError("Could not connect to server.");
+    } finally {
+      setUploading(false);
+    }
+  };
+
   const handleSave = async () => {
     setSaving(true);
     setError("");
@@ -65,7 +172,7 @@ function EditListingModal({ item, onClose, onSaved }) {
       const res = await fetch(`/api/listings/${item.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ ...form, listing_id: item.id }),
       });
       if (!res.ok) throw new Error();
       onSaved(item.id, form);
@@ -79,66 +186,115 @@ function EditListingModal({ item, onClose, onSaved }) {
 
   return (
     <div className="myl-modal-overlay" onClick={onClose}>
-      <div className="myl-modal myl-edit-modal" onClick={(e) => e.stopPropagation()}>
-        <div className="myl-modal-header">
-          <h3 className="myl-modal-title">Edit Listing</h3>
-          <button className="myl-modal-close" onClick={onClose}>✕</button>
+      <div className="myl-ed-modal" onClick={(e) => e.stopPropagation()}>
+
+        {/* Close */}
+        <button className="myl-ed-close" onClick={onClose}>✕</button>
+
+        {/* Header */}
+        <div className="myl-ed-header">
+          <div className="myl-ed-icon-wrap">
+            <span className="myl-ed-icon">✏️</span>
+          </div>
+          <h2 className="myl-ed-title">Edit Listing</h2>
         </div>
 
-        {error && <p className="myl-edit-error">{error}</p>}
+        <div className="myl-ed-divider" />
 
-        <div className="myl-edit-fields">
-          <label className="myl-edit-label">Title</label>
-          <input className="myl-edit-input" value={form.title} onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))} />
+        {/* Body */}
+        <div className="myl-ed-body">
+          {error && <p className="myl-ed-error">{error}</p>}
 
-          <label className="myl-edit-label">Description</label>
-          <textarea className="myl-edit-textarea myl-edit-textarea--noresize" value={form.description} onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))} rows={3} />
+          <div className="myl-ed-field">
+            <label className="myl-ed-label">Title</label>
+            <input className="myl-ed-input" value={form.title} onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))} />
+          </div>
 
-          <div className="myl-edit-row">
-            <div>
-              <label className="myl-edit-label">Price ($)</label>
-              <input className="myl-edit-input myl-edit-input--nospinner" type="number" min="0" step="0.01" value={form.price} onChange={(e) => setForm((f) => ({ ...f, price: e.target.value }))} />
+          <div className="myl-ed-field">
+            <label className="myl-ed-label">Description</label>
+            <textarea className="myl-ed-textarea" value={form.description} onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))} rows={4} />
+          </div>
+
+          <div className="myl-ed-row">
+            <div className="myl-ed-field">
+              <label className="myl-ed-label">Price <span className="myl-ed-label-hint">US$</span></label>
+              <input className="myl-ed-input myl-ed-input--nospinner" type="number" min="0" step="0.01" value={form.price} onChange={(e) => setForm((f) => ({ ...f, price: e.target.value }))} />
             </div>
-            <div>
-              <label className="myl-edit-label">Condition</label>
-              <select className="myl-edit-input" value={form.condition} onChange={(e) => setForm((f) => ({ ...f, condition: e.target.value }))}>
+            <div className="myl-ed-field">
+              <label className="myl-ed-label">Condition</label>
+              <select className="myl-ed-select" value={form.condition} onChange={(e) => setForm((f) => ({ ...f, condition: e.target.value }))}>
                 {["New", "Like New", "Good", "Used"].map((c) => <option key={c}>{c}</option>)}
               </select>
             </div>
           </div>
 
-          <label className="myl-edit-label">Category</label>
-          <select className="myl-edit-input" value={form.tags} onChange={(e) => setForm((f) => ({ ...f, tags: e.target.value }))}>
-            <option value="">Select a category</option>
-            {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
-          </select>
-        </div>
+          <div className="myl-ed-field">
+            <label className="myl-ed-label">Category</label>
+            <select className="myl-ed-select" value={form.tags} onChange={(e) => setForm((f) => ({ ...f, tags: e.target.value }))}>
+              <option value="">Select a category</option>
+              {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+            </select>
+          </div>
 
-        <div className="myl-edit-photos-section">
-          <p className="myl-edit-label">Photos</p>
-          {loading ? (
-            <p className="myl-soldto-hint">Loading photos…</p>
-          ) : photos.length === 0 ? (
-            <p className="myl-soldto-hint">No photos uploaded.</p>
-          ) : (
-            <div className="myl-edit-photos-grid">
-              {photos.map((p) => (
-                <div key={p.photo_id} className={`myl-edit-photo-wrap ${pendingDeletes.has(p.photo_id) ? "myl-edit-photo-wrap--deleted" : ""}`}>
-                  <img src={`/${p.image_file_path}`} alt="" className="myl-edit-photo-thumb" />
-                  {pendingDeletes.has(p.photo_id)
-                    ? <button className="myl-edit-photo-undo" onClick={() => setPendingDeletes((prev) => { const s = new Set(prev); s.delete(p.photo_id); return s; })} title="Undo">↩</button>
-                    : <button className="myl-edit-photo-delete" onClick={() => markDelete(p)} title="Remove photo">✕</button>
-                  }
-                </div>
-              ))}
+          <div className="myl-ed-field">
+            <label className="myl-ed-label">Meetup Location</label>
+            <select className="myl-ed-select" value={form.location} onChange={(e) => setForm((f) => ({ ...f, location: e.target.value }))}>
+              {MEETUP_LOCATIONS.map((l) => <option key={l} value={l}>{l}</option>)}
+            </select>
+            <span className="myl-ed-field-hint">🛡 All meetup spots are safe, public locations on campus.</span>
+          </div>
+
+          {/* Photos */}
+          <div className="myl-ed-field">
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/jpeg,image/jpg,image/png,image/webp"
+              style={{ display: "none" }}
+              onChange={handleAddPhoto}
+            />
+            <div className="myl-ed-photos-header">
+              <label className="myl-ed-label">Photos</label>
+              <button
+                className="myl-ed-add-photo-btn"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={uploading}
+              >
+                {uploading ? "Uploading…" : "+ Add Photos"}
+              </button>
             </div>
-          )}
+            {uploadError && <p className="myl-ed-error">{uploadError}</p>}
+            {loading ? (
+              <p className="myl-ed-hint">Loading photos…</p>
+            ) : photos.length === 0 ? (
+              <div className="myl-ed-upload-zone" onClick={() => fileInputRef.current?.click()} style={{ cursor: "pointer" }}>
+                <span className="myl-ed-upload-icon">🖼️</span>
+                <p className="myl-ed-upload-text">No photos yet. Click to add one.</p>
+              </div>
+            ) : (
+              <div className="myl-ed-photos-grid">
+                {photos.map((p) => (
+                  <div key={p.photo_id} className={`myl-ed-photo-wrap${pendingDeletes.has(p.photo_id) ? " myl-ed-photo-wrap--deleted" : ""}`}>
+                    <img src={`/${p.image_file_path}`} alt="" className="myl-ed-photo-thumb" />
+                    {pendingDeletes.has(p.photo_id)
+                      ? <button className="myl-ed-photo-undo" onClick={() => setPendingDeletes((prev) => { const s = new Set(prev); s.delete(p.photo_id); return s; })} title="Undo">↩</button>
+                      : <button className="myl-ed-photo-delete" onClick={() => markDelete(p)} title="Remove photo">✕</button>
+                    }
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
 
-        <div className="myl-modal-actions">
-          <button className="myl-modal-save-btn" onClick={handleSave} disabled={saving}>{saving ? "Saving…" : "Save Changes"}</button>
-          <button className="myl-modal-cancel-btn" onClick={onClose}>Cancel</button>
+        {/* Actions */}
+        <div className="myl-ed-actions">
+          <button className="myl-ed-btn-cancel" onClick={onClose}>Cancel</button>
+          <button className="myl-ed-btn-save" onClick={handleSave} disabled={saving}>
+            {saving ? "Saving…" : "Save Changes"}
+          </button>
         </div>
+
       </div>
     </div>
   );
@@ -186,65 +342,83 @@ function SoldToModal({ item, currentUserId, onClose, onConfirm }) {
 
   return (
     <div className="myl-modal-overlay" onClick={onClose}>
-      <div className="myl-modal myl-soldto-modal" onClick={(e) => e.stopPropagation()}>
-        <div className="myl-modal-header">
-          <h3 className="myl-modal-title">Who bought this?</h3>
-          <button className="myl-modal-close" onClick={onClose}>✕</button>
-        </div>
-        <p className="myl-modal-desc">
-          Select the buyer for <strong>{item.title}</strong> from people who messaged you about it.
-        </p>
+      <div className="myl-st-modal" onClick={(e) => e.stopPropagation()}>
 
-        <div className="myl-soldto-search-wrap">
-          {!loading && buyers.length > 0 && (
-            <input
-              className="myl-soldto-input"
-              type="text"
-              placeholder="Filter by username…"
-              value={filter}
-              onChange={(e) => { setFilter(e.target.value); setSelected(null); }}
-              autoFocus
-            />
-          )}
-          {loading ? (
-            <p className="myl-soldto-hint">Loading…</p>
-          ) : buyers.length === 0 ? (
-            <p className="myl-soldto-hint">No one has messaged you about this listing yet.</p>
-          ) : (
-            <ul className="myl-soldto-results">
-              {buyers.filter((u) => u.username.toLowerCase().includes(filter.toLowerCase())).map((u) => (
-                <li
-                  key={u.user_id}
-                  className={`myl-soldto-result ${selected?.user_id === u.user_id ? "myl-soldto-result--selected" : ""}`}
-                  onClick={() => setSelected(u)}
-                >
-                  <div className="myl-soldto-avatar">{u.username?.[0]?.toUpperCase() ?? "?"}</div>
-                  <div>
-                    <p className="myl-soldto-name">{u.username}</p>
-                  </div>
-                  {selected?.user_id === u.user_id && <span className="myl-soldto-check">✓</span>}
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
+        {/* Close */}
+        <button className="myl-st-close" onClick={onClose}>✕</button>
 
-        {selected && (
-          <div className="myl-soldto-selected-banner">
-            Selling to <strong>{selected.username}</strong>
+        {/* Header */}
+        <div className="myl-st-header">
+          <div className="myl-st-icon-wrap">
+            <span className="myl-st-icon">👥</span>
           </div>
-        )}
+          <h2 className="myl-st-title">Who bought this?</h2>
+        </div>
 
-        <div className="myl-modal-actions">
+        <div className="myl-st-divider" />
+
+        {/* Body */}
+        <div className="myl-st-body">
+          <p className="myl-st-desc">
+            Select the buyer for <strong className="myl-st-listing-name">{item.title}</strong> from people who messaged you about it.
+          </p>
+
+          <div className="myl-st-search-wrap">
+            {!loading && buyers.length > 0 && (
+              <input
+                className="myl-st-input"
+                type="text"
+                placeholder="Filter by username…"
+                value={filter}
+                onChange={(e) => { setFilter(e.target.value); setSelected(null); }}
+                autoFocus
+              />
+            )}
+            {loading ? (
+              <p className="myl-st-hint">Loading…</p>
+            ) : buyers.length === 0 ? (
+              <div className="myl-st-empty">
+                <span className="myl-st-empty-icon">💬</span>
+                <p className="myl-st-empty-text">No one has messaged you about this listing yet.</p>
+              </div>
+            ) : (
+              <ul className="myl-st-results">
+                {buyers.filter((u) => u.username.toLowerCase().includes(filter.toLowerCase())).map((u) => (
+                  <li
+                    key={u.user_id}
+                    className={`myl-st-result${selected?.user_id === u.user_id ? " myl-st-result--selected" : ""}`}
+                    onClick={() => setSelected(u)}
+                  >
+                    <div className="myl-st-avatar">{u.username?.[0]?.toUpperCase() ?? "?"}</div>
+                    <div>
+                      <p className="myl-st-name">{u.username}</p>
+                    </div>
+                    {selected?.user_id === u.user_id && <span className="myl-st-check">✓</span>}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
+          {selected && (
+            <div className="myl-st-selected-banner">
+              Selling to <strong>{selected.username}</strong>
+            </div>
+          )}
+        </div>
+
+        {/* Actions */}
+        <div className="myl-st-actions">
+          <button className="myl-st-btn-cancel" onClick={onClose}>Cancel</button>
           <button
-            className="myl-modal-save-btn"
+            className="myl-st-btn-confirm"
             onClick={handleConfirm}
             disabled={!selected || saving}
           >
             {saving ? "Saving…" : "Confirm Sale"}
           </button>
-          <button className="myl-modal-cancel-btn" onClick={onClose}>Cancel</button>
         </div>
+
       </div>
     </div>
   );
@@ -291,7 +465,7 @@ function ChangeStatusModal({ item, onClose, onSave, onSoldSelected }) {
   );
 }
 
-function ItemMenu({ item, openId, setOpenId, onChangeStatus, onEdit, navigate }) {
+function ItemMenu({ item, openId, setOpenId, onChangeStatus, onEdit, onDelete, navigate }) {
   const btnRef = useRef(null);
   const [dropPos, setDropPos] = useState({ top: 0, right: 0 });
 
@@ -332,6 +506,12 @@ function ItemMenu({ item, openId, setOpenId, onChangeStatus, onEdit, navigate })
           >
             🔄 Change Status
           </button>
+          <button
+            className="myl-drop-item myl-drop-item--danger"
+            onClick={() => { setOpenId(null); onDelete(item); }}
+          >
+            🗑 Delete Listing
+          </button>
         </div>,
         document.body
       )}
@@ -347,6 +527,7 @@ function MyListings() {
   const [statusTarget, setStatusTarget] = useState(null);
   const [soldTarget, setSoldTarget]     = useState(null);
   const [editTarget, setEditTarget]     = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
 
   const currentUser = getUser();
 
@@ -387,6 +568,11 @@ function MyListings() {
     };
     fetchMyListings();
   }, [navigate]);
+
+  /* Delete listing confirmed */
+  const handleDeleteConfirm = (id) => {
+    setListings((prev) => prev.filter((l) => l.id !== id));
+  };
 
   /* Edit listing saved */
   const handleEditSaved = (id, updatedFields) => {
@@ -437,6 +623,14 @@ function MyListings() {
   return (
     <div className="myl-page">
       <Navbar />
+
+      {deleteTarget && (
+        <DeleteModal
+          item={deleteTarget}
+          onClose={() => setDeleteTarget(null)}
+          onConfirm={handleDeleteConfirm}
+        />
+      )}
 
       {editTarget && (
         <EditListingModal
@@ -519,6 +713,7 @@ function MyListings() {
                       setOpenId={setOpenMenu}
                       onChangeStatus={setStatusTarget}
                       onEdit={setEditTarget}
+                      onDelete={setDeleteTarget}
                       navigate={navigate}
                     />
                   </td>

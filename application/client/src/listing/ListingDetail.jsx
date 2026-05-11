@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
-import { isLoggedIn, goToLogin, authFetch } from "../utils/auth";
+import { isLoggedIn, goToLogin, authFetch, getUser } from "../utils/auth";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import "./ListingDetail.css";
@@ -24,16 +24,25 @@ function ReportModal({ listingId, onClose }) {
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted]   = useState(false);
   const [error, setError]           = useState("");
+  const currentUser = getUser();
 
   const handleSubmit = async () => {
     if (!reason) { setError("Please select a reason."); return; }
     setError("");
     setSubmitting(true);
     try {
-      const res = await fetch(`/api/listings/${listingId}/report`, {
+      const res = await fetch("/api/report-issue", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ reason, details: details.trim() }),
+        body: JSON.stringify({
+          reporter_user_id:    currentUser?.user_id,
+          reported_user_id:    null,
+          reported_listing_id: listingId,
+          report_type:         "LISTING",
+          reason_category:     reason,
+          description:         details.trim(),
+          status:              "PENDING",
+        }),
       });
       if (res.ok) {
         setSubmitted(true);
