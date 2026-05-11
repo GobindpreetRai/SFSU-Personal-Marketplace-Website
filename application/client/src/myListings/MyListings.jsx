@@ -496,6 +496,12 @@ function ItemMenu({ item, openId, setOpenId, onChangeStatus, onEdit, onDelete, n
         <div data-myl-dropdown className="myl-dropdown" style={{ top: dropPos.top, right: dropPos.right }}>
           <button
             className="myl-drop-item"
+            onClick={() => { setOpenId(null); navigate(`/listings/${item.id}`); }}
+          >
+            👁 See Listing
+          </button>
+          <button
+            className="myl-drop-item"
             onClick={() => { setOpenId(null); onEdit(item); }}
           >
             ✏️ Edit Listing

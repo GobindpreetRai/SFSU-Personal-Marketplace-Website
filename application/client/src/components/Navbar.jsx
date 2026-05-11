@@ -63,6 +63,11 @@ function Navbar() {
   const go = (path) => { navigate(path); setMenuOpen(false); };
 
   return (
+    <>
+    <div className="navbar-demo-bar">
+      <span className="navbar-demo-icon">🎓</span>
+      SFSU Software Engineering Project · CSC 648-848, Spring 2026 · For Demonstration Only
+    </div>
     <nav className="shared-navbar" ref={menuRef}>
 
       {/* ── Left: logo + brand ── */}
@@ -74,7 +79,7 @@ function Navbar() {
         </div>
       </div>
 
-      {/* ── Center: search (hidden on mobile, shown in mobile menu) ── */}
+      {/* ── Center: search ── */}
       <div className="navbar-search-area">
         <div className="navbar-search-pill">
           <span className="navbar-search-icon">🔍</span>
@@ -181,7 +186,12 @@ function Navbar() {
             <>
               <button className="mobile-nav-link" onClick={() => go("/my-account")}>👤 My Account</button>
               <button className="mobile-nav-link" onClick={() => go("/my-listings")}>🏷️ My Listings</button>
-              <button className="mobile-nav-link" onClick={() => go("/messages")}>💬 Messages</button>
+              <button className="mobile-nav-link navbar-messages-item" onClick={() => go("/messages")}>
+                💬 Messages
+                {unreadCount > 0 && (
+                  <span className="navbar-unread-badge">{unreadCount > 99 ? "99+" : unreadCount}</span>
+                )}
+              </button>
               <div className="mobile-divider" />
               <button className="mobile-nav-link mobile-nav-link--accent" onClick={() => go("/post-listing")}>
                 + Add a Listing
@@ -205,6 +215,7 @@ function Navbar() {
       )}
 
     </nav>
+    </>
   );
 }
 
