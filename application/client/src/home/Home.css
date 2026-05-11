@@ -15,7 +15,8 @@
 
 /* ── Page shell ── */
 .home-container {
-  min-height: 100vh;
+  height: 100vh;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   font-family: "Segoe UI", system-ui, Arial, sans-serif;
@@ -25,19 +26,22 @@
 
 .home-main {
   flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   position: relative;
+  overflow: hidden;
 }
 
 /* ════════════════════════════════════════hero-stats
    HERO — split: left text | right listings
 ════════════════════════════════════════ */
 .hero-section {
-  min-height: 480px;
+  flex: 1;
+  min-height: 0;
   position: relative;
   display: flex;
-  align-items: stretch;
+  align-items: center;
   overflow: hidden;
 }
 
@@ -64,16 +68,16 @@
     );
 }
 
-/* ── LEFT — pushed toward center ── */
+/* ── LEFT ── */
 .hero-left {
   position: relative;
   z-index: 1;
-  flex: 0 0 52%;
+  flex: 0 0 48%;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  align-items: flex-start;
   gap: 0.75rem;
-  padding: 2rem 3rem 2rem 8%;
+  padding: 3rem 3rem 3rem clamp(2rem, 6vw, 6rem);
 }
 
 .hero-left::before {
@@ -171,6 +175,26 @@
 .hero-btn--ghost { background: rgba(255,255,255,0.1); color: #fff; border: 1.5px solid rgba(255,255,255,0.35); backdrop-filter: blur(4px); }
 .hero-btn--ghost:hover { background: rgba(255,255,255,0.18); border-color: rgba(255,255,255,0.6); }
 
+.hero-msg-badge {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  background: #e53e3e;
+  color: #fff;
+  font-size: 0.62rem;
+  font-weight: 800;
+  min-width: 17px;
+  height: 17px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 3px;
+  border: 2px solid rgba(45,42,110,0.7);
+  pointer-events: none;
+  line-height: 1;
+}
+
 /* Stats */
 .hero-stats {
   display: flex;
@@ -207,7 +231,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 1rem 1.5rem 1rem 0.5rem;
+  padding: 2rem clamp(1rem, 3vw, 2.5rem) 2rem 1rem;
 }
 
 .listings-panel {
@@ -574,12 +598,14 @@
    RESPONSIVE — width
 ════════════════════════════════════════ */
 @media (max-width: 1000px) {
-  .hero-left { flex: 0 0 50%; padding: 2rem 1.5rem 2rem 5%; }
+  .hero-left { flex: 0 0 50%; padding: 2rem 1.5rem 2rem clamp(1.5rem, 4vw, 3rem); }
 }
 
-/* Mobile: stack vertically */
+/* Mobile: allow scrolling, stack vertically */
 @media (max-width: 960px) {
-  .hero-section   { min-height: auto; flex-direction: column; }
+  .home-container { height: auto; overflow: visible; }
+  .home-main      { overflow: visible; }
+  .hero-section   { flex: none; min-height: auto; flex-direction: column; align-items: stretch; }
   .hero-bg        { background-position: center center; }
   .hero-left      { flex: none; padding: 2.5rem 1.5rem 1.25rem; }
   .hero-right     { flex: none; padding: 0.75rem 1.25rem 1.5rem; }
@@ -614,7 +640,7 @@
    RESPONSIVE — height (short laptop screens)
 ════════════════════════════════════════ */
 @media (max-height: 750px) and (min-width: 961px) {
-  .hero-left    { gap: 0.5rem; padding: 1.2rem 2rem 1.2rem 8%; }
+  .hero-left    { gap: 0.5rem; padding: 1.2rem 2rem 1.2rem clamp(2rem, 6vw, 6rem); }
   .hero-subtitle { font-size: 0.8rem; }
   .hero-btn     { padding: 0.5rem 1rem; font-size: 0.8rem; }
   .hero-stat    { padding: 0.4rem 0.75rem; }
@@ -628,7 +654,7 @@
 }
 
 @media (max-height: 650px) and (min-width: 961px) {
-  .hero-left    { gap: 0.35rem; padding: 0.8rem 2rem 0.8rem 8%; }
+  .hero-left    { gap: 0.35rem; padding: 0.8rem 2rem 0.8rem clamp(2rem, 6vw, 6rem); }
   .hero-pill    { font-size: 0.62rem; padding: 0.22rem 0.65rem; }
   .hero-title-gold, .hero-title-light { font-size: clamp(1.5rem, 2.8vw, 2.4rem); }
   .hero-title-white { font-size: clamp(1rem, 1.8vw, 1.6rem); }

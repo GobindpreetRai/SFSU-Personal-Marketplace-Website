@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { isLoggedIn, goToLogin } from "../utils/auth";
+import { isLoggedIn, goToLogin, getUser } from "../utils/auth";
 
 import "./Home.css";
 import Navbar from "../components/Navbar";
@@ -25,9 +25,24 @@ function Home() {
   const dragScrollL = useRef(0);
   const hasDragged  = useRef(false);
 
-  const [listings, setListings] = useState([]);
-  const [atStart,  setAtStart]  = useState(true);
-  const [atEnd,    setAtEnd]    = useState(false);
+  const [listings, setListings]       = useState([]);
+  const [atStart,  setAtStart]        = useState(true);
+  const [atEnd,    setAtEnd]          = useState(false);
+  const [unreadCount, setUnreadCount] = useState(0);
+
+  useEffect(() => {
+    const user = getUser();
+    if (!isLoggedIn() || !user?.user_id) return;
+    fetch(`/api/messages/conversations?user_id=${user.user_id}`)
+      .then((r) => r.ok ? r.json() : { conversations: [] })
+      .then((data) => {
+        const total = (data.conversations || []).reduce(
+          (sum, c) => sum + (Number(c.unread_count) || 0), 0
+        );
+        setUnreadCount(total);
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     const loadListings = async () => {
@@ -181,8 +196,12 @@ function Home() {
                 onClick={() =>
                   isLoggedIn() ? navigate("/messages") : goToLogin(navigate, "/messages")
                 }
+                style={{ position: "relative" }}
               >
                 💬 Messages
+                {unreadCount > 0 && (
+                  <span className="hero-msg-badge">{unreadCount > 99 ? "99+" : unreadCount}</span>
+                )}
               </button>
             </div>
 
@@ -325,20 +344,6 @@ function Home() {
           </div>
         </section>
 
-      </div>
-
-      {/* ── Disclaimer ── */}
-      <div className="home-disclaimer">
-        <p>
-          <strong>Academic Disclaimer:</strong> This website is a student project built for
-          CSC 648 — Software Engineering at San Francisco State University (Spring 2026).
-          It is intended solely for educational and demonstration purposes. No real transactions
-          occur, no actual money is exchanged, and no personal data is collected or stored beyond
-          what is required for the course demo. All listings, users, and content are fictional or
-          created by students for testing purposes only. This site is not affiliated with, endorsed
-          by, or operated by San Francisco State University. Any resemblance to real products,
-          services, or marketplaces is coincidental.
-        </p>
       </div>
 
       <Footer />

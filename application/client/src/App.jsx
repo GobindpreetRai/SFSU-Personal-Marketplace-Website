@@ -1,4 +1,6 @@
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate, useLocation, useNavigate } from "react-router-dom";
+import { useEffect } from "react";
+import { isLoggedIn, verifySession } from "./utils/auth";
 import Home from "./home/Home";
 import About from "./about/About";
 import Listings from "./listings/Listings";
@@ -23,6 +25,18 @@ import Elton from "./about/members/Elton.jsx";
 import Gobindpreet from "./about/members/Gobindpreet.jsx";
 import Tayjon from "./about/members/Tayjon.jsx";
 
+function ProtectedRoute({ element }) {
+  const navigate = useNavigate();
+  const location = useLocation();
+  useEffect(() => {
+    verifySession(navigate);
+  }, [location.pathname]);
+  if (!isLoggedIn()) {
+    return <Navigate to={`/login?returnTo=${encodeURIComponent(location.pathname)}`} replace />;
+  }
+  return element;
+}
+
 function App() {
   return (
     <Routes>
@@ -33,12 +47,12 @@ function App() {
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
 
-      <Route path="/post-listing" element={<PostListing />} />
-      <Route path="/my-account" element={<MyAccount />} />
-      <Route path="/my-listings" element={<MyListings />} />
+      <Route path="/post-listing" element={<ProtectedRoute element={<PostListing />} />} />
+      <Route path="/my-account" element={<ProtectedRoute element={<MyAccount />} />} />
+      <Route path="/my-listings" element={<ProtectedRoute element={<MyListings />} />} />
       <Route path="/reviews" element={<Reviews />} />
-      <Route path="/messages" element={<Messages />} />
-      <Route path="/transactions" element={<AllTransactions />} />
+      <Route path="/messages" element={<ProtectedRoute element={<Messages />} />} />
+      <Route path="/transactions" element={<ProtectedRoute element={<AllTransactions />} />} />
       <Route path="/how-it-works" element={<HowItWorks />} />
       <Route path="/support" element={<Support />} />
       <Route path="/contact" element={<Contact />} />

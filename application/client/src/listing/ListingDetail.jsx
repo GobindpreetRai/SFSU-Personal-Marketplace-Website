@@ -18,7 +18,7 @@ const REPORT_REASONS = [
 /* ─────────────────────────────────────────────
    Report Modal
 ───────────────────────────────────────────── */
-function ReportModal({ listingId, onClose }) {
+function ReportModal({ listingId, sellerId, onClose }) {
   const [reason, setReason]         = useState("");
   const [details, setDetails]       = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -36,12 +36,12 @@ function ReportModal({ listingId, onClose }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           reporter_user_id:    currentUser?.user_id,
-          reported_user_id:    null,
+          reported_user_id:    sellerId || null,
           reported_listing_id: listingId,
           report_type:         "LISTING",
           reason_category:     reason,
           description:         details.trim(),
-          status:              "PENDING",
+          status:              "pending",
         }),
       });
       if (res.ok) {
@@ -270,7 +270,7 @@ function ListingDetail() {
   return (
     <div className="ld-page">
       <Navbar />
-      {showReport && <ReportModal listingId={id} onClose={() => setShowReport(false)} />}
+      {showReport && <ReportModal listingId={id} sellerId={listing?.seller_id} onClose={() => setShowReport(false)} />}
 
       <div className="ld-wrapper">
 
