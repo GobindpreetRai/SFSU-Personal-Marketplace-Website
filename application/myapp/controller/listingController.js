@@ -66,20 +66,18 @@ async function idSearch(req, res){
 }
 
 async function createListing(req, res) { 
-  //Has issues when the "status" in model function is set to "Pending"
-  //http://54.177.182.16:3000/listings/696977 is a valid item, but does not show up in display all items
-  const { seller_id, title, description, tags, price, condition } = req.body;
+  const { seller_id, title, description, tags, price, condition, location } = req.body;
 
   if (!req.session || !req.session.userId) {
     return res.status(401).json({ error: 'Session expired. Please log in again.' });
 }
 
-  if (!seller_id || !title || !description || price === undefined || price === null || price === "" || !condition) {
+  if (!seller_id || !title || !description || price === undefined || price === null || price === "" || !condition || !location) {
     return res.status(400).json({ error: 'seller_id, title, description, price, and condition are required.' });
   }
 
   try {
-    const [result] = await listingModel.createListing(seller_id, title, description, tags, price, condition);
+    const [result] = await listingModel.createListing(seller_id, title, description, tags, price, condition,location);
     return res.status(201).json({
       message: 'Listing created successfully.',
       listing_id: result.insertId,
@@ -89,6 +87,7 @@ async function createListing(req, res) {
       tags: tags,
       price,
       condition,
+      location,
       status: 'Pending'
     });
   } catch (err) {
@@ -172,13 +171,13 @@ async function deleteListing(req, res) {
 }
 
 async function updateListing(req, res) {
-  const {seller_id, listing_id, title, category, condition, price, description} = req.body; 
+  const {seller_id, listing_id, title, tags, condition, price, description,location} = req.body; 
 
   if (!req.session || !req.session.userId) {
     return res.status(401).json({ error: 'Session expired. Please log in again.' });
   }
 
-  await listingModel.updateListing(listing_id,title,category,condition,price,description);
+  await listingModel.updateListing(listing_id,title,tags,condition,price,description,location);
   return res.status(200).json({
     message: 'Listing updated'
   });
