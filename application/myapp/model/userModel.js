@@ -100,8 +100,15 @@ async function updateUserInfo(username, email,userId) {
   );
 }
 
+async function report(reporter_user_id, reported_user_id, reported_listing_id, report_type, reason_category, description, status) {
+  return pool.query(
+    "INSERT INTO reports (reporter_user_id, reported_user_id, reported_listing_id, report_type, reason_category, description, status) VALUES (?, ?, ?, ?, ?, ?, ?)",
+    [reporter_user_id, reported_user_id, reported_listing_id, report_type, reason_category, description, status]
+  );
+}
+
 module.exports = { 
   createUser, duplicateCheck, loginUser, saveVerificationToken, verifyUserToken, 
   markVerified, passwordResetToken, resetPassword, clearToken, getListings,
-  getConvos, updateUserInfo
+  getConvos, updateUserInfo, report
  };

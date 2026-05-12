@@ -87,8 +87,6 @@ async function register(req, res) {
             req.session.sfsu_email = sfsu_email.toLowerCase();
             req.session.check_role = 'USER'; // for now only users have registration thru api endpoint
 
-            
-
             return res.status(201).json({
                 message: 'Registration successful. Please check your email (possibly in junk) to verify your account.',
                 user: {
@@ -302,20 +300,26 @@ try {
 
 async function loadUserInfo (req, res) {
 
-if (!req.session || !req.session.userId) {
-  return res.status(401).json({ error: 'Not logged in.' });
-}
+  if (!req.session || !req.session.userId) {
+    return res.status(401).json({ error: 'Not logged in.' });
+  }
 
-const user_id = req.session.userId;
+  const user_id = req.session.userId;
+  try {
+    const [listings] = await userModel.getListings(user_id);
+    const [convos] = await userModel.getConvos(user_id);
 
-const [listings] = await userModel.getListings(user_id);
-const [convos] = await userModel.getConvos(user_id);
-
-return res.status(200).json({ 
-  message: 'Data loaded',
-  listings: listings,
-  conversations: convos
-});
+    return res.status(200).json({ 
+      message: 'Data loaded',
+      listings: listings,
+      conversations: convos
+    });
+  }
+  catch (err) {
+    return res.status(500).json({
+      message: "Server Error. Please try again later."
+    });
+  }
 }
 
 async function updateInfo (req, res) {
@@ -336,14 +340,38 @@ async function updateInfo (req, res) {
       return res.status(400).json({ error: "Only SFSU email addresses (@sfsu.edu) are allowed." });
   }  
   
+  try {
   await userModel.updateUserInfo(username,sfsu_email,req.session.userId);
-  return res.status(200).json({
-    message: 'Changes saved'
-  });
+    return res.status(200).json({
+      message: 'Changes saved'
+    });
+  }
+  catch (err) {
+    return res.status(500).json({
+      message: "Server Error. Please try again later."
+    });
+  }
 }
 
 async function report(req, res) {
-const {} = req.body
+  
+  const {reporter_user_id, reported_user_id, reported_listing_id, report_type, reason_category, description, status} = req.body;
+  try {
+    const [result] = await userModel.report(reporter_user_id, reported_user_id, reported_listing_id, report_type, reason_category, description, status);
+
+    // if (result) {
+    // result.insertId;
+    // }
+
+    return res.status(200).json({
+      message: "jaja"
+    });
+  }
+  catch (err) {
+    return res.status(500).json({
+      message: "Server Error. Please try again later."
+    });
+  }
 }
 
 module.exports = { 
