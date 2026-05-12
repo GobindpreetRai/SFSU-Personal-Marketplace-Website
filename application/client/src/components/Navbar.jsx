@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, startTransition } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { isLoggedIn, getUser, clearUser, goToLogin } from "../utils/auth";
 import "./Navbar.css";
@@ -16,25 +16,34 @@ function Navbar() {
 
   const loggedIn = isLoggedIn();
   const user     = getUser();
+  const userId   = user?.user_id ?? null;
   const initial  = (user?.username || user?.email || "U")[0].toUpperCase();
   const photo    = user?.photoUrl || null;
 
   // Close mobile menu on route change
-  useEffect(() => { setMenuOpen(false); setAvatarOpen(false); }, [location.pathname]);
+  useEffect(() => {
+    startTransition(() => {
+      setMenuOpen(false);
+      setAvatarOpen(false);
+    });
+  }, [location.pathname]);
 
   // Fetch unread message count whenever route changes (so it updates after visiting messages)
   useEffect(() => {
-    if (!loggedIn || !user?.user_id) { setUnreadCount(0); return; }
-    fetch(`/api/messages/conversations?user_id=${user.user_id}`)
+    if (!loggedIn || !userId) {
+      startTransition(() => setUnreadCount(0));
+      return;
+    }
+    fetch(`/api/messages/conversations?user_id=${userId}`)
       .then((r) => r.ok ? r.json() : { conversations: [] })
       .then((data) => {
         const total = (data.conversations || []).reduce(
           (sum, c) => sum + (Number(c.unread_count) || 0), 0
         );
-        setUnreadCount(total);
+        startTransition(() => setUnreadCount(total));
       })
-      .catch(() => setUnreadCount(0));
-  }, [location.pathname, loggedIn]);
+      .catch(() => startTransition(() => setUnreadCount(0)));
+  }, [location.pathname, loggedIn, userId]);
 
   useEffect(() => {
     const close = (e) => {
@@ -53,10 +62,12 @@ function Navbar() {
   };
 
   const handleLogout = async () => {
-    try { await fetch("/api/logout", { method: "POST" }); } catch (_) {}
+    try { await fetch("/api/logout", { method: "POST" }); } catch { /* ignored */ }
     clearUser();
-    setAvatarOpen(false);
-    setMenuOpen(false);
+    startTransition(() => {
+      setAvatarOpen(false);
+      setMenuOpen(false);
+    });
     navigate("/");
   };
 
