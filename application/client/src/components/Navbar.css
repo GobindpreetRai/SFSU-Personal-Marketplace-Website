@@ -20,8 +20,7 @@
 
 /* ── Shared Navbar ── */
 .shared-navbar {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
+  display: flex;
   align-items: center;
   gap: 1.5rem;
   padding: 0.75rem 2rem;
@@ -86,10 +85,14 @@
    CENTER: search
 ───────────────────────────────────────── */
 .navbar-search-area {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  justify-content: center;
+  width: 44%;
+  max-width: 560px;
   min-width: 0;
 }
 
@@ -161,6 +164,7 @@
   align-items: center;
   gap: 0.4rem;
   flex-shrink: 0;
+  margin-left: auto;
 }
 
 .navbar-text-link {
@@ -454,10 +458,10 @@
 /* Tablet: 768px – 1100px */
 @media (max-width: 1100px) {
   .shared-navbar {
-    grid-template-columns: auto 1fr auto;
     gap: 1rem;
     padding: 0.7rem 1.5rem;
   }
+  .navbar-search-area { width: 40%; }
 
   /* Hide long brand name, show short */
   .navbar-brand-name { display: none; }
@@ -474,7 +478,6 @@
 /* Mobile: < 768px — switch to hamburger layout */
 @media (max-width: 768px) {
   .shared-navbar {
-    grid-template-columns: auto 1fr auto;
     gap: 0.75rem;
     padding: 0.65rem 1rem;
     position: relative;   /* anchor for absolute mobile menu */

@@ -172,15 +172,37 @@ function formatDate(dateStr) {
 /* ─────────────────────────────────────────────
    Main Component
 ───────────────────────────────────────────── */
+const MOCK_LISTING = {
+  listing_id: "test",
+  title: "Calculus: Early Transcendentals — 9th Edition",
+  price: 45,
+  description: "Used for one semester in MATH 226. All pages intact, minimal highlighting in chapters 1–3 only. No water damage. Great condition for the price — same book goes for $180+ new at the SFSU bookstore.\n\nComes with the access code card (unused, still sealed).",
+  tags: "Textbooks",
+  condition: "Good",
+  status: "Active",
+  created_at: "2026-04-18T10:00:00Z",
+  seller_id: 99,
+  seller_username: "testuser",
+  location: "SFSU Library, 1st Floor — J. Paul Leonard Library",
+};
+
+const MOCK_PHOTOS = [
+  { photo_id: 1, url: "https://images.unsplash.com/photo-1589998059171-988d887df646?w=800&q=80" },
+  { photo_id: 2, url: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=800&q=80" },
+  { photo_id: 3, url: "https://images.unsplash.com/photo-1497633762265-9d179a990aa6?w=800&q=80" },
+];
+
 function ListingDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
 
-  const [listing, setListing]                 = useState(null);
-  const [photos, setPhotos]                   = useState([]);
+  const isMock = id === "test";
+
+  const [listing, setListing]                 = useState(isMock ? MOCK_LISTING : null);
+  const [photos, setPhotos]                   = useState(isMock ? MOCK_PHOTOS : []);
   const [activePhoto, setActivePhoto]         = useState(0);
-  const [loading, setLoading]                 = useState(true);
+  const [loading, setLoading]                 = useState(!isMock);
   const [showReport, setShowReport]           = useState(false);
   const [showMessageForm, setShowMessageForm] = useState(false);
   const [messageText, setMessageText]         = useState("");
@@ -188,6 +210,7 @@ function ListingDetail() {
   const [sendingMessage, setSendingMessage]   = useState(false);
 
   useEffect(() => {
+    if (isMock) return;
     const load = async () => {
       try {
         const [listingRes, photosRes] = await Promise.all([
@@ -294,157 +317,155 @@ function ListingDetail() {
         {/* ── 2-column grid ── */}
         <div className="ld-grid">
 
-          {/* ── LEFT 65%: Gallery + Safety Tips ── */}
+          {/* ── LEFT: Gallery ── */}
           <div className="ld-left-col">
-            <div className="ld-gallery">
-
-              {/* Main image with overlay arrows */}
-              <div className="ld-main-img-wrap">
-                {activePhotoUrl
-                  ? <img src={activePhotoUrl} alt={listing.title} className="ld-main-img-el" />
-                  : <div className="ld-img-placeholder">📦<br />No Image</div>
-                }
-                {photos.length > 1 && (
-                  <>
-                    <button
-                      className="ld-overlay-arrow ld-overlay-arrow--left"
-                      onClick={() => setActivePhoto((p) => Math.max(0, p - 1))}
-                      disabled={activePhoto === 0}
-                    >‹</button>
-                    <button
-                      className="ld-overlay-arrow ld-overlay-arrow--right"
-                      onClick={() => setActivePhoto((p) => Math.min(photos.length - 1, p + 1))}
-                      disabled={activePhoto === photos.length - 1}
-                    >›</button>
-                  </>
-                )}
-              </div>
-
-              {/* Thumbnail strip */}
-              {photos.length > 0 && (
-                <div className="ld-thumbs">
-                  {photos.map((p, i) => (
-                    <img
-                      key={p.photo_id || i}
-                      src={resolvePhoto(p)}
-                      alt={`Photo ${i + 1}`}
-                      className={`ld-thumb ${i === activePhoto ? "ld-thumb--active" : ""}`}
-                      onClick={() => setActivePhoto(i)}
-                    />
-                  ))}
-                </div>
+            <div className="ld-main-img-wrap">
+              {activePhotoUrl
+                ? <img src={activePhotoUrl} alt={listing.title} className="ld-main-img-el" />
+                : <div className="ld-img-placeholder">📦<br />No Image</div>
+              }
+              {photos.length > 1 && (
+                <>
+                  <button className="ld-overlay-arrow ld-overlay-arrow--left" onClick={() => setActivePhoto((p) => Math.max(0, p - 1))} disabled={activePhoto === 0}>‹</button>
+                  <button className="ld-overlay-arrow ld-overlay-arrow--right" onClick={() => setActivePhoto((p) => Math.min(photos.length - 1, p + 1))} disabled={activePhoto === photos.length - 1}>›</button>
+                </>
               )}
             </div>
 
-            {/* Description */}
-            <div className="ld-card ld-desc-card">
-              <h4 className="ld-card-heading">📋 Description</h4>
-              <p className="ld-desc-text">{listing.description || "No description provided."}</p>
-            </div>
-          </div>
-
-          {/* ── RIGHT 35%: Info + Seller + Location ── */}
-          <div className="ld-right-col">
-
-            {/* Info card */}
-            <div className="ld-info-card">
-              <span className="ld-category-pill">{listing.tags || "Item"}</span>
-              <h1 className="ld-title">{listing.title}</h1>
-              <p className="ld-price">${Number(listing.price).toFixed(2)}</p>
-
-              <div className="ld-divider" />
-
-              <div className="ld-meta-table">
-                {metaRows.map(({ icon, label, value }) => (
-                  <div className="ld-meta-row" key={label}>
-                    <span className="ld-meta-icon">{icon}</span>
-                    <span className="ld-meta-label">{label}</span>
-                    <span className="ld-meta-value">{value}</span>
-                  </div>
+            {photos.length > 0 && (
+              <div className="ld-thumbs-row">
+                {photos.map((p, i) => (
+                  <img
+                    key={p.photo_id || i}
+                    src={resolvePhoto(p)}
+                    alt={`Photo ${i + 1}`}
+                    className={`ld-thumb ${i === activePhoto ? "ld-thumb--active" : ""}`}
+                    onClick={() => setActivePhoto(i)}
+                  />
                 ))}
               </div>
+            )}
+          </div>
 
-              <div className="ld-divider" />
+          {/* ── RIGHT (sticky): All product info ── */}
+          <div className="ld-right-col">
+            <span className="ld-category-pill">{listing.tags || "Item"}</span>
+            <h1 className="ld-title">{listing.title}</h1>
+            <p className="ld-price">${Number(listing.price).toFixed(2)}</p>
 
-              {/* Primary CTA */}
-              {!isLoggedIn() ? (
-                <button className="ld-message-btn" onClick={() => goToLogin(navigate, location.pathname)}>
-                  Message Seller
-                </button>
-              ) : messageSent ? (
-                <div className="ld-message-sent">
-                  ✅ Message sent! The seller will reply shortly.
-                  <button className="ld-message-again" onClick={() => setMessageSent(false)}>Send another</button>
+            <div className="ld-divider" />
+
+            <div className="ld-meta-table">
+              {metaRows.map(({ icon, label, value }) => (
+                <div className="ld-meta-row" key={label}>
+                  <span className="ld-meta-icon">{icon}</span>
+                  <span className="ld-meta-label">{label}</span>
+                  <span className="ld-meta-value">{value}</span>
                 </div>
-              ) : showMessageForm ? (
-                <div className="ld-quick-message">
-                  <textarea
-                    className="ld-message-input"
-                    rows={3}
-                    placeholder="Hi, is this still available?"
-                    value={messageText}
-                    onChange={(e) => setMessageText(e.target.value)}
-                  />
-                  <div className="ld-message-actions">
-                    <button className="ld-msg-cancel" onClick={() => { setShowMessageForm(false); setMessageText(""); }}>Cancel</button>
-                    <button className="ld-msg-send" onClick={handleSendMessage} disabled={!messageText.trim() || sendingMessage}>
-                      {sendingMessage ? "Sending…" : "Send"}
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <button className="ld-message-btn" onClick={() => setShowMessageForm(true)}>
-                  Message Seller
-                </button>
-              )}
-
-              {/* Secondary CTA — Report */}
-              <button className="ld-report-btn" onClick={() => setShowReport(true)}>
-                🚩 Report this listing
-              </button>
+              ))}
             </div>
 
-            {/* Seller card */}
-            <div className="ld-card">
-              <h4 className="ld-card-heading">About the Seller</h4>
-              <div className="ld-seller-row">
-                <div className="ld-seller-avatar">S</div>
-                <div className="ld-seller-info">
-                  <div className="ld-seller-name-line">
-                    <span className="ld-seller-name">SFSU Student</span>
-                    <span className="ld-verified-badge">✔ Verified</span>
-                  </div>
-                  <div className="ld-seller-stars">
-                    ★★★★<span style={{ fontSize: "0.75rem" }}>½</span>
-                    <span className="ld-seller-review-count">4.5 · 5 reviews</span>
-                  </div>
-                  <p className="ld-seller-checks">
-                    Email Verified · Phone Verified · SFSU Student ID Verified
-                  </p>
+            <div className="ld-divider" />
+
+            {/* CTA */}
+            {!isLoggedIn() ? (
+              <button className="ld-message-btn" onClick={() => goToLogin(navigate, location.pathname)}>
+                💬 Message Seller
+              </button>
+            ) : messageSent ? (
+              <div className="ld-message-sent">
+                ✅ Message sent! The seller will reply shortly.
+                <button className="ld-message-again" onClick={() => setMessageSent(false)}>Send another</button>
+              </div>
+            ) : showMessageForm ? (
+              <div className="ld-quick-message">
+                <textarea
+                  className="ld-message-input"
+                  rows={3}
+                  placeholder="Hi, is this still available?"
+                  value={messageText}
+                  onChange={(e) => setMessageText(e.target.value)}
+                />
+                <div className="ld-message-actions">
+                  <button className="ld-msg-cancel" onClick={() => { setShowMessageForm(false); setMessageText(""); }}>Cancel</button>
+                  <button className="ld-msg-send" onClick={handleSendMessage} disabled={!messageText.trim() || sendingMessage}>
+                    {sendingMessage ? "Sending…" : "Send"}
+                  </button>
                 </div>
               </div>
-            </div>
+            ) : (
+              <button className="ld-message-btn" onClick={() => setShowMessageForm(true)}>
+                💬 Message Seller
+              </button>
+            )}
 
-            {/* Location card */}
-            <div className="ld-card">
-              <h4 className="ld-card-heading">📍 Location</h4>
-              <iframe
-                title="SFSU Campus Map"
-                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3155.0!2d-122.4784!3d37.7225!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x808f7e07b4a0a0a9%3A0xd7e8e2b1c8e3a0c5!2sSan%20Francisco%20State%20University!5e0!3m2!1sen!2sus!4v1"
-                width="100%"
-                height="175"
-                style={{ border: 0, borderRadius: "12px", display: "block" }}
-                allowFullScreen=""
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-              />
-              <p className="ld-location-note">Exact meetup location will be shared in chat.</p>
-              <p className="ld-location-address">San Francisco State University, San Francisco, CA 94132</p>
-            </div>
+            <button className="ld-report-btn" onClick={() => setShowReport(true)}>
+              🚩 Report this listing
+            </button>
 
           </div>
         </div>
 
+        {/* ── Below grid: Description + Seller + Location ── */}
+        <div className="ld-bottom">
+          <div className="ld-card">
+            <h4 className="ld-card-heading">📋 Description</h4>
+            <p className="ld-desc-text">{listing.description || "No description provided."}</p>
+          </div>
+
+          <div className="ld-bottom-cards">
+            <div className="ld-card">
+              <h4 className="ld-card-heading">About the Seller</h4>
+              <div className="ld-seller-row">
+                <div className="ld-seller-avatar">
+                  {(listing.seller_username || "S")[0].toUpperCase()}
+                </div>
+                <div className="ld-seller-info">
+                  <div className="ld-seller-name-line">
+                    <span className="ld-seller-name">{listing.seller_username || "SFSU Student"}</span>
+                    <span className="ld-verified-badge">✔ Verified</span>
+                  </div>
+                  <p className="ld-seller-checks">SFSU Student · Verified Member</p>
+                </div>
+              </div>
+              <div className="ld-confidence-banner">
+                <span className="ld-confidence-icon">✔</span>
+                <div>
+                  <p className="ld-confidence-title">Buy with confidence</p>
+                  <p className="ld-confidence-sub">All SFSU student sellers are verified.</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="ld-card">
+              <h4 className="ld-card-heading">📍 Pickup Location</h4>
+              {listing.location ? (
+                <>
+                  <a
+                    className="ld-location-address ld-location-link"
+                    href={`https://www.google.com/maps/search/${encodeURIComponent(listing.location)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {listing.location} ↗
+                  </a>
+                  <iframe
+                    title="Pickup location map"
+                    src={`https://maps.google.com/maps?q=${encodeURIComponent(listing.location)}&output=embed`}
+                    width="100%"
+                    height="160"
+                    style={{ border: 0, borderRadius: "10px", display: "block", marginTop: "0.6rem" }}
+                    allowFullScreen=""
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                  />
+                </>
+              ) : (
+                <p className="ld-location-note">Exact meetup location will be shared in chat.</p>
+              )}
+            </div>
+          </div>
+        </div>
 
       </div>
 
