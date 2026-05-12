@@ -106,7 +106,6 @@ function Messages() {
   const location  = useLocation();
   const user      = getUser();
   const messagesEndRef = useRef(null);
-  const menuRef        = useRef(null);
 
   const [conversations, setConversations] = useState([]);
   const [activeId, setActiveId]           = useState(null);
@@ -119,19 +118,10 @@ function Messages() {
   const [loadingMsgs, setLoadingMsgs]     = useState(false);
   const [sending, setSending]             = useState(false);
   const [showReport, setShowReport]       = useState(false);
-  const [showMenu, setShowMenu]           = useState(false);
 
   useEffect(() => {
     if (!isLoggedIn()) { goToLogin(navigate, "/messages"); return; }
     fetchConversations();
-  }, []);
-
-  useEffect(() => {
-    const handleClickOutside = (e) => {
-      if (menuRef.current && !menuRef.current.contains(e.target)) setShowMenu(false);
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
   const fetchConversations = async () => {
@@ -180,6 +170,32 @@ function Messages() {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
+  // Live polling — silently refresh every 3 s
+  useEffect(() => {
+    const poll = async () => {
+      if (!user) return;
+      try {
+        // Refresh conversations (unread counts)
+        const cRes = await authFetch(`/api/messages/conversations?user_id=${user.user_id}`);
+        if (cRes.ok) {
+          const data = await cRes.json();
+          setConversations(data.conversations || []);
+        }
+        // Refresh active conversation messages
+        if (activeId) {
+          const mRes = await authFetch(`/api/messages/${activeId}?user_id=${user.user_id}`);
+          if (mRes.ok) {
+            const data = await mRes.json();
+            setMessages(data.messages || []);
+          }
+        }
+      } catch { /* silent */ }
+    };
+
+    const interval = setInterval(poll, 3000);
+    return () => clearInterval(interval);
+  }, [activeId, user?.user_id]);
+
   const handleSend = async () => {
     if (!reply.trim() || !activeConv || sending) return;
     setSending(true);
@@ -202,16 +218,6 @@ function Messages() {
     finally { setSending(false); }
   };
 
-  const handleDeleteConversation = async () => {
-    setShowMenu(false);
-    if (!activeId) return;
-    setConversations((prev) => prev.filter((c) => c.convo_id !== activeId));
-    setActiveId(null);
-    setMessages([]);
-    try {
-      await authFetch(`/api/messages/conversations/${activeId}`, { method: "DELETE" });
-    } catch { /* optimistic — backend endpoint pending */ }
-  };
 
   const activeConv  = conversations.find((c) => c.convo_id === activeId) || null;
   const otherUserId = (c) => c.buyer_id === user?.user_id ? c.seller_id : c.buyer_id;
@@ -338,26 +344,13 @@ function Messages() {
                     View Listing
                   </button>
 
-                  {/* 3-dot menu */}
-                  <div className="msg-menu-wrap" ref={menuRef}>
-                    <button className="msg-menu-btn" onClick={() => setShowMenu((v) => !v)}>⋯</button>
-                    {showMenu && (
-                      <div className="msg-menu-dropdown">
-                        <button
-                          className="msg-menu-item msg-menu-item--danger"
-                          onClick={() => { setShowMenu(false); setShowReport(true); }}
-                        >
-                          🚩 Report User
-                        </button>
-                        <button
-                          className="msg-menu-item"
-                          onClick={handleDeleteConversation}
-                        >
-                          🗑 Delete Conversation
-                        </button>
-                      </div>
-                    )}
-                  </div>
+                  {/* Report button */}
+                  <button
+                    className="msg-report-header-btn"
+                    onClick={() => setShowReport(true)}
+                  >
+                    🚩 Report
+                  </button>
                 </div>
 
                 {/* Item summary bar */}

@@ -3,9 +3,9 @@
 ═══════════════════════════════════════════ */
 .ld-page {
   min-height: 100vh;
-  background: #f4f3fb;
+  background: #f5f5f7;
   font-family: "Inter", "Segoe UI", Arial, sans-serif;
-  color: #1a1a1a;
+  color: #111111;
   display: flex;
   flex-direction: column;
 }
@@ -26,12 +26,12 @@
   max-width: 1160px;
   margin: 0 auto;
   width: 100%;
-  padding: 1.5rem 1.5rem 4rem;
+  padding: 2rem 1.5rem 5rem;
   box-sizing: border-box;
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 1.75rem;
 }
 
 /* ═══════════════════════════════════════════
@@ -78,62 +78,130 @@
 }
 
 /* ═══════════════════════════════════════════
-   2-Column grid (65 / 35)
+   2-Column grid — image left, info right
 ═══════════════════════════════════════════ */
 .ld-grid {
   display: grid;
-  grid-template-columns: minmax(0, 65fr) minmax(0, 35fr);
-  gap: 1.25rem;
-  align-items: stretch;
+  grid-template-columns: minmax(0, 56fr) minmax(0, 44fr);
+  gap: 3rem;
+  align-items: start;
 }
 
-.ld-left-col,
+.ld-left-col {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+}
+
 .ld-right-col {
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
-}
-
-/* ═══════════════════════════════════════════
-   Universal card shell
-   — applies to gallery, info, description,
-     seller, safety, and location cards
-═══════════════════════════════════════════ */
-.ld-card,
-.ld-info-card,
-.ld-gallery {
+  min-width: 0;
+  position: sticky;
+  top: 112px;
+  align-self: start;
   background: #ffffff;
-  border-radius: 16px;
-  padding: 22px 24px;
-  box-shadow:
-    0 1px 2px rgba(55, 48, 120, 0.05),
-    0 4px 16px rgba(55, 48, 120, 0.07);
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 18px;
+  padding: 28px 28px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04), 0 12px 32px rgba(0, 0, 0, 0.07);
   box-sizing: border-box;
 }
 
-.ld-card-heading {
-  font-size: 0.88rem;
-  font-weight: 700;
-  color: #0f0f1e;
-  margin: 0;
-  letter-spacing: 0.01em;
+/* ── Below-grid row: description + seller + location ── */
+.ld-bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.ld-bottom-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
 }
 
 /* ═══════════════════════════════════════════
-   Gallery card
+   Card shell (description / seller / location)
 ═══════════════════════════════════════════ */
-.ld-gallery { gap: 0.875rem; }
+.ld-card {
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 18px;
+  padding: 28px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  box-sizing: border-box;
+  width: 100%;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04), 0 12px 32px rgba(0, 0, 0, 0.07);
+}
+
+.ld-card-heading {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #111;
+  margin: 0;
+  letter-spacing: -0.1px;
+}
+
+/* ═══════════════════════════════════════════
+   Gallery — no card background, just image
+═══════════════════════════════════════════ */
+
+/* Thumbnail row below image */
+.ld-thumbs-row {
+  display: flex;
+  gap: 0.6rem;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+/* Feature highlights */
+.ld-features {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  border-top: 1px solid #f0f0f0;
+  margin-top: 0.25rem;
+}
+
+.ld-feature-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 0.9rem 0;
+  border-bottom: 1px solid #f0f0f0;
+}
+.ld-feature-row:last-child { border-bottom: none; }
+
+.ld-feature-icon { font-size: 1.3rem; flex-shrink: 0; margin-top: 0.1rem; }
+
+.ld-feature-title {
+  display: block;
+  font-size: 0.87rem;
+  font-weight: 700;
+  color: #111;
+  margin-bottom: 0.15rem;
+}
+
+.ld-feature-desc {
+  font-size: 0.78rem;
+  color: #888;
+  margin: 0;
+  line-height: 1.4;
+}
 
 .ld-main-img-wrap {
   position: relative;
   width: 100%;
   aspect-ratio: 4 / 3;
-  border-radius: 12px;
+  border-radius: 18px;
   overflow: hidden;
   background: #eae9f6;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08), 0 20px 48px rgba(0, 0, 0, 0.12);
 }
 
 .ld-main-img-el {
@@ -189,20 +257,21 @@
 }
 
 .ld-thumb {
-  width: 80px;
-  height: 80px;
+  width: 88px;
+  height: 88px;
   object-fit: cover;
-  border-radius: 10px;
-  border: 2px solid transparent;
+  border-radius: 12px;
+  border: 2.5px solid transparent;
   flex-shrink: 0;
   cursor: pointer;
   background: #eae9f6;
-  transition: border-color 0.15s, box-shadow 0.15s;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
 }
-.ld-thumb:hover { border-color: #a5b4fc; }
+.ld-thumb:hover { border-color: #a5b4fc; transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.13); }
 .ld-thumb--active {
   border-color: #4f46e5;
-  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.18), 0 4px 12px rgba(0,0,0,0.1);
 }
 
 /* ═══════════════════════════════════════════
@@ -212,29 +281,29 @@
   display: inline-flex;
   align-items: center;
   font-size: 0.7rem;
-  font-weight: 700;
-  color: #4f46e5;
-  background: #eef2ff;
-  padding: 0.2rem 0.72rem;
+  font-weight: 600;
+  color: #666;
+  background: #f3f3f3;
+  padding: 0.22rem 0.75rem;
   border-radius: 20px;
   width: fit-content;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
   text-transform: uppercase;
 }
 
 .ld-title {
-  font-size: 1.5rem;
+  font-size: 1.85rem;
   font-weight: 800;
-  color: #0f0f1e;
+  color: #111;
   margin: 0;
-  line-height: 1.22;
-  letter-spacing: -0.3px;
+  line-height: 1.2;
+  letter-spacing: -0.4px;
 }
 
 .ld-price {
-  font-size: 1.95rem;
+  font-size: 2rem;
   font-weight: 800;
-  color: #4f46e5;
+  color: #111;
   margin: 0;
   letter-spacing: -0.5px;
 }
@@ -286,31 +355,27 @@
   border-radius: 20px;
 }
 
-/* ─── Message CTA ─── */
+/* ─── Message CTA — black, full width ─── */
 .ld-message-btn {
   all: unset;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 0.5rem;
   width: 100%;
-  background: #4f46e5;
+  background: #111;
   color: #fff;
-  font-size: 0.94rem;
+  font-size: 0.95rem;
   font-weight: 700;
-  padding: 0.9rem;
+  padding: 0.95rem;
   border-radius: 12px;
   box-sizing: border-box;
   letter-spacing: 0.01em;
-  box-shadow: 0 4px 14px rgba(79, 70, 229, 0.32);
-  transition: background 0.18s, transform 0.12s, box-shadow 0.18s;
+  transition: background 0.15s, transform 0.1s;
 }
-.ld-message-btn:hover {
-  background: #4338ca;
-  transform: translateY(-1px);
-  box-shadow: 0 6px 20px rgba(79, 70, 229, 0.4);
-}
-.ld-message-btn:active { transform: translateY(0); box-shadow: none; }
+.ld-message-btn:hover { background: #333; transform: translateY(-1px); }
+.ld-message-btn:active { transform: translateY(0); }
 
 .ld-quick-message {
   display: flex;
@@ -392,7 +457,7 @@
   text-decoration: underline;
 }
 
-/* ─── Report button ─── */
+/* ─── Report button — outlined ─── */
 .ld-report-btn {
   all: unset;
   cursor: pointer;
@@ -402,16 +467,16 @@
   gap: 0.4rem;
   width: 100%;
   box-sizing: border-box;
-  border: 1.5px solid #fecaca;
+  border: 1.5px solid #e0e0e0;
   border-radius: 12px;
-  padding: 0.78rem;
-  font-size: 0.83rem;
+  padding: 0.88rem;
+  font-size: 0.88rem;
   font-weight: 600;
-  color: #dc2626;
+  color: #555;
   background: transparent;
-  transition: background 0.15s, border-color 0.15s;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
 }
-.ld-report-btn:hover { background: #fff5f5; border-color: #f87171; }
+.ld-report-btn:hover { background: #fff5f5; border-color: #fca5a5; color: #dc2626; }
 
 /* ═══════════════════════════════════════════
    Seller card
@@ -489,6 +554,42 @@
 /* ═══════════════════════════════════════════
    Location card
 ═══════════════════════════════════════════ */
+.ld-confidence-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  background: #eef2ff;
+  border-radius: 10px;
+  padding: 0.75rem 1rem;
+  margin-top: 1rem;
+}
+
+.ld-confidence-icon {
+  flex-shrink: 0;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: #6366f1;
+  color: #fff;
+  font-size: 0.7rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ld-confidence-title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #3730a3;
+  margin: 0 0 0.1rem;
+}
+
+.ld-confidence-sub {
+  font-size: 0.78rem;
+  color: #4338ca;
+  margin: 0;
+}
+
 .ld-location-note {
   font-size: 0.78rem;
   color: #aaa;
@@ -502,16 +603,20 @@
   margin: 0;
 }
 
-/* ═══════════════════════════════════════════
-   Description card — stretches to match
-   the bottom of the right column
-═══════════════════════════════════════════ */
-.ld-desc-card { flex: 1; }
+.ld-location-link {
+  display: inline-block;
+  color: #2563eb;
+  text-decoration: none;
+  font-weight: 600;
+}
+.ld-location-link:hover {
+  text-decoration: underline;
+}
 
 .ld-desc-text {
-  font-size: 0.875rem;
-  color: #4a4a6a;
-  line-height: 1.8;
+  font-size: 1rem;
+  color: #3a3a52;
+  line-height: 1.85;
   margin: 0;
   white-space: pre-wrap;
 }
@@ -758,21 +863,20 @@
    Responsive
 ═══════════════════════════════════════════ */
 @media (max-width: 1000px) {
-  .ld-grid { grid-template-columns: minmax(0, 60fr) minmax(0, 40fr); }
+  .ld-grid { grid-template-columns: 1fr 1fr; gap: 2rem; }
 }
 
 @media (max-width: 720px) {
-  .ld-grid { grid-template-columns: 1fr; }
-  .ld-right-col { order: -1; }
+  .ld-grid { grid-template-columns: 1fr; gap: 1.5rem; }
+  .ld-right-col { position: static; }
+  .ld-bottom-cards { grid-template-columns: 1fr; }
   .ld-topbar { flex-direction: column; align-items: flex-start; }
 }
 
 @media (max-width: 480px) {
   .ld-wrapper { padding: 1rem 1rem 2.5rem; }
-  .ld-safety-grid { grid-template-columns: 1fr; }
-  .ld-title  { font-size: 1.25rem; }
-  .ld-price  { font-size: 1.65rem; }
-  .ld-card,
-  .ld-info-card,
-  .ld-gallery { padding: 16px 18px; }
+  .ld-title  { font-size: 1.4rem; }
+  .ld-price  { font-size: 1.6rem; }
+  .ld-card   { padding: 16px; }
+  .ld-grid   { gap: 1rem; }
 }

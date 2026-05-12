@@ -31,9 +31,12 @@ async function filterQuery(query) {
 
 async function idQuery(listingId) {
     return pool.query(
-            `SELECT listing_id, seller_id, title, description, tags, status, price, created_at, \`condition\`, location
-            FROM listings
-            WHERE listing_id = ?`,
+            `SELECT l.listing_id, l.seller_id, l.title, l.description, l.tags, l.status,
+                    l.price, l.created_at, l.\`condition\`, l.location,
+                    u.username AS seller_username
+             FROM listings l
+             LEFT JOIN users u ON l.seller_id = u.user_id
+             WHERE l.listing_id = ?`,
             [listingId]
     );
 }
