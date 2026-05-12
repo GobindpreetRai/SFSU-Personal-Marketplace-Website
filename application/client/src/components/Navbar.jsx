@@ -113,6 +113,12 @@ function Navbar() {
           <>
             <button className="navbar-text-link" onClick={() => go("/my-account")}>My Account</button>
             <button className="navbar-text-link" onClick={() => go("/my-listings")}>My Listings</button>
+            <button className="navbar-messages-btn" onClick={() => go("/messages")}>
+              💬 Messages
+              {unreadCount > 0 && (
+                <span className="navbar-messages-badge">{unreadCount > 99 ? "99+" : unreadCount}</span>
+              )}
+            </button>
             <div className="navbar-divider" />
             <button className="navbar-add-btn" onClick={() => go("/post-listing")}>+ Add a Listing</button>
 

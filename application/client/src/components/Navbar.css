@@ -188,6 +188,37 @@
   flex-shrink: 0;
 }
 
+.navbar-messages-btn {
+  all: unset;
+  cursor: pointer;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: #444;
+  padding: 0.3rem 0.2rem;
+  transition: color 0.15s;
+}
+.navbar-messages-btn:hover { color: #4f46e5; }
+
+.navbar-messages-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #ef4444;
+  color: #fff;
+  font-size: 0.65rem;
+  font-weight: 800;
+  line-height: 1;
+  box-sizing: border-box;
+}
+
 .navbar-signin-btn,
 .navbar-add-btn {
   all: unset;

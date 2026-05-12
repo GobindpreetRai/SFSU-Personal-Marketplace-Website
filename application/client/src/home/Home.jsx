@@ -33,15 +33,20 @@ function Home() {
   useEffect(() => {
     const user = getUser();
     if (!isLoggedIn() || !user?.user_id) return;
-    fetch(`/api/messages/conversations?user_id=${user.user_id}`)
-      .then((r) => r.ok ? r.json() : { conversations: [] })
-      .then((data) => {
-        const total = (data.conversations || []).reduce(
-          (sum, c) => sum + (Number(c.unread_count) || 0), 0
-        );
-        setUnreadCount(total);
-      })
-      .catch(() => {});
+    const fetchUnread = () => {
+      fetch(`/api/messages/conversations?user_id=${user.user_id}`)
+        .then((r) => r.ok ? r.json() : { conversations: [] })
+        .then((data) => {
+          const total = (data.conversations || []).reduce(
+            (sum, c) => sum + (Number(c.unread_count) || 0), 0
+          );
+          setUnreadCount(total);
+        })
+        .catch(() => {});
+    };
+    fetchUnread();
+    const interval = setInterval(fetchUnread, 10000);
+    return () => clearInterval(interval);
   }, []);
 
   useEffect(() => {
