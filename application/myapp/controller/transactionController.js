@@ -105,7 +105,7 @@ async function getUserTransactions(req, res) {
             status:     transaction.status,
             type:       transaction.type,
             other_user: transaction.other_user,
-            photo_url:  transaction.photo_url ? `/${transaction.photo_url}` : null
+            photo:  transaction.photo_url ? `/${transaction.photo_url}` : null
         }));
 
         return res.status(200).json({ transactions });
