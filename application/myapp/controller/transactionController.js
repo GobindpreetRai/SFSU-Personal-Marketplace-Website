@@ -104,7 +104,8 @@ async function getUserTransactions(req, res) {
             date:       new Date(transaction.date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }),
             status:     transaction.status,
             type:       transaction.type,
-            other_user: transaction.other_user
+            other_user: transaction.other_user,
+            photo_url:  transaction.photo_url ? `/${transaction.photo_url}` : null
         }));
 
         return res.status(200).json({ transactions });
