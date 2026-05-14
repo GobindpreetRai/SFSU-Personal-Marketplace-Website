@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useState, useRef, useCallback } from "react";
+import { flushSync } from "react-dom";
 import { useNavigate, useLocation } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
@@ -230,7 +231,15 @@ function Messages() {
       const res = await authFetch(`/api/messages/${convId}?user_id=${user.user_id}`);
       if (res.ok) {
         const data = await res.json();
-        setMessages(data.messages || []);
+        // flushSync forces React to update the DOM right now so scrollHeight is
+        // already correct when we read it on the very next line.
+        flushSync(() => {
+          setMessages(data.messages || []);
+          setLoadingMsgs(false);
+        });
+        const container = chatContainerRef.current;
+        if (container) container.scrollTop = container.scrollHeight;
+        return; // skip finally setLoadingMsgs — already done above
       }
       const activeConv = conversations.find((c) => c.convo_id === convId);
       if (activeConv?.listing_id) {
@@ -252,20 +261,14 @@ function Messages() {
     prevMessageCount.current = 0;
   }, [activeId]);
 
-  // useLayoutEffect fires synchronously after React updates the DOM but before
-  // the browser paints — so scrollHeight already reflects all new message nodes.
+  // Smooth scroll when a single new WebSocket message arrives in real-time.
+  // Initial loads are handled by flushSync inside fetchMessages.
   useLayoutEffect(() => {
     if (messages.length === 0) return;
-    const container = chatContainerRef.current;
-    if (!container) return;
     const isNewMessage = messages.length === prevMessageCount.current + 1;
     prevMessageCount.current = messages.length;
     if (isNewMessage) {
-      // Smooth scroll only for a single newly sent/received message
       messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-    } else {
-      // Instant jump to bottom when loading a convo, switching convos, or returning to page
-      container.scrollTop = container.scrollHeight;
     }
   }, [messages]);
 
