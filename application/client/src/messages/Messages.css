@@ -1,3 +1,27 @@
+/* ── WebSocket status indicator ── */
+.msg-ws-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+.msg-ws-dot--open        { background: #22c55e; }
+.msg-ws-dot--connecting  { background: #f59e0b; animation: msg-blink 1s ease-in-out infinite; }
+.msg-ws-dot--closed      { background: #ef4444; animation: msg-blink 1s ease-in-out infinite; }
+
+@keyframes msg-blink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.3; }
+}
+
+.msg-ws-label {
+  font-size: 0.72rem;
+  color: #9ca3af;
+  font-weight: 500;
+}
+
 /* ── Page shell ── */
 .msg-page {
   height: 100vh;

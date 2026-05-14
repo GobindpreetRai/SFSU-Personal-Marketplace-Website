@@ -1,9 +1,87 @@
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef, useCallback } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import { isLoggedIn, goToLogin, getUser, authFetch } from "../utils/auth";
 import "./Messages.css";
+
+/* ─────────────────────────────────────────
+   WebSocket URL — same host, swap protocol
+───────────────────────────────────────── */
+function getWsUrl() {
+  const proto = window.location.protocol === "https:" ? "wss" : "ws";
+  const host  = window.location.host;          // e.g. localhost:5173 or prod domain
+  return `${proto}://${host}/ws`;
+}
+
+/* ─────────────────────────────────────────
+   useWebSocket hook
+   - Auto-connects on mount
+   - Sends { type:"auth", user_id } on open
+   - Joins/leaves a conversation room
+   - Reconnects with exponential back-off
+   - Returns: { send, status }
+   - Calls onMessage(event) for every inbound frame
+───────────────────────────────────────── */
+function useWebSocket({ userId, onMessage }) {
+  const wsRef       = useRef(null);
+  const retryRef    = useRef(0);
+  const retryTimer  = useRef(null);
+  const unmounted   = useRef(false);
+  const [status, setStatus] = useState("connecting"); // connecting | open | closed
+
+  const connect = useCallback(() => {
+    if (unmounted.current) return;
+    setStatus("connecting");
+
+    const ws = new WebSocket(getWsUrl());
+    wsRef.current = ws;
+
+    ws.onopen = () => {
+      retryRef.current = 0;
+      setStatus("open");
+      // Authenticate this socket with the server
+      ws.send(JSON.stringify({ type: "auth", user_id: userId }));
+    };
+
+    ws.onmessage = (evt) => {
+      try {
+        const data = JSON.parse(evt.data);
+        onMessage(data);
+      } catch { /* ignore malformed frames */ }
+    };
+
+    ws.onclose = () => {
+      if (unmounted.current) return;
+      setStatus("closed");
+      // Exponential back-off: 1s, 2s, 4s, 8s … capped at 30s
+      const delay = Math.min(1000 * 2 ** retryRef.current, 30000);
+      retryRef.current += 1;
+      retryTimer.current = setTimeout(connect, delay);
+    };
+
+    ws.onerror = () => ws.close(); // triggers onclose → reconnect
+  }, [userId, onMessage]);
+
+  useEffect(() => {
+    if (!userId) return;
+    unmounted.current = false;
+    connect();
+    return () => {
+      unmounted.current = true;
+      clearTimeout(retryTimer.current);
+      wsRef.current?.close();
+    };
+  }, [userId, connect]);
+
+  const send = useCallback((payload) => {
+    if (wsRef.current?.readyState === WebSocket.OPEN) {
+      wsRef.current.send(JSON.stringify(payload));
+    }
+  }, []);
+
+  return { send, status };
+}
 
 function avatarColor(id) {
   const colors = ["#ddd8f8","#d1fae5","#fef3c7","#fce7f3","#e0f2fe","#ffe4e6"];
@@ -170,31 +248,62 @@ function Messages() {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
-  // Live polling — silently refresh every 3 s
-  useEffect(() => {
-    const poll = async () => {
-      if (!user) return;
-      try {
-        // Refresh conversations (unread counts)
-        const cRes = await authFetch(`/api/messages/conversations?user_id=${user.user_id}`);
-        if (cRes.ok) {
-          const data = await cRes.json();
-          setConversations(data.conversations || []);
-        }
-        // Refresh active conversation messages
-        if (activeId) {
-          const mRes = await authFetch(`/api/messages/${activeId}?user_id=${user.user_id}`);
-          if (mRes.ok) {
-            const data = await mRes.json();
-            setMessages(data.messages || []);
-          }
-        }
-      } catch { /* silent */ }
-    };
+  /* ── WebSocket message handler ── */
+  const activeIdRef = useRef(activeId);
+  useEffect(() => { activeIdRef.current = activeId; }, [activeId]);
 
-    const interval = setInterval(poll, 3000);
-    return () => clearInterval(interval);
-  }, [activeId, user?.user_id]);
+  const handleWsMessage = useCallback((data) => {
+    switch (data.type) {
+
+      // A new chat message arrived in any conversation
+      case "new_message": {
+        const { convo_id, message } = data;
+        // If this conversation is currently open → append the message
+        if (convo_id === activeIdRef.current) {
+          setMessages((prev) => {
+            // Deduplicate by message_id
+            if (prev.some((m) => m.message_id === message.message_id)) return prev;
+            return [...prev, message];
+          });
+        }
+        // Always refresh the sidebar conversation list (unread counts, last message)
+        setConversations((prev) =>
+          prev.map((c) =>
+            c.convo_id === convo_id
+              ? {
+                  ...c,
+                  unread_count: convo_id === activeIdRef.current ? 0 : (c.unread_count || 0) + 1,
+                  last_message: message.message_content,
+                  updated_at:   message.created_at,
+                }
+              : c
+          )
+        );
+        break;
+      }
+
+      // Server confirms a conversation list refresh is needed
+      case "convo_updated": {
+        fetchConversations();
+        break;
+      }
+
+      default:
+        break;
+    }
+  }, []);
+
+  const { send: wsSend, status: wsStatus } = useWebSocket({
+    userId:    user?.user_id,
+    onMessage: handleWsMessage,
+  });
+
+  // Tell the server which conversation room we're in
+  useEffect(() => {
+    if (!activeId) return;
+    wsSend({ type: "join_convo", convo_id: activeId });
+    return () => wsSend({ type: "leave_convo", convo_id: activeId });
+  }, [activeId, wsSend]);
 
   const handleSend = async () => {
     if (!reply.trim() || !activeConv || sending) return;
@@ -333,7 +442,11 @@ function Messages() {
                   </div>
                   <div className="msg-chat-header-info">
                     <p className="msg-chat-name">{otherName(activeConv)}</p>
-                    <p className="msg-chat-meta">SFSU Student</p>
+                    <p className="msg-chat-meta">
+                      SFSU Student&nbsp;
+                      <span className={`msg-ws-dot msg-ws-dot--${wsStatus}`} title={wsStatus === "open" ? "Live" : wsStatus === "connecting" ? "Connecting…" : "Reconnecting…"} />
+                      <span className="msg-ws-label">{wsStatus === "open" ? "Live" : wsStatus === "connecting" ? "Connecting…" : "Reconnecting…"}</span>
+                    </p>
                   </div>
 
                   {/* View Listing button */}

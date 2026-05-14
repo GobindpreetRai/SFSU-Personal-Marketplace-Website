@@ -611,8 +611,9 @@ function MyListings() {
     setSoldTarget(item);
   };
 
-  /* Buyer confirmed → mark sold */
+  /* Buyer confirmed → mark sold + create transaction */
   const handleConfirmSale = async (item, buyer) => {
+    // Mark listing as Sold
     try {
       await fetch(`/api/listings/${item.id}/status`, {
         method: "PATCH",
@@ -620,6 +621,22 @@ function MyListings() {
         body: JSON.stringify({ status: "Sold" }),
       });
     } catch { /* optimistic */ }
+
+    // Create transaction record for both seller and buyer
+    try {
+      await fetch("/api/transactions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          listing_id: item.id,
+          seller_id:  currentUser?.user_id,
+          buyer_id:   buyer.user_id,
+          price:      item.price,
+          status:     "Completed",
+        }),
+      });
+    } catch { /* optimistic — transaction will be created when backend is ready */ }
+
     setListings((prev) => prev.map((l) => l.id === item.id ? { ...l, status: "Sold" } : l));
     setSoldTarget(null);
   };
