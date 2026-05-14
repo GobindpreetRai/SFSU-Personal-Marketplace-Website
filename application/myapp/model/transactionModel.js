@@ -40,7 +40,7 @@ async function getTransactionsByUser(user_id) {
         `SELECT
             transaction.transaction_id                                              AS id,
             transaction.listing_id,
-            transaction.title,
+            listing.title,
             transaction.price,
             transaction.created_at                                                  AS date,
             transaction.status,
