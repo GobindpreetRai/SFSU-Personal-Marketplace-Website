@@ -188,48 +188,37 @@
 }
 .mya-tips-modal-close:hover { background: #3730a3; }
 
-/* ── Hero Profile Card ── */
-.mya-hero-card {
+/* ── Two-column profile layout ── */
+.mya-profile-layout {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+/* Left profile card */
+.mya-profile-card {
   background: #fff;
   border-radius: 20px;
-  box-shadow: 0 4px 24px rgba(0,0,0,0.09);
-  overflow: hidden;
-}
-
-.mya-hero-band {
-  height: 105px;
-  background: linear-gradient(135deg, #1e1b4b 0%, #3730a3 55%, #6366f1 100%);
-  position: relative;
-}
-
-.mya-hero-band::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
-  background-size: 18px 18px;
-}
-
-.mya-hero-body {
+  box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+  padding: 2rem 1.5rem;
   display: flex;
-  align-items: flex-start;
-  gap: 2rem;
-  padding: 0 2.5rem 2rem;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+  text-align: center;
 }
 
 .mya-hero-avatar-wrap {
   position: relative;
-  width: 114px;
-  height: 114px;
+  width: 100px;
+  height: 100px;
   flex-shrink: 0;
   cursor: pointer;
   border-radius: 50%;
   overflow: hidden;
-  box-shadow: 0 6px 20px rgba(0,0,0,0.2);
-  border: 4px solid #fff;
-  margin-top: -57px;
-  z-index: 1;
-  background: #ddd8f8;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.18);
+  margin-bottom: 0.4rem;
 }
 
 .mya-avatar-img { width: 100%; height: 100%; object-fit: cover; }
@@ -237,13 +226,13 @@
 .mya-avatar-placeholder {
   width: 100%;
   height: 100%;
-  background: #ddd8f8;
+  background: #5b5bd6;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 2.8rem;
+  font-size: 2.6rem;
   font-weight: 800;
-  color: #5b5bd6;
+  color: #fff;
 }
 
 .mya-avatar-overlay {
@@ -258,6 +247,61 @@
   transition: opacity 0.2s;
 }
 .mya-hero-avatar-wrap:hover .mya-avatar-overlay { opacity: 1; }
+
+/* Right welcome card */
+.mya-welcome-card {
+  background: #fff;
+  border-radius: 20px;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+  overflow: hidden;
+}
+
+.mya-welcome-top-bar {
+  height: 4px;
+  background: linear-gradient(90deg, #3730a3, #6366f1);
+}
+
+.mya-welcome-body {
+  padding: 1.75rem 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.mya-welcome-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.mya-welcome-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #5b5bd6;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.mya-welcome-name {
+  margin: 0;
+  font-size: 1.65rem;
+  font-weight: 800;
+  color: #111;
+  line-height: 1.2;
+}
+
+.mya-welcome-info {
+  display: flex;
+  gap: 2.5rem;
+  flex-wrap: wrap;
+}
+
+/* Right column wrapper */
+.mya-right-col {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
 
 .mya-hero-center {
   flex: 0 0 auto;
@@ -398,7 +442,7 @@
 /* ── Two-column main layout ── */
 .mya-main {
   display: grid;
-  grid-template-columns: 300px 1fr;
+  grid-template-columns: 220px 1fr;
   gap: 1.25rem;
   align-items: stretch;
 }
@@ -710,6 +754,7 @@
   align-items: center;
   justify-content: center;
   border: 1px solid #ede9fe;
+  margin-top: -0.75rem;
 }
 
 .mya-trust-left {
@@ -751,9 +796,20 @@
 }
 
 /* ── Role Toggle Bar ── */
-.mya-role-toggle-wrap {
-  display: flex;
-  justify-content: center;
+/* Both views stacked in same cell so container height = max of both */
+.mya-role-container {
+  display: grid;
+  grid-template-columns: 1fr;
+}
+
+.mya-role-pane {
+  grid-row: 1;
+  grid-column: 1;
+}
+
+.mya-role-pane--hidden {
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .mya-role-toggle {
@@ -764,7 +820,6 @@
   box-shadow: 0 2px 14px rgba(0,0,0,0.09);
   gap: 0.45rem;
   width: 100%;
-  max-width: 560px;
 }
 
 .mya-role-btn {

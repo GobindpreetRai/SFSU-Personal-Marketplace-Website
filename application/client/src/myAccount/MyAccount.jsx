@@ -92,22 +92,6 @@ function SellerView({ navigate, listings, transactions, messageCount }) {
     <>
       {showTipsModal && <SellingTipsModal onClose={() => setShowTipsModal(false)} />}
 
-      {/* Stats */}
-      <div className="mya-stats-grid">
-        <div className="mya-stat-card" onClick={() => navigate("/my-listings")}>
-          <div className="mya-stat-icon-wrap mya-stat-icon-wrap--purple">🏷️</div>
-          <p className="mya-stat-num">{activeCount}</p>
-          <p className="mya-stat-label">Active Listings</p>
-          <p className="mya-stat-link">View my listings →</p>
-        </div>
-        
-        <div className="mya-stat-card" onClick={() => navigate("/messages")}>
-          <div className="mya-stat-icon-wrap mya-stat-icon-wrap--teal">💬</div>
-          <p className="mya-stat-num">{messageCount}</p>
-          <p className="mya-stat-label">Messages</p>
-          <p className="mya-stat-link">View messages →</p>
-        </div>
-      </div>
 
       {/* Two-column main */}
       <div className="mya-main">
@@ -127,29 +111,11 @@ function SellerView({ navigate, listings, transactions, messageCount }) {
               <span className="mya-insight-val">{soldCount}</span>
             </div>
             <div className="mya-insight-row">
-              <div className="mya-insight-icon-label"><span>⭐</span><span className="mya-insight-key">Positive Ratings</span></div>
-              <span className="mya-insight-val">—</span>
+              <div className="mya-insight-icon-label"><span>🏷️</span><span className="mya-insight-key">Active Listings</span></div>
+              <span className="mya-insight-val">{activeCount}</span>
             </div>
           </div>
 
-          <div className="mya-tips-card">
-            <div className="mya-tips-card-content">
-              <div className="mya-tips-text">
-                <h3 className="mya-tips-heading">Want to sell faster?</h3>
-                <p className="mya-tips-desc">Add clear photos, detailed descriptions, and respond quickly to buyers.</p>
-                <button className="mya-tips-btn" onClick={() => setShowTipsModal(true)}>⚙ View Selling Tips</button>
-              </div>
-              <div className="mya-tips-illustration" aria-hidden="true">
-                <div className="mya-tips-bars">
-                  <div className="mya-tips-bar" style={{ height: "35%" }} />
-                  <div className="mya-tips-bar" style={{ height: "58%" }} />
-                  <div className="mya-tips-bar" style={{ height: "78%" }} />
-                  <div className="mya-tips-bar" style={{ height: "100%" }} />
-                </div>
-                <span className="mya-tips-plant">🌱</span>
-              </div>
-            </div>
-          </div>
         </aside>
 
         <div className="mya-content">
@@ -159,7 +125,11 @@ function SellerView({ navigate, listings, transactions, messageCount }) {
               <button className="mya-tx-view-all" onClick={() => navigate("/transactions")}>View all →</button>
             </div>
             {recentTx.length === 0 ? (
-              <p style={{ color: "#888", fontSize: "0.9rem", padding: "1rem 0" }}>No transactions yet.</p>
+              <div className="mya-buyer-empty">
+                <span>🏷️</span>
+                <p>No transactions yet. Start selling!</p>
+                <button className="mya-tips-btn" onClick={() => navigate("/post-listing")}>+ Add a Listing</button>
+              </div>
             ) : (
               <table className="mya-tx-table">
                 <thead><tr><th>Item</th><th>Type</th><th>Price</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
@@ -202,22 +172,6 @@ function BuyerView({ navigate, transactions, messageCount }) {
 
   return (
     <>
-      {/* Stats */}
-      <div className="mya-stats-grid">
-        <div className="mya-stat-card" onClick={() => navigate("/transactions")}>
-          <div className="mya-stat-icon-wrap mya-stat-icon-wrap--purple">🛒</div>
-          <p className="mya-stat-num">{bought.length}</p>
-          <p className="mya-stat-label">Items Purchased</p>
-          <p className="mya-stat-link">View purchase history →</p>
-        </div>
-        
-        <div className="mya-stat-card" onClick={() => navigate("/messages")}>
-          <div className="mya-stat-icon-wrap mya-stat-icon-wrap--teal">💬</div>
-          <p className="mya-stat-num">{messageCount}</p>
-          <p className="mya-stat-label">Messages</p>
-          <p className="mya-stat-link">View messages →</p>
-        </div>
-      </div>
 
       {/* Two-column main */}
       <div className="mya-main">
@@ -419,14 +373,14 @@ function MyAccount() {
       <div className="mya-body">
 
         <div className="mya-topbar">
-          <button className="mya-back-btn" onClick={() => navigate(-1)}>‹ Back</button>
+          <button className="mya-back-btn" onClick={() => navigate(-1)}>← Back to Home</button>
         </div>
 
-        {/* Hero Profile Card */}
-        <div className="mya-hero-card">
-          <div className="mya-hero-band" />
-          <div className="mya-hero-body">
+        {/* ── Two-column profile layout ── */}
+        <div className="mya-profile-layout">
 
+          {/* Left: profile card */}
+          <div className="mya-profile-card">
             <div className="mya-hero-avatar-wrap" onClick={() => fileRef.current.click()}>
               {photo
                 ? <img src={photo} alt="profile" className="mya-avatar-img" />
@@ -434,56 +388,62 @@ function MyAccount() {
               <div className="mya-avatar-overlay">📷</div>
               <input ref={fileRef} type="file" accept="image/*" hidden onChange={handlePhotoChange} />
             </div>
+            <h2 className="mya-display-name">{displayName}</h2>
+            <span className="mya-student-badge">SFSU Student</span>
+            <div className="mya-online-row">
+              <span className="mya-online-dot" />
+              <span className="mya-online-label">Online</span>
+            </div>
+            {saved && <span className="mya-saved-badge">✅ Saved!</span>}
+            <button className="mya-edit-profile-btn" onClick={openModal}>✏ Edit Profile</button>
+          </div>
 
-            <div className="mya-hero-center">
-              <h1 className="mya-display-name">{displayName}</h1>
-              <span className="mya-student-badge">SFSU Student</span>
-              <div className="mya-online-row">
-                <span className="mya-online-dot" />
-                <span className="mya-online-label">Online</span>
+          {/* Right: welcome banner + role toggle */}
+          <div className="mya-right-col">
+            <div className="mya-welcome-card">
+              <div className="mya-welcome-top-bar" />
+              <div className="mya-welcome-body">
+                <div className="mya-welcome-text">
+                  <span className="mya-welcome-label">WELCOME BACK,</span>
+                  <h1 className="mya-welcome-name">{displayName} 👋</h1>
+                </div>
+                <div className="mya-welcome-info">
+                  <div className="mya-info-row">
+                    <span className="mya-info-icon">✉️</span>
+                    <div><p className="mya-info-label">Email</p><p className="mya-info-value">{email || "—"}</p></div>
+                  </div>
+                  <div className="mya-info-row">
+                    <span className="mya-info-icon">📅</span>
+                    <div><p className="mya-info-label">Member Since</p><p className="mya-info-value">{memberSince}</p></div>
+                  </div>
+                  <div className="mya-info-row">
+                    <span className="mya-info-icon">📍</span>
+                    <div><p className="mya-info-label">Location</p><p className="mya-info-value">San Francisco, CA</p></div>
+                  </div>
+                </div>
               </div>
-              {saved && <span className="mya-saved-badge">✅ Saved!</span>}
-              <button className="mya-edit-profile-btn" onClick={openModal}>✏ Edit Profile</button>
             </div>
 
-            <div className="mya-hero-info">
-              <div className="mya-info-row">
-                <span className="mya-info-icon">✉️</span>
-                <div><p className="mya-info-label">Email</p><p className="mya-info-value">{email}</p></div>
-              </div>
-              <div className="mya-info-row">
-                <span className="mya-info-icon">📍</span>
-                <div><p className="mya-info-label">Location</p><p className="mya-info-value">San Francisco, CA</p></div>
-              </div>
-              <div className="mya-info-row">
-                <span className="mya-info-icon">📅</span>
-                <div><p className="mya-info-label">Member Since</p><p className="mya-info-value">{memberSince}</p></div>
-              </div>
+            <div className="mya-role-toggle">
+              <button
+                className={`mya-role-btn ${roleTab === "buyer" ? "mya-role-btn--active" : ""}`}
+                onClick={() => setRoleTab("buyer")}
+              >
+                <span className="mya-role-icon">🛒</span>
+                <span>Buyer</span>
+                <span className="mya-role-desc">View your purchases &amp; saved items</span>
+              </button>
+              <button
+                className={`mya-role-btn ${roleTab === "seller" ? "mya-role-btn--active" : ""}`}
+                onClick={() => setRoleTab("seller")}
+              >
+                <span className="mya-role-icon">🏷️</span>
+                <span>Seller</span>
+                <span className="mya-role-desc">Manage your listings &amp; sales</span>
+              </button>
             </div>
-
           </div>
-        </div>
 
-        {/* ── Role Toggle ── */}
-        <div className="mya-role-toggle-wrap">
-          <div className="mya-role-toggle">
-            <button
-              className={`mya-role-btn ${roleTab === "buyer" ? "mya-role-btn--active" : ""}`}
-              onClick={() => setRoleTab("buyer")}
-            >
-              <span className="mya-role-icon">🛒</span>
-              <span>Buyer</span>
-              <span className="mya-role-desc">View your purchases &amp; saved items</span>
-            </button>
-            <button
-              className={`mya-role-btn ${roleTab === "seller" ? "mya-role-btn--active" : ""}`}
-              onClick={() => setRoleTab("seller")}
-            >
-              <span className="mya-role-icon">🏷️</span>
-              <span>Seller</span>
-              <span className="mya-role-desc">Manage your listings &amp; sales</span>
-            </button>
-          </div>
         </div>
 
         {/* ── Role content ── */}
