@@ -1,8 +1,10 @@
 require('dotenv').config();
 const express = require("express");
-const path = require("path");
-const app = express();
-const cors = require('cors');
+const http    = require("http");
+const path    = require("path");
+const app     = express();
+const server  = http.createServer(app);
+const cors    = require('cors');
 const verifier = require('nodemailer');
 app.use(cors());
 
@@ -14,7 +16,8 @@ const userRoutes = require('./api/routes');
 const listingRoutes = require('./api/listings');
 const photoRoutes = require('./api/photos');
 const mylistingRoute = require('./api/my-listings.js');
-const messageRoutes      = require('./api/messages.js');
+const messageRoutes = require('./api/messages.js');
+const ws            = require('./websocket.js');
 const transactionRoutes  = require('./api/transactions.js');
 
 const pool = require('./database/database.js');
@@ -92,5 +95,8 @@ app.get('*', (req, res) => {
   res.sendFile(path.join(clientDistPath, 'index.html'));
 });
 
+// Start WebSocket server
+ws.init(server);
+
 const PORT = 3000;
-app.listen(PORT, "0.0.0.0", () => console.log(`Server on ${PORT}`));
+server.listen(PORT, "0.0.0.0", () => console.log(`Server on ${PORT}`));
