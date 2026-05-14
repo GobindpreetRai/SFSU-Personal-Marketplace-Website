@@ -80,4 +80,38 @@ async function getBuyerTransactions(req, res) {
     }
 }
 
-module.exports = { createTransaction, getSellerTransactions, getBuyerTransactions };
+// GET /api/transactions?user_id=X
+// Returns all transactions for a user with listing title, type, and other user's username
+async function getUserTransactions(req, res) {
+    if (!req.session || !req.session.userId) {
+        return res.status(401).json({ error: 'Session expired. Please log in again.' });
+    }
+
+    const userId = parseInt(req.query.user_id, 10);
+
+    if (isNaN(userId)) {
+        return res.status(400).json({ error: 'Invalid user ID.' });
+    }
+
+    try {
+        const rows = await transactionModel.getTransactionsByUser(userId);
+
+        const transactions = rows.map(transaction => ({
+            id:         transaction.id,
+            listing_id: transaction.listing_id,
+            title:      transaction.title,
+            price:      transaction.price,
+            date:       new Date(transaction.date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }),
+            status:     transaction.status,
+            type:       transaction.type,
+            other_user: transaction.other_user
+        }));
+
+        return res.status(200).json({ transactions });
+    } catch (err) {
+        console.error('[getUserTransactions]', err);
+        return res.status(500).json({ error: 'Server error. Please try again later.' });
+    }
+}
+
+module.exports = { createTransaction, getSellerTransactions, getBuyerTransactions, getUserTransactions };
