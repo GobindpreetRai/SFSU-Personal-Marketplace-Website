@@ -183,7 +183,8 @@ function Messages() {
   const navigate  = useNavigate();
   const location  = useLocation();
   const user      = getUser();
-  const messagesEndRef = useRef(null);
+  const messagesEndRef    = useRef(null);
+  const chatContainerRef  = useRef(null);
 
   const [conversations, setConversations] = useState([]);
   const [activeId, setActiveId]           = useState(null);
@@ -245,11 +246,32 @@ function Messages() {
   };
 
   const prevMessageCount = useRef(0);
+  // Reset prevMessageCount whenever the active conversation changes so the
+  // first batch of messages for a new convo always gets an instant jump.
   useEffect(() => {
+    prevMessageCount.current = 0;
+  }, [activeId]);
+
+  useEffect(() => {
+    if (messages.length === 0) return;
+    const container = chatContainerRef.current;
+    if (!container) return;
     const isNewMessage = messages.length === prevMessageCount.current + 1;
     prevMessageCount.current = messages.length;
-    // Smooth scroll for new incoming messages, instant jump when loading a conversation
-    messagesEndRef.current?.scrollIntoView({ behavior: isNewMessage ? "smooth" : "auto" });
+    if (isNewMessage) {
+      // Smooth scroll for a single new incoming/sent message
+      requestAnimationFrame(() => {
+        messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+      });
+    } else {
+      // Instant jump to bottom after loading a conversation (or coming back to the page).
+      // Double rAF ensures the browser has fully painted the message list before we measure scrollHeight.
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          container.scrollTop = container.scrollHeight;
+        });
+      });
+    }
   }, [messages]);
 
   /* ── WebSocket message handler ── */
@@ -485,7 +507,7 @@ function Messages() {
                 </div>
 
                 {/* Messages */}
-                <div className="msg-chat-messages">
+                <div className="msg-chat-messages" ref={chatContainerRef}>
                   {loadingMsgs ? (
                     <p className="msg-chat-hint">Loading messages…</p>
                   ) : messages.length === 0 ? (
