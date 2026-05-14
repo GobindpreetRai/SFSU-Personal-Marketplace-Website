@@ -14,7 +14,8 @@ const userRoutes = require('./api/routes');
 const listingRoutes = require('./api/listings');
 const photoRoutes = require('./api/photos');
 const mylistingRoute = require('./api/my-listings.js');
-const messageRoutes = require('./api/messages.js')
+const messageRoutes      = require('./api/messages.js');
+const transactionRoutes  = require('./api/transactions.js');
 
 const pool = require('./database/database.js');
 
@@ -65,6 +66,7 @@ app.use('/api/listings', listingRoutes);
 app.use('/api/photos', photoRoutes);
 app.use('/api/my-listings', mylistingRoute);
 app.use('/api/messages', messageRoutes);
+app.use('/api/transactions', transactionRoutes);
 
 // ── Live marketplace stats ──
 app.get('/api/stats', async (req, res) => {
