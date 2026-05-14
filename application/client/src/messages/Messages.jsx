@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef, useCallback } from "react";
+import { useEffect, useLayoutEffect, useState, useRef, useCallback } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
@@ -252,25 +252,20 @@ function Messages() {
     prevMessageCount.current = 0;
   }, [activeId]);
 
-  useEffect(() => {
+  // useLayoutEffect fires synchronously after React updates the DOM but before
+  // the browser paints — so scrollHeight already reflects all new message nodes.
+  useLayoutEffect(() => {
     if (messages.length === 0) return;
     const container = chatContainerRef.current;
     if (!container) return;
     const isNewMessage = messages.length === prevMessageCount.current + 1;
     prevMessageCount.current = messages.length;
     if (isNewMessage) {
-      // Smooth scroll for a single new incoming/sent message
-      requestAnimationFrame(() => {
-        messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-      });
+      // Smooth scroll only for a single newly sent/received message
+      messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
     } else {
-      // Instant jump to bottom after loading a conversation (or coming back to the page).
-      // Double rAF ensures the browser has fully painted the message list before we measure scrollHeight.
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          container.scrollTop = container.scrollHeight;
-        });
-      });
+      // Instant jump to bottom when loading a convo, switching convos, or returning to page
+      container.scrollTop = container.scrollHeight;
     }
   }, [messages]);
 
