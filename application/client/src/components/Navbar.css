@@ -179,6 +179,7 @@
   transition: color 0.2s, background 0.2s;
 }
 .navbar-text-link:hover { color: #fff; background: rgba(255,255,255,0.1); }
+.navbar-text-link--with-badge { display: inline-flex; align-items: center; gap: 0.4rem; }
 
 .navbar-divider {
   width: 1px;

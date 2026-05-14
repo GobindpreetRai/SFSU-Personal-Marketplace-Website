@@ -244,8 +244,12 @@ function Messages() {
     finally { setLoadingMsgs(false); }
   };
 
+  const prevMessageCount = useRef(0);
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    const isNewMessage = messages.length === prevMessageCount.current + 1;
+    prevMessageCount.current = messages.length;
+    // Smooth scroll for new incoming messages, instant jump when loading a conversation
+    messagesEndRef.current?.scrollIntoView({ behavior: isNewMessage ? "smooth" : "auto" });
   }, [messages]);
 
   /* ── WebSocket message handler ── */
