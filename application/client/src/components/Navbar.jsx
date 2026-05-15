@@ -28,9 +28,9 @@ function Navbar() {
     });
   }, [location.pathname]);
 
-  // Fetch unread message count whenever route changes (so it updates after visiting messages)
+  // Fetch unread count on route change (also resets after visiting /messages)
   useEffect(() => {
-    if (!loggedIn || !userId) {
+    if (!loggedIn || !userId || location.pathname === "/messages") {
       startTransition(() => setUnreadCount(0));
       return;
     }
@@ -44,6 +44,29 @@ function Navbar() {
       })
       .catch(() => startTransition(() => setUnreadCount(0)));
   }, [location.pathname, loggedIn, userId]);
+
+  // Real-time unread badge: open a WebSocket while away from /messages so
+  // incoming messages increment the count without a page navigation.
+  useEffect(() => {
+    if (!loggedIn || !userId || location.pathname === "/messages") return;
+
+    const proto = window.location.protocol === "https:" ? "wss" : "ws";
+    const ws = new WebSocket(`${proto}://${window.location.host}/ws`);
+
+    ws.onopen = () => ws.send(JSON.stringify({ type: "auth", user_id: userId }));
+
+    ws.onmessage = (evt) => {
+      try {
+        const data = JSON.parse(evt.data);
+        if (data.type === "new_message") {
+          startTransition(() => setUnreadCount((c) => c + 1));
+        }
+      } catch { /* ignore malformed frames */ }
+    };
+
+    return () => ws.close();
+  }, [loggedIn, userId, location.pathname]);
+
 
   useEffect(() => {
     const close = (e) => {
