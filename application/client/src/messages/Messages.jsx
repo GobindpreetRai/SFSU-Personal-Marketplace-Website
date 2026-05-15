@@ -233,16 +233,17 @@ function Messages() {
         const data = await res.json();
         setMessages(data.messages || []);
         setLoadingMsgs(false);
-        return; // skip finally setLoadingMsgs — already done above
-      }
-      const activeConv = conversations.find((c) => c.convo_id === convId);
-      if (activeConv?.listing_id) {
-        const photoRes = await fetch(`/api/photos/${activeConv.listing_id}`);
-        if (photoRes.ok) {
-          const photoData = await photoRes.json();
-          const first = photoData.photos?.[0];
-          if (first) setListingPhoto(`/${first.image_file_path}`);
+        // Fetch listing photo concurrently — don't await so messages show immediately
+        const activeConv = conversations.find((c) => c.convo_id === convId);
+        if (activeConv?.listing_id) {
+          authFetch(`/api/photos/${activeConv.listing_id}`).then(async (photoRes) => {
+            if (!photoRes.ok) return;
+            const photoData = await photoRes.json();
+            const first = photoData.photos?.[0];
+            if (first) setListingPhoto(`/${first.image_file_path}`);
+          }).catch(() => {});
         }
+        return; // skip finally setLoadingMsgs — already done above
       }
     } catch (err) { console.error("[fetchMessages]", err); }
     finally { setLoadingMsgs(false); }
