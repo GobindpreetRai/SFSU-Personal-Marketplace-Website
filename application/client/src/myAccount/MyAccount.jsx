@@ -138,8 +138,8 @@ function SellerView({ navigate, listings, transactions, messageCount }) {
                     <tr key={tx.id}>
                       <td>
                         <div className="mya-tx-item-cell">
-                          {tx.photo
-                            ? <img src={tx.photo} alt={tx.title} className="mya-tx-img" />
+                          {tx.photo_url
+                            ? <img src={`/${tx.photo_url}`} alt={tx.title} className="mya-tx-img" />
                             : <div className="mya-tx-img-placeholder" />}
                           <div>
                             <p className="mya-tx-item-title">{tx.title}</p>
@@ -223,8 +223,8 @@ function BuyerView({ navigate, transactions, messageCount }) {
                     <tr key={tx.id}>
                       <td>
                         <div className="mya-tx-item-cell">
-                          {tx.photo
-                            ? <img src={tx.photo} alt={tx.title} className="mya-tx-img" />
+                          {tx.photo_url
+                            ? <img src={`/${tx.photo_url}`} alt={tx.title} className="mya-tx-img" />
                             : <div className="mya-tx-img-placeholder" />}
                           <div><p className="mya-tx-item-title">{tx.title}</p></div>
                         </div>
