@@ -213,7 +213,7 @@ function Messages() {
         const data = await res.json();
         const convos = data.conversations || [];
         setConversations(convos);
-        if (convos.length > 0 && !activeId) setActiveId(convos[0].convo_id);
+        if (convos.length > 0 && !activeIdRef.current) setActiveId(convos[0].convo_id);
       }
     } catch (err) { console.error("[fetchConversations]", err); }
     finally { setLoadingConvos(false); }
