@@ -1,5 +1,4 @@
 import { useEffect, useLayoutEffect, useState, useRef, useCallback } from "react";
-import { flushSync } from "react-dom";
 import { useNavigate, useLocation } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
@@ -99,6 +98,7 @@ function formatTime(ts) {
   if (diffDays < 7)  return d.toLocaleDateString("en-US", { weekday: "short" });
   return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
+
 
 const REPORT_TYPES = ["Suspicious behavior","Scam or fraud","Inappropriate messages","Harassment","Fake profile","Other"];
 
@@ -231,14 +231,8 @@ function Messages() {
       const res = await authFetch(`/api/messages/${convId}?user_id=${user.user_id}`);
       if (res.ok) {
         const data = await res.json();
-        // flushSync forces React to update the DOM right now so scrollHeight is
-        // already correct when we read it on the very next line.
-        flushSync(() => {
-          setMessages(data.messages || []);
-          setLoadingMsgs(false);
-        });
-        const container = chatContainerRef.current;
-        if (container) container.scrollTop = container.scrollHeight;
+        setMessages(data.messages || []);
+        setLoadingMsgs(false);
         return; // skip finally setLoadingMsgs — already done above
       }
       const activeConv = conversations.find((c) => c.convo_id === convId);
@@ -254,17 +248,24 @@ function Messages() {
     finally { setLoadingMsgs(false); }
   };
 
-  const prevMessageCount = useRef(0);
-  // Reset prevMessageCount whenever the active conversation changes so the
-  // first batch of messages for a new convo always gets an instant jump.
+  const prevMessageCount  = useRef(0);
+  const jumpToBottomRef   = useRef(false);
+
+  // Mark that the next messages update should jump to the bottom instantly.
   useEffect(() => {
     prevMessageCount.current = 0;
+    jumpToBottomRef.current  = true;
   }, [activeId]);
 
-  // Smooth scroll when a single new WebSocket message arrives in real-time.
-  // Initial loads are handled by flushSync inside fetchMessages.
   useLayoutEffect(() => {
     if (messages.length === 0) return;
+    if (jumpToBottomRef.current) {
+      jumpToBottomRef.current = false;
+      prevMessageCount.current = messages.length;
+      const container = chatContainerRef.current;
+      if (container) container.scrollTop = container.scrollHeight;
+      return;
+    }
     const isNewMessage = messages.length === prevMessageCount.current + 1;
     prevMessageCount.current = messages.length;
     if (isNewMessage) {
@@ -431,18 +432,30 @@ function Messages() {
                   <div
                     key={c.convo_id}
                     className={`msg-convo-item${c.convo_id === activeId ? " msg-convo-item--active" : ""}`}
-                    onClick={() => setActiveId(c.convo_id)}
+                    onClick={() => {
+                      setActiveId(c.convo_id);
+                      setConversations((prev) =>
+                        prev.map((x) => x.convo_id === c.convo_id ? { ...x, unread_count: 0 } : x)
+                      );
+                    }}
                   >
                     <div className="msg-convo-avatar" style={{ background: avatarColor(otherUserId(c)) }}>
                       {c.buyer_id === user?.user_id ? "S" : "B"}
                     </div>
                     <div className="msg-convo-info">
-                      <span className="msg-convo-name">{otherName(c)}</span>
+                      <span className={`msg-convo-name${c.unread_count > 0 ? " msg-convo-name--bold" : ""}`}>
+                        {otherName(c)}
+                      </span>
                       <p className="msg-convo-item-label">{c.listing_title}</p>
                       <p className="msg-convo-last">Tap to view messages</p>
                     </div>
                     <div className="msg-convo-meta">
                       <span className="msg-convo-time">{formatTime(c.created_at)}</span>
+                      {c.unread_count > 0 && (
+                        <span className="msg-unread-dot">
+                          {c.unread_count > 99 ? "99+" : c.unread_count}
+                        </span>
+                      )}
                     </div>
                   </div>
                 ))
