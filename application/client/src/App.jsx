@@ -13,7 +13,6 @@ import Contact from "./pages/Contact";
 import PostListing from "./postListing/PostListing";
 import MyAccount from "./myAccount/MyAccount";
 import MyListings from "./myListings/MyListings";
-import Reviews from "./reviews/Reviews";
 import Messages from "./messages/Messages";
 import AllTransactions from "./transactions/AllTransactions";
 
@@ -50,7 +49,6 @@ function App() {
       <Route path="/post-listing" element={<ProtectedRoute element={<PostListing />} />} />
       <Route path="/my-account" element={<ProtectedRoute element={<MyAccount />} />} />
       <Route path="/my-listings" element={<ProtectedRoute element={<MyListings />} />} />
-      <Route path="/reviews" element={<Reviews />} />
       <Route path="/messages" element={<ProtectedRoute element={<Messages />} />} />
       <Route path="/transactions" element={<ProtectedRoute element={<AllTransactions />} />} />
       <Route path="/how-it-works" element={<HowItWorks />} />

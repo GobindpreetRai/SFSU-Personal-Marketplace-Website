@@ -347,7 +347,6 @@ function Messages() {
       if (res.ok) {
         setReply("");
         await fetchMessages(activeId);
-        await fetchConversations();
       }
     } catch (err) { console.error("[handleSend]", err); }
     finally { setSending(false); }

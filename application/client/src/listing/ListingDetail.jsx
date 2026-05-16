@@ -172,37 +172,15 @@ function formatDate(dateStr) {
 /* ─────────────────────────────────────────────
    Main Component
 ───────────────────────────────────────────── */
-const MOCK_LISTING = {
-  listing_id: "test",
-  title: "Calculus: Early Transcendentals — 9th Edition",
-  price: 45,
-  description: "Used for one semester in MATH 226. All pages intact, minimal highlighting in chapters 1–3 only. No water damage. Great condition for the price — same book goes for $180+ new at the SFSU bookstore.\n\nComes with the access code card (unused, still sealed).",
-  tags: "Textbooks",
-  condition: "Good",
-  status: "Active",
-  created_at: "2026-04-18T10:00:00Z",
-  seller_id: 99,
-  seller_username: "testuser",
-  location: "SFSU Library, 1st Floor — J. Paul Leonard Library",
-};
-
-const MOCK_PHOTOS = [
-  { photo_id: 1, url: "https://images.unsplash.com/photo-1589998059171-988d887df646?w=800&q=80" },
-  { photo_id: 2, url: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=800&q=80" },
-  { photo_id: 3, url: "https://images.unsplash.com/photo-1497633762265-9d179a990aa6?w=800&q=80" },
-];
-
 function ListingDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
 
-  const isMock = id === "test";
-
-  const [listing, setListing]                 = useState(isMock ? MOCK_LISTING : null);
-  const [photos, setPhotos]                   = useState(isMock ? MOCK_PHOTOS : []);
+  const [listing, setListing]                 = useState(null);
+  const [photos, setPhotos]                   = useState([]);
   const [activePhoto, setActivePhoto]         = useState(0);
-  const [loading, setLoading]                 = useState(!isMock);
+  const [loading, setLoading]                 = useState(true);
   const [showReport, setShowReport]           = useState(false);
   const [showMessageForm, setShowMessageForm] = useState(false);
   const [messageText, setMessageText]         = useState("");
@@ -210,7 +188,6 @@ function ListingDetail() {
   const [sendingMessage, setSendingMessage]   = useState(false);
 
   useEffect(() => {
-    if (isMock) return;
     const load = async () => {
       try {
         const [listingRes, photosRes] = await Promise.all([

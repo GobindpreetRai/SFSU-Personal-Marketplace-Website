@@ -1,5 +1,4 @@
 import { useState, useEffect, useRef } from "react";
-import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
@@ -28,38 +27,6 @@ function StatusBadge({ status }) {
   return <span className={`mya-badge mya-badge--${cls}`}>{status}</span>;
 }
 
-function TxMenu({ txId, openId, setOpenId, navigate }) {
-  const btnRef = useRef(null);
-  const [dropPos, setDropPos] = useState({ top: 0, right: 0 });
-
-  useEffect(() => {
-    const close = (e) => {
-      if (!btnRef.current?.contains(e.target) && !e.target.closest("[data-mya-dropdown]")) setOpenId(null);
-    };
-    document.addEventListener("mousedown", close);
-    return () => document.removeEventListener("mousedown", close);
-  }, [setOpenId]);
-
-  const handleOpen = () => {
-    if (openId === txId) { setOpenId(null); return; }
-    const rect = btnRef.current.getBoundingClientRect();
-    setDropPos({ top: rect.bottom + 4, right: window.innerWidth - rect.right });
-    setOpenId(txId);
-  };
-
-  return (
-    <div className="mya-tx-menu-wrap">
-      <button ref={btnRef} className="mya-tx-menu" onClick={handleOpen}>⋮</button>
-      {openId === txId && createPortal(
-        <div data-mya-dropdown className="mya-tx-dropdown" style={{ position: "fixed", top: dropPos.top, right: dropPos.right }}>
-          <button className="mya-tx-drop-item" onClick={() => { setOpenId(null); navigate(`/listings/${txId}`); }}>👁 Item Detail</button>
-          <button className="mya-tx-drop-item mya-tx-drop-item--danger" onClick={() => { setOpenId(null); }}>🚩 Report Issue</button>
-        </div>,
-        document.body
-      )}
-    </div>
-  );
-}
 
 function SellingTipsModal({ onClose }) {
   return (
@@ -81,7 +48,6 @@ function SellingTipsModal({ onClose }) {
 
 /* ── SELLER VIEW ── */
 function SellerView({ navigate, listings, transactions, messageCount }) {
-  const [openMenu, setOpenMenu]           = useState(null);
   const [showTipsModal, setShowTipsModal] = useState(false);
 
   const activeCount = listings.filter((l) => l.status === "Active").length;
@@ -132,7 +98,7 @@ function SellerView({ navigate, listings, transactions, messageCount }) {
               </div>
             ) : (
               <table className="mya-tx-table">
-                <thead><tr><th>Item</th><th>Type</th><th>Price</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+                <thead><tr><th>Item</th><th>Type</th><th>Price</th><th>Date</th><th>Status</th></tr></thead>
                 <tbody>
                   {recentTx.map((tx) => (
                     <tr key={tx.id}>
@@ -151,7 +117,6 @@ function SellerView({ navigate, listings, transactions, messageCount }) {
                       <td className="mya-tx-price">${Number(tx.price).toFixed(2)}</td>
                       <td className="mya-tx-date">{tx.date}</td>
                       <td><StatusBadge status={tx.status} /></td>
-                      <td><TxMenu txId={tx.id} openId={openMenu} setOpenId={setOpenMenu} navigate={navigate} /></td>
                     </tr>
                   ))}
                 </tbody>
@@ -167,7 +132,6 @@ function SellerView({ navigate, listings, transactions, messageCount }) {
 
 /* ── BUYER VIEW ── */
 function BuyerView({ navigate, transactions, messageCount }) {
-  const [openMenu, setOpenMenu] = useState(null);
   const bought = transactions.filter((t) => t.type === "Bought");
 
   return (
@@ -217,7 +181,7 @@ function BuyerView({ navigate, transactions, messageCount }) {
               </div>
             ) : (
               <table className="mya-tx-table">
-                <thead><tr><th>Item</th><th>Seller</th><th>Price</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+                <thead><tr><th>Item</th><th>Seller</th><th>Price</th><th>Date</th><th>Status</th></tr></thead>
                 <tbody>
                   {bought.map((tx) => (
                     <tr key={tx.id}>
@@ -233,7 +197,6 @@ function BuyerView({ navigate, transactions, messageCount }) {
                       <td className="mya-tx-price">${Number(tx.price).toFixed(2)}</td>
                       <td className="mya-tx-date">{tx.date}</td>
                       <td><StatusBadge status={tx.status} /></td>
-                      <td><TxMenu txId={tx.id} openId={openMenu} setOpenId={setOpenMenu} navigate={navigate} /></td>
                     </tr>
                   ))}
                 </tbody>
@@ -415,10 +378,6 @@ function MyAccount() {
                   <div className="mya-info-row">
                     <span className="mya-info-icon">📅</span>
                     <div><p className="mya-info-label">Member Since</p><p className="mya-info-value">{memberSince}</p></div>
-                  </div>
-                  <div className="mya-info-row">
-                    <span className="mya-info-icon">📍</span>
-                    <div><p className="mya-info-label">Location</p><p className="mya-info-value">San Francisco, CA</p></div>
                   </div>
                 </div>
               </div>
