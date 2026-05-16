@@ -28,6 +28,7 @@ function useWebSocket({ userId, onMessage }) {
   const retryRef    = useRef(0);
   const retryTimer  = useRef(null);
   const unmounted   = useRef(false);
+  const connectRef  = useRef(null);
   const [status, setStatus] = useState("connecting"); // connecting | open | closed
 
   const connect = useCallback(() => {
@@ -40,7 +41,6 @@ function useWebSocket({ userId, onMessage }) {
     ws.onopen = () => {
       retryRef.current = 0;
       setStatus("open");
-      // Authenticate this socket with the server
       ws.send(JSON.stringify({ type: "auth", user_id: userId }));
     };
 
@@ -54,21 +54,22 @@ function useWebSocket({ userId, onMessage }) {
     ws.onclose = () => {
       if (unmounted.current) return;
       setStatus("closed");
-      // Exponential back-off: 1s, 2s, 4s, 8s … capped at 30s
       const delay = Math.min(1000 * 2 ** retryRef.current, 30000);
       retryRef.current += 1;
-      retryTimer.current = setTimeout(connect, delay);
+      retryTimer.current = setTimeout(() => connectRef.current?.(), delay);
     };
 
-    ws.onerror = () => ws.close(); // triggers onclose → reconnect
+    ws.onerror = () => ws.close();
   }, [userId, onMessage]);
 
   useEffect(() => {
     if (!userId) return;
+    connectRef.current = connect;
     unmounted.current = false;
-    connect();
+    const initTimer = setTimeout(connect, 0);
     return () => {
       unmounted.current = true;
+      clearTimeout(initTimer);
       clearTimeout(retryTimer.current);
       wsRef.current?.close();
     };
