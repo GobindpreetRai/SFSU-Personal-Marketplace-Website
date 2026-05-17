@@ -43,10 +43,6 @@ async function search(req, res) {
 async function idSearch(req, res){
     const listingId = parseInt(req.params.id, 10);
 
-    if (!req.session || !req.session.userId) {
-    return res.status(401).json({ error: 'Session expired. Please log in again.' });
-}
-
     //If listing ID is null, error message
     if (isNaN(listingId)) {
         return res.status(400).json({ error: 'Invalid listing ID.' });
