@@ -240,7 +240,8 @@ function Messages() {
         // Fetch listing photo concurrently — don't await so messages show immediately
         const activeConv = conversations.find((c) => c.convo_id === convId);
         if (activeConv?.listing_id) {
-          authFetch(`/api/photos/${activeConv.listing_id}`).then(async (photoRes) => {
+          console.log(activeConv);
+          fetch(`/api/photos/${activeConv.listing_id}`).then(async (photoRes) => {
             if (!photoRes.ok) return;
             const photoData = await photoRes.json();
             const first = photoData.photos?.[0];
