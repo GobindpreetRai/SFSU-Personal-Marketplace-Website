@@ -9,7 +9,7 @@ async function uploadPhoto  (req, res) {
 
   if (!req.session || !req.session.userId) {
     return res.status(401).json({ error: 'Session expired. Please log in again.' });
-}
+  }
 
   // Check a file was actually uploaded
   if (!req.file) {
@@ -44,10 +44,6 @@ async function uploadPhoto  (req, res) {
 // Get all photos for a listing
 async function getPhotosByListing (req, res) {
   const listingId = parseInt(req.params.listing_id, 10);
-
-  if (!req.session || !req.session.userId) {
-    return res.status(401).json({ error: 'Session expired. Please log in again.' });
-}
 
   if (isNaN(listingId)) {
     return res.status(400).json({ error: 'Invalid listing ID.' });
