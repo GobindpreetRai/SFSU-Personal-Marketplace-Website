@@ -27,7 +27,7 @@ function Listings() {
   const [loading, setLoading]                       = useState(true);
   const [fetchError, setFetchError]                 = useState(false);
   const [sortBy, setSortBy]                         = useState("default");
-  const [priceRange, setPriceRange]                 = useState(1000);
+  const [priceRange, setPriceRange]                 = useState("all");
   const [selectedCategory, setSelectedCategory]     = useState("All");
   const [selectedConditions, setSelectedConditions] = useState([]);
   const [searchQuery, setSearchQuery]               = useState("");
@@ -84,7 +84,7 @@ function Listings() {
 
   const handleReset = () => {
     setSortBy("default");
-    setPriceRange(1000);
+    setPriceRange("all");
     setSelectedCategory("All");
     setSelectedConditions([]);
     setSearchQuery("");
@@ -95,8 +95,18 @@ function Listings() {
       prev.includes(cond) ? prev.filter((c) => c !== cond) : [...prev, cond]
     );
 
+  const PRICE_RANGES = {
+    "all":      [0, Infinity],
+    "0-10":     [0, 10],
+    "10-100":   [10, 100],
+    "100-500":  [100, 500],
+    "500-1000": [500, 1000],
+    "1000+":    [1000, Infinity],
+  };
+
   let filtered = allListings.filter((item) => {
-    if (priceRange < 1000 && item.price > priceRange) return false;
+    const [min, max] = PRICE_RANGES[priceRange] || [0, Infinity];
+    if (item.price < min || item.price > max) return false;
     if (selectedConditions.length > 0 && !selectedConditions.some((c) => c.toLowerCase() === (item.condition || "").toLowerCase())) return false;
     if (selectedCategory !== "All" && !item.category.toLowerCase().includes(selectedCategory.toLowerCase())) return false;
     if (searchQuery && !item.title.toLowerCase().includes(searchQuery.toLowerCase()) && !(item.description || "").toLowerCase().includes(searchQuery.toLowerCase())) return false;
@@ -146,20 +156,19 @@ function Listings() {
             <div className="gl-filter-divider" />
 
             <div className="gl-filter-group">
-              <p className="gl-filter-label">💰 Max Price</p>
-              <input
-                type="range"
-                min={0}
-                max={1000}
+              <p className="gl-filter-label">💰 Price Range</p>
+              <select
+                className="gl-filter-select"
                 value={priceRange}
-                onChange={(e) => setPriceRange(Number(e.target.value))}
-                className="gl-price-slider"
-              />
-              <div className="gl-price-labels">
-                <span>$0</span>
-                <span className="gl-price-current">${priceRange}{priceRange === 1000 ? "+" : ""}</span>
-                <span>$1000+</span>
-              </div>
+                onChange={(e) => setPriceRange(e.target.value)}
+              >
+                <option value="all">All Prices</option>
+                <option value="0-10">Under $10</option>
+                <option value="10-100">$10 – $100</option>
+                <option value="100-500">$100 – $500</option>
+                <option value="500-1000">$500 – $1,000</option>
+                <option value="1000+">$1,000+</option>
+              </select>
             </div>
 
             <div className="gl-filter-divider" />
