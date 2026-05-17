@@ -52,7 +52,7 @@ function SellerView({ navigate, listings, transactions, messageCount }) {
 
   const activeCount = listings.filter((l) => l.status === "Active").length;
   const soldCount   = listings.filter((l) => l.status === "Sold").length;
-  const recentTx    = transactions.slice(0, 4);
+  const recentTx    = transactions.filter((t) => t.type === "Sold").slice(0, 4);
 
   return (
     <>
