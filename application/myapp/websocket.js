@@ -68,4 +68,16 @@ function broadcastToConvo(convo_id, message) {
   });
 }
 
-module.exports = { init, broadcastToConvo };
+// Broadcast to all clients in a room EXCEPT the specified user
+function broadcastToConvoExcept(convo_id, message, except_user_id) {
+  const room = rooms.get(convo_id);
+  if (!room) return;
+  const data = JSON.stringify(message);
+  room.forEach((ws) => {
+    if (ws.readyState === WebSocket.OPEN && ws.user_id !== except_user_id) {
+      ws.send(data);
+    }
+  });
+}
+
+module.exports = { init, broadcastToConvo, broadcastToConvoExcept };
