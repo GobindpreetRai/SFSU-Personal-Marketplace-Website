@@ -188,6 +188,8 @@ function Messages() {
   const messagesEndRef    = useRef(null);
   const chatContainerRef  = useRef(null);
 
+  const fetchConversationsRef = useRef(null);
+
   const [conversations, setConversations] = useState([]);
   const [activeId, setActiveId]           = useState(null);
   const [messages, setMessages]           = useState([]);
@@ -219,6 +221,7 @@ function Messages() {
     } catch (err) { console.error("[fetchConversations]", err); }
     finally { setLoadingConvos(false); }
   };
+  fetchConversationsRef.current = fetchConversations;
 
   useEffect(() => {
     if (!activeId) return;
@@ -311,7 +314,7 @@ function Messages() {
 
       // Server confirms a conversation list refresh is needed
       case "convo_updated": {
-        fetchConversations();
+        fetchConversationsRef.current?.();
         break;
       }
 
