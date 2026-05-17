@@ -1,5 +1,5 @@
 const messageModel = require('../model/messageModel.js');
-const { broadcastToConvo, broadcastToConvoExcept } = require('../websocket.js');
+const { broadcastToConvo, broadcastToConvoExcept, notifyUser } = require('../websocket.js');
 
 // GET /api/messages/conversations
 // Get all conversations for the logged in user
@@ -116,6 +116,20 @@ async function msg(req, res) {
 
     // Notify the OTHER person's conversation list to update (not the sender — they already have it)
     broadcastToConvoExcept(convo_id, { type: 'convo_updated', convo_id }, author_id);
+
+    // Directly notify the recipient even if they are not in the conversation room (e.g. on another page)
+    const recipient_id = parseInt(seller_id, 10);
+    notifyUser(recipient_id, {
+      type:     'new_message',
+      convo_id,
+      message: {
+        message_id:      result.insertId,
+        author_id,
+        author_username: req.session.username,
+        message_content,
+        created_at:      new Date().toISOString()
+      }
+    });
 
     return res.status(201).json({
       message:    'Message sent successfully.',

@@ -80,4 +80,15 @@ function broadcastToConvoExcept(convo_id, message, except_user_id) {
   });
 }
 
-module.exports = { init, broadcastToConvo, broadcastToConvoExcept };
+// Send directly to all sockets authenticated as a specific user (for notifications)
+function notifyUser(user_id, message) {
+  if (!wss) return;
+  const data = JSON.stringify(message);
+  wss.clients.forEach((ws) => {
+    if (ws.readyState === WebSocket.OPEN && ws.user_id === user_id) {
+      ws.send(data);
+    }
+  });
+}
+
+module.exports = { init, broadcastToConvo, broadcastToConvoExcept, notifyUser };

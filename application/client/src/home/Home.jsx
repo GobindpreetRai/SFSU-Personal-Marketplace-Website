@@ -33,20 +33,29 @@ function Home() {
   useEffect(() => {
     const user = getUser();
     if (!isLoggedIn() || !user?.user_id) return;
-    const fetchUnread = () => {
-      fetch(`/api/messages/conversations?user_id=${user.user_id}`)
-        .then((r) => r.ok ? r.json() : { conversations: [] })
-        .then((data) => {
-          const total = (data.conversations || []).reduce(
-            (sum, c) => sum + (Number(c.unread_count) || 0), 0
-          );
-          setUnreadCount(total);
-        })
-        .catch(() => {});
+
+    // Initial fetch
+    fetch(`/api/messages/conversations?user_id=${user.user_id}`)
+      .then((r) => r.ok ? r.json() : { conversations: [] })
+      .then((data) => {
+        const total = (data.conversations || []).reduce(
+          (sum, c) => sum + (Number(c.unread_count) || 0), 0
+        );
+        setUnreadCount(total);
+      })
+      .catch(() => {});
+
+    // Real-time updates via WebSocket
+    const proto = window.location.protocol === "https:" ? "wss" : "ws";
+    const ws = new WebSocket(`${proto}://${window.location.host}/ws`);
+    ws.onopen = () => ws.send(JSON.stringify({ type: "auth", user_id: user.user_id }));
+    ws.onmessage = (evt) => {
+      try {
+        const data = JSON.parse(evt.data);
+        if (data.type === "new_message") setUnreadCount((c) => c + 1);
+      } catch { /* ignore */ }
     };
-    fetchUnread();
-    const interval = setInterval(fetchUnread, 10000);
-    return () => clearInterval(interval);
+    return () => ws.close();
   }, []);
 
   useEffect(() => {
