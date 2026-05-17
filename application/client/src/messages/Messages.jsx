@@ -189,6 +189,7 @@ function Messages() {
   const chatContainerRef  = useRef(null);
 
   const fetchConversationsRef = useRef(null);
+  const listingPhotoFetchIdRef = useRef(null);
 
   const [conversations, setConversations] = useState([]);
   const [activeId, setActiveId]           = useState(null);
@@ -239,13 +240,16 @@ function Messages() {
         setLoadingMsgs(false);
         // Fetch listing photo concurrently — don't await so messages show immediately
         const activeConv = conversations.find((c) => c.convo_id === convId);
-        if (activeConv?.listing_id) {
-          console.log(activeConv);
-          fetch(`/api/photos/${activeConv.listing_id}`).then(async (photoRes) => {
+        const listingId = activeConv?.listing_id;
+        if (listingId) {
+          listingPhotoFetchIdRef.current = listingId;
+          fetch(`/api/photos/${listingId}`).then(async (photoRes) => {
             if (!photoRes.ok) return;
             const photoData = await photoRes.json();
             const first = photoData.photos?.[0];
-            if (first) setListingPhoto(`/${first.image_file_path}`);
+            if (first && listingPhotoFetchIdRef.current === listingId) {
+              setListingPhoto(`/${first.image_file_path}`);
+            }
           }).catch(() => {});
         }
         return; // skip finally setLoadingMsgs — already done above
