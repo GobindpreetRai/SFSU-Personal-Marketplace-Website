@@ -6,7 +6,7 @@ import { isLoggedIn, goToLogin, getUser } from "../utils/auth";
 import { useEffect, useState, useRef } from "react";
 import "./MyListings.css";
 
-const STATUSES    = ["Active", "Draft", "Pending", "Sold"];
+const STATUSES    = ["Pending", "Sold"];
 const CATEGORIES  = ["Textbooks","Dorm Furniture","Electronics","Daily Needs","Bicycles","Clothing","Sports & Outdoors","Musical Instruments","Study & Office","Appliances"];
 const MEETUP_LOCATIONS = [
   "J. Paul Leonard Library — Main Entrance",
@@ -158,27 +158,27 @@ function EditListingModal({ item, onClose, onSaved }) {
     }
   };
 
-  const handleSave = async () => {
+  const isDraft = item.status === "Pending";
+
+  const handleSave = async (submitForReview = false) => {
     setSaving(true);
     setError("");
     try {
-      // Delete photos marked for removal
       await Promise.all(
         [...pendingDeletes].map((photoId) =>
           fetch(`/api/photos/${photoId}`, { method: "DELETE" })
         )
       );
-      // Save listing fields (once backend is ready)
       const res = await fetch(`/api/listings/${item.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, listing_id: item.id }),
+        body: JSON.stringify({ ...form, listing_id: item.id, status: "Pending" }),
       });
       if (!res.ok) throw new Error();
-      onSaved(item.id, form);
+      onSaved(item.id, form, submitForReview);
       onClose();
     } catch {
-      setError("Could not save changes — backend update endpoint not ready yet.");
+      setError("Could not save changes.");
     } finally {
       setSaving(false);
     }
@@ -203,6 +203,11 @@ function EditListingModal({ item, onClose, onSaved }) {
 
         {/* Body */}
         <div className="myl-ed-body">
+          {isDraft && (
+            <div className="myl-ed-draft-notice">
+              📝 This listing is a draft. Complete all fields and click <strong>Submit for Review</strong> when ready.
+            </div>
+          )}
           {error && <p className="myl-ed-error">{error}</p>}
 
           <div className="myl-ed-field">
@@ -290,9 +295,20 @@ function EditListingModal({ item, onClose, onSaved }) {
         {/* Actions */}
         <div className="myl-ed-actions">
           <button className="myl-ed-btn-cancel" onClick={onClose}>Cancel</button>
-          <button className="myl-ed-btn-save" onClick={handleSave} disabled={saving}>
-            {saving ? "Saving…" : "Save Changes"}
-          </button>
+          {isDraft ? (
+            <>
+              <button className="myl-ed-btn-save myl-ed-btn-save--secondary" onClick={() => handleSave(false)} disabled={saving}>
+                {saving ? "Saving…" : "Save Draft"}
+              </button>
+              <button className="myl-ed-btn-submit" onClick={() => handleSave(true)} disabled={saving}>
+                {saving ? "Submitting…" : "Submit for Review →"}
+              </button>
+            </>
+          ) : (
+            <button className="myl-ed-btn-save" onClick={() => handleSave(false)} disabled={saving}>
+              {saving ? "Saving…" : "Save Changes"}
+            </button>
+          )}
         </div>
 
       </div>
