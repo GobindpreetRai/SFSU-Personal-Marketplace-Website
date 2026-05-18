@@ -84,7 +84,7 @@ async function createListing(req, res) {
       price,
       condition,
       location,
-      status: 'Active'
+      status: 'Pending'
     });
   } catch (err) {
     console.error('[createListing]', err);
