@@ -28,12 +28,16 @@ function Navbar() {
     });
   }, [location.pathname]);
 
-  // Fetch unread count on route change (also resets after visiting /messages)
+  // Clear badge only when the user visits /messages
   useEffect(() => {
-    if (!loggedIn || !userId || location.pathname === "/messages") {
+    if (location.pathname === "/messages") {
       startTransition(() => setUnreadCount(0));
-      return;
     }
+  }, [location.pathname]);
+
+  // Fetch initial unread count once on login, then keep via WebSocket
+  useEffect(() => {
+    if (!loggedIn || !userId) return;
     fetch(`/api/messages/conversations?user_id=${userId}`)
       .then((r) => r.ok ? r.json() : { conversations: [] })
       .then((data) => {
@@ -42,13 +46,12 @@ function Navbar() {
         );
         startTransition(() => setUnreadCount(total));
       })
-      .catch(() => startTransition(() => setUnreadCount(0)));
-  }, [location.pathname, loggedIn, userId]);
+      .catch(() => {});
+  }, [loggedIn, userId]);
 
-  // Real-time unread badge: open a WebSocket while away from /messages so
-  // incoming messages increment the count without a page navigation.
+  // Real-time: increment badge on new message from any page except /messages
   useEffect(() => {
-    if (!loggedIn || !userId || location.pathname === "/messages") return;
+    if (!loggedIn || !userId) return;
 
     const proto = window.location.protocol === "https:" ? "wss" : "ws";
     const ws = new WebSocket(`${proto}://${window.location.host}/ws`);
@@ -58,14 +61,14 @@ function Navbar() {
     ws.onmessage = (evt) => {
       try {
         const data = JSON.parse(evt.data);
-        if (data.type === "new_message") {
+        if (data.type === "new_message" && location.pathname !== "/messages") {
           startTransition(() => setUnreadCount((c) => c + 1));
         }
-      } catch { /* ignore malformed frames */ }
+      } catch { /* ignore */ }
     };
 
     return () => ws.close();
-  }, [loggedIn, userId, location.pathname]);
+  }, [loggedIn, userId]);
 
 
   useEffect(() => {
