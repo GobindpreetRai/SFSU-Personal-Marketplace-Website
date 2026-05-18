@@ -168,10 +168,10 @@ function EditListingModal({ item, onClose, onSaved }) {
       const res = await fetch(`/api/listings/${item.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, listing_id: item.id }),
+        body: JSON.stringify({ ...form, listing_id: item.id, status: "Pending" }),
       });
       if (!res.ok) throw new Error();
-      onSaved(item.id, form, submitForReview);
+      onSaved(item.id, form);
       onClose();
     } catch {
       setError("Could not save changes.");
@@ -578,15 +578,16 @@ function MyListings() {
 
   /* Edit listing saved */
   const handleEditSaved = (id, updatedFields) => {
-    setListings((prev) => prev.map((l) => l.id === id ? {
-      ...l,
-      title:     updatedFields.title     || l.title,
-      category:  updatedFields.tags      || l.category,
-      price:     Number(updatedFields.price) || l.price,
-      condition: updatedFields.condition || l.condition,
-    } : l));
-    setEditTarget(null);
-  };
+  setListings((prev) => prev.map((l) => l.id === id ? {
+    ...l,
+    title:     updatedFields.title     || l.title,
+    category:  updatedFields.tags      || l.category,
+    price:     Number(updatedFields.price) || l.price,
+    condition: updatedFields.condition || l.condition,
+    status:    "Pending",
+  } : l));
+  setEditTarget(null);
+};
 
   /* Plain status change (non-Sold) */
   const handleSaveStatus = async (id, newStatus) => {
