@@ -68,17 +68,9 @@ async function createListing(req, res) {
     return res.status(401).json({ error: 'Session expired. Please log in again.' });
 }
 
-<<<<<<< HEAD
   const finalStatus = status === 'Draft' ? 'Draft' : 'Active';
 
   if (finalStatus !== 'Draft' && (!seller_id || !title || !description || price === undefined || price === null || price === "" || !condition || !location)) {
-=======
-  // Use 'Pending' for drafts until DB ENUM is updated to include 'Draft'
-  const isDraft    = status === 'Draft';
-  const finalStatus = isDraft ? 'Pending' : 'Active';
-
-  if (!isDraft && (!seller_id || !title || !description || price === undefined || price === null || price === "" || !condition || !location)) {
->>>>>>> 7faab96914987ba50def780bab6202db94825896
     return res.status(400).json({ error: 'seller_id, title, description, price, and condition are required.' });
   }
 
@@ -105,11 +97,7 @@ async function createListing(req, res) {
 async function updateStatus(req, res) {
   const listingId = parseInt(req.params.id, 10);
   const { status } = req.body;
-<<<<<<< HEAD
   const allowed = ['Active', 'Sold', 'Pending', 'Draft'];
-=======
-  const allowed = ['Sold', 'Pending'];
->>>>>>> 7faab96914987ba50def780bab6202db94825896
 
   if (!req.session || !req.session.userId) {
     return res.status(401).json({ error: 'Session expired. Please log in again.' });
@@ -187,16 +175,8 @@ async function updateListing(req, res) {
     return res.status(401).json({ error: 'Session expired. Please log in again.' });
   }
 
-<<<<<<< HEAD
   const allowedStatuses = ['Active', 'Sold', 'Pending', 'Draft'];
   const finalStatus = allowedStatuses.includes(status) ? status : 'Active';
-=======
-  // Map 'Draft' → 'Pending' until DB ENUM includes 'Draft'
-  const statusMap     = { Draft: 'Pending' };
-  const mappedStatus  = statusMap[status] || status;
-  const allowedStatuses = ['Active', 'Sold', 'Pending'];
-  const finalStatus = allowedStatuses.includes(mappedStatus) ? mappedStatus : 'Active';
->>>>>>> 7faab96914987ba50def780bab6202db94825896
 
   try {
     await listingModel.updateListing(listing_id, title, tags, condition, price, description, location, finalStatus);
