@@ -1,7 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
-import Navbar from "../components/Navbar";
-import Footer from "../components/Footer";
 import { isLoggedIn, goToLogin, getUser } from "../utils/auth";
 import "./PostListing.css";
 
@@ -620,7 +618,6 @@ function PostListing() {
 
   return (
     <div className="pl-page">
-      <Navbar />
       {showGuidelines && <GuidelinesModal onClose={() => setShowGuidelines(false)} />}
       <div className="pl-topbar">
         <button className="pl-nav-back" onClick={() => navigate(-1)}>
@@ -662,7 +659,6 @@ function PostListing() {
           />
         )}
       </div>
-      <Footer />
     </div>
   );
 }

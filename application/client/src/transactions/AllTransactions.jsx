@@ -1,7 +1,5 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import Navbar from "../components/Navbar";
-import Footer from "../components/Footer";
 import { isLoggedIn, goToLogin, getUser } from "../utils/auth";
 import "./AllTransactions.css";
 
@@ -45,7 +43,6 @@ function AllTransactions() {
 
   return (
     <div className="atx-page">
-      <Navbar />
       <div className="atx-body">
 
         <div className="atx-topbar">
@@ -131,7 +128,6 @@ function AllTransactions() {
         </div>
 
       </div>
-      <Footer />
     </div>
   );
 }

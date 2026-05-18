@@ -1,7 +1,5 @@
 import { useNavigate } from "react-router-dom";
 import "./About.css";
-import Navbar from "../components/Navbar";
-import Footer from "../components/Footer";
 import sofiene from "./sofiene-photo.jpg";
 import Bruce from "./Bruce-Photo.jpg";
 import Jason from "./Jason-photo.jpeg";
@@ -25,7 +23,6 @@ function About() {
 
   return (
     <div className="about-container">
-      <Navbar />
 
       <div className="page-back-row">
         <button className="go-back-btn" onClick={() => navigate("/")}>← Back</button>
@@ -70,7 +67,6 @@ function About() {
 
       </div>
 
-      <Footer />
     </div>
   );
 }

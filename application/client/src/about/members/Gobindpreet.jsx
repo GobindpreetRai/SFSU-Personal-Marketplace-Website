@@ -1,7 +1,5 @@
 import { useNavigate } from "react-router-dom";
 import "./member.css";
-import Navbar from "../../components/Navbar";
-import Footer from "../../components/Footer";
 import gobindpreetPhoto from "../gobindpreet-photo.png";
 
 function Gobindpreet() {
@@ -9,7 +7,6 @@ function Gobindpreet() {
 
   return (
     <div className="member-page">
-      <Navbar />
       <div className="member-body">
         <button className="member-back-btn" onClick={() => navigate("/about")}>
           ← Back to About
@@ -33,7 +30,6 @@ function Gobindpreet() {
           </div>
         </div>
       </div>
-      <Footer />
     </div>
   );
 }

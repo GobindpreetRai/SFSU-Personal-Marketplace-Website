@@ -1,5 +1,7 @@
-import { Routes, Route, Navigate, useLocation, useNavigate } from "react-router-dom";
+import { Routes, Route, Navigate, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useEffect } from "react";
+import Navbar from "./components/Navbar";
+import Footer from "./components/Footer";
 import { isLoggedIn, verifySession } from "./utils/auth";
 import Home from "./home/Home";
 import About from "./about/About";
@@ -24,6 +26,16 @@ import Elton from "./about/members/Elton.jsx";
 import Gobindpreet from "./about/members/Gobindpreet.jsx";
 import Tayjon from "./about/members/Tayjon.jsx";
 
+function Layout() {
+  return (
+    <>
+      <Navbar />
+      <Outlet />
+      <Footer />
+    </>
+  );
+}
+
 function ProtectedRoute({ element }) {
   const navigate = useNavigate();
   const location = useLocation();
@@ -39,29 +51,31 @@ function ProtectedRoute({ element }) {
 function App() {
   return (
     <Routes>
-      <Route path="/" element={<Home />} />
-      <Route path="/about" element={<About />} />
-      <Route path="/listings" element={<Listings />} />
-      <Route path="/listings/:id" element={<ListingDetail />} />
-      <Route path="/login" element={<Login />} />
-      <Route path="/register" element={<Register />} />
+      <Route element={<Layout />}>
+        <Route path="/" element={<Home />} />
+        <Route path="/about" element={<About />} />
+        <Route path="/listings" element={<Listings />} />
+        <Route path="/listings/:id" element={<ListingDetail />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
 
-      <Route path="/post-listing" element={<ProtectedRoute element={<PostListing />} />} />
-      <Route path="/my-account" element={<ProtectedRoute element={<MyAccount />} />} />
-      <Route path="/my-listings" element={<ProtectedRoute element={<MyListings />} />} />
-      <Route path="/messages" element={<ProtectedRoute element={<Messages />} />} />
-      <Route path="/transactions" element={<ProtectedRoute element={<AllTransactions />} />} />
-      <Route path="/how-it-works" element={<HowItWorks />} />
-      <Route path="/support" element={<Support />} />
-      <Route path="/contact" element={<Contact />} />
+        <Route path="/post-listing" element={<ProtectedRoute element={<PostListing />} />} />
+        <Route path="/my-account" element={<ProtectedRoute element={<MyAccount />} />} />
+        <Route path="/my-listings" element={<ProtectedRoute element={<MyListings />} />} />
+        <Route path="/messages" element={<ProtectedRoute element={<Messages />} />} />
+        <Route path="/transactions" element={<ProtectedRoute element={<AllTransactions />} />} />
+        <Route path="/how-it-works" element={<HowItWorks />} />
+        <Route path="/support" element={<Support />} />
+        <Route path="/contact" element={<Contact />} />
 
-      <Route path="/sofiene" element={<Sofiene />} />
-      <Route path="/bruce" element={<Bruce />} />
-      <Route path="/jason" element={<Jason />} />
-      <Route path="/valentine" element={<Valentine />} />
-      <Route path="/elton" element={<Elton />} />
-      <Route path="/gobindpreet" element={<Gobindpreet />} />
-      <Route path="/tayjon" element={<Tayjon />} />
+        <Route path="/sofiene" element={<Sofiene />} />
+        <Route path="/bruce" element={<Bruce />} />
+        <Route path="/jason" element={<Jason />} />
+        <Route path="/valentine" element={<Valentine />} />
+        <Route path="/elton" element={<Elton />} />
+        <Route path="/gobindpreet" element={<Gobindpreet />} />
+        <Route path="/tayjon" element={<Tayjon />} />
+      </Route>
     </Routes>
   );
 }

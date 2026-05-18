@@ -3,8 +3,6 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { isLoggedIn, goToLogin, getUser } from "../utils/auth";
 
 import "./Home.css";
-import Navbar from "../components/Navbar";
-import Footer from "../components/Footer";
 import sfsuCampus from "./sfsuPic.png";
 
 const homeCategories = [
@@ -164,7 +162,6 @@ function Home() {
 
   return (
     <div className="home-container">
-      <Navbar />
 
       <div className="home-main">
 
@@ -360,7 +357,6 @@ function Home() {
 
       </div>
 
-      <Footer />
     </div>
   );
 }

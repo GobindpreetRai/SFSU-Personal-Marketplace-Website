@@ -1,8 +1,6 @@
 import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { setUser } from "../utils/auth";
-import Navbar from "../components/Navbar";
-import Footer from "../components/Footer";
 import "./Login.css";
 
 function ForgotPasswordModal({ onClose }) {
@@ -129,7 +127,6 @@ function Login() {
 
   return (
     <div className="login-page">
-      <Navbar />
 
       {showForgot && <ForgotPasswordModal onClose={() => setShowForgot(false)} />}
 
@@ -196,7 +193,6 @@ function Login() {
         </div>
       </div>
 
-      <Footer />
     </div>
   );
 }

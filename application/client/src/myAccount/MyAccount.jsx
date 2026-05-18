@@ -1,7 +1,5 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import Navbar from "../components/Navbar";
-import Footer from "../components/Footer";
 import { getUser, setUser, isLoggedIn, goToLogin } from "../utils/auth";
 import "./MyAccount.css";
 
@@ -314,7 +312,6 @@ function MyAccount() {
 
   return (
     <div className="mya-page">
-      <Navbar />
 
       {/* Edit Profile Modal */}
       {showModal && (
@@ -425,7 +422,6 @@ function MyAccount() {
 
       </div>
 
-      <Footer />
     </div>
   );
 }

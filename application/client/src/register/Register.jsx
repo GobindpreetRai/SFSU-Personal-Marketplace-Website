@@ -1,7 +1,5 @@
 import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import Navbar from "../components/Navbar";
-import Footer from "../components/Footer";
 import "./Register.css";
 
 function Register() {
@@ -64,7 +62,6 @@ function Register() {
 
   return (
     <div className="register-page">
-      <Navbar />
 
       <div className="page-back-row">
         <button className="go-back-btn" onClick={() => navigate(-1)}>← Back</button>
@@ -148,7 +145,6 @@ function Register() {
         </div>
       </div>
 
-      <Footer />
     </div>
   );
 }

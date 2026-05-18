@@ -1,8 +1,6 @@
 import { useEffect, useState } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import "./Listings.css";
-import Navbar from "../components/Navbar";
-import Footer from "../components/Footer";
 
 const CATEGORIES = [
   "All",
@@ -124,7 +122,6 @@ function Listings() {
 
   return (
     <div className="gl-page">
-      <Navbar />
 
       <div className="gl-wrapper">
 
@@ -288,7 +285,6 @@ function Listings() {
         </div>
       </div>
 
-      <Footer />
     </div>
   );
 }

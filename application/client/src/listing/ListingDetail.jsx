@@ -1,8 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { isLoggedIn, goToLogin, authFetch, getUser } from "../utils/auth";
-import Navbar from "../components/Navbar";
-import Footer from "../components/Footer";
 import "./ListingDetail.css";
 
 /* ─── Report reasons ─── */
@@ -217,10 +215,10 @@ function ListingDetail() {
   }, [id]);
 
   if (loading) return (
-    <div className="ld-page"><Navbar /><div className="ld-loading">Loading…</div><Footer /></div>
+    <div className="ld-page"><div className="ld-loading">Loading…</div></div>
   );
   if (!listing) return (
-    <div className="ld-page"><Navbar /><div className="ld-loading">Listing not found.</div><Footer /></div>
+    <div className="ld-page"><div className="ld-loading">Listing not found.</div></div>
   );
 
   const resolvePhoto = (p) => p.url || (p.image_file_path ? `/${p.image_file_path}` : null);
@@ -269,7 +267,6 @@ function ListingDetail() {
 
   return (
     <div className="ld-page">
-      <Navbar />
       {showReport && <ReportModal listingId={id} sellerId={listing?.seller_id} onClose={() => setShowReport(false)} />}
 
       <div className="ld-wrapper">
@@ -446,7 +443,6 @@ function ListingDetail() {
 
       </div>
 
-      <Footer />
     </div>
   );
 }

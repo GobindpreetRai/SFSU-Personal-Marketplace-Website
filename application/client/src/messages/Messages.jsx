@@ -1,7 +1,5 @@
 import { useEffect, useLayoutEffect, useState, useRef, useCallback } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import Navbar from "../components/Navbar";
-import Footer from "../components/Footer";
 import { isLoggedIn, goToLogin, getUser, authFetch } from "../utils/auth";
 import "./Messages.css";
 
@@ -382,7 +380,6 @@ function Messages() {
 
   return (
     <div className="msg-page">
-      <Navbar />
 
       {showReport && activeConv && (
         <ReportUserModal
@@ -395,24 +392,13 @@ function Messages() {
 
       <div className="msg-body">
 
-        {/* ── Page Header ── */}
-        <div className="msg-page-header">
-          <button className="msg-back-btn" onClick={() => navigate(-1)}>‹ Back</button>
-          <h1 className="msg-title">Messages</h1>
-          <button
-            className="msg-add-btn"
-            onClick={() => navigate("/post-listing", { replace: location.pathname === "/post-listing" })}
-          >
-            + Add a Listing
-          </button>
-        </div>
-
         {/* ── Two-column layout ── */}
         <div className="msg-layout">
 
           {/* ── Left: Conversation List ── */}
           <aside className="msg-sidebar">
             <div className="msg-sidebar-top">
+              <button className="msg-back-btn" onClick={() => navigate(-1)}>‹ Back</button>
               <input
                 className="msg-search"
                 placeholder="Search messages…"
@@ -584,7 +570,6 @@ function Messages() {
         </div>
 
       </div>
-      <Footer />
     </div>
   );
 }

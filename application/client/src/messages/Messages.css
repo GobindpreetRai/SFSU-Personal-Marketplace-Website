@@ -46,15 +46,6 @@
   overflow: hidden;
 }
 
-/* ── Page Header ── */
-.msg-page-header {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 0.75rem;
-  flex-shrink: 0;
-}
-
 .msg-back-btn {
   all: unset;
   cursor: pointer;
@@ -69,25 +60,10 @@
   padding: 0.38rem 0.9rem;
   border-radius: 9px;
   white-space: nowrap;
-  flex-shrink: 0;
+  align-self: flex-start;
   transition: background 0.15s, border-color 0.15s;
 }
 .msg-back-btn:hover { background: #ede9fe; border-color: #a78bfa; }
-
-.msg-title { font-size: 1.4rem; font-weight: 800; color: #111; margin: 0; flex: 1; }
-
-.msg-add-btn {
-  all: unset;
-  cursor: pointer;
-  background: #f0b429;
-  color: #1a1a1a;
-  font-size: 0.88rem;
-  font-weight: 700;
-  padding: 0.55rem 1.3rem;
-  border-radius: 9px;
-  transition: background 0.2s;
-}
-.msg-add-btn:hover { background: #e0a520; }
 
 /* ── Two-column layout ── */
 .msg-layout {
@@ -622,7 +598,6 @@
 
 @media (max-width: 640px) {
   .msg-body   { padding: 0.5rem 0.75rem 0.5rem; gap: 0.4rem; }
-  .msg-title  { font-size: 1.15rem; }
   .msg-layout {
     grid-template-columns: 1fr;
     height: auto;
@@ -630,7 +605,6 @@
   }
   .msg-sidebar { height: 220px; min-height: unset; }
   .msg-chat    { height: 420px; min-height: unset; }
-  .msg-page-header { gap: 0.5rem; }
   .msg-footer-bar { gap: 0.3rem; }
 }
 

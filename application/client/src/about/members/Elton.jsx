@@ -1,7 +1,5 @@
 import { useNavigate } from "react-router-dom";
 import "./member.css";
-import Navbar from "../../components/Navbar";
-import Footer from "../../components/Footer";
 import EltonPic from "../Elton-photo.jpg";
 
 function Elton() {
@@ -9,7 +7,6 @@ function Elton() {
 
   return (
     <div className="member-page">
-      <Navbar />
       <div className="member-body">
         <button className="member-back-btn" onClick={() => navigate("/about")}>
           ← Back to About
@@ -32,7 +29,6 @@ function Elton() {
           </div>
         </div>
       </div>
-      <Footer />
     </div>
   );
 }

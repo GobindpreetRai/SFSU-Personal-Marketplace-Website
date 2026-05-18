@@ -1,7 +1,5 @@
 import { useNavigate } from "react-router-dom";
 import "./member.css";
-import Navbar from "../../components/Navbar";
-import Footer from "../../components/Footer";
 import JasonPic from "../Jason-photo.jpeg";
 
 function Jason() {
@@ -9,7 +7,6 @@ function Jason() {
 
   return (
     <div className="member-page">
-      <Navbar />
       <div className="member-body">
         <button className="member-back-btn" onClick={() => navigate("/about")}>
           ← Back to About
@@ -34,7 +31,6 @@ function Jason() {
           </div>
         </div>
       </div>
-      <Footer />
     </div>
   );
 }

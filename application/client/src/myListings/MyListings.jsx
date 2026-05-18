@@ -1,7 +1,5 @@
 import { useNavigate } from "react-router-dom";
 import { createPortal } from "react-dom";
-import Navbar from "../components/Navbar";
-import Footer from "../components/Footer";
 import { isLoggedIn, goToLogin, getUser } from "../utils/auth";
 import { useEffect, useState, useRef } from "react";
 import "./MyListings.css";
@@ -643,7 +641,6 @@ function MyListings() {
 
   return (
     <div className="myl-page">
-      <Navbar />
 
       {deleteTarget && (
         <DeleteModal
@@ -746,7 +743,6 @@ function MyListings() {
         </div>
 
       </div>
-      <Footer />
     </div>
   );
 }

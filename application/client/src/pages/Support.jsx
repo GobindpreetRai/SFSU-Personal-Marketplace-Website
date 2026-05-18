@@ -1,6 +1,4 @@
 import { useNavigate } from "react-router-dom";
-import Navbar from "../components/Navbar";
-import Footer from "../components/Footer";
 import "./SimplePage.css";
 
 function Support() {
@@ -8,7 +6,6 @@ function Support() {
 
   return (
     <div className="simple-page">
-      <Navbar />
 
       <div className="page-back-row">
         <button className="go-back-btn" onClick={() => navigate(-1)}>← Back</button>
@@ -71,7 +68,6 @@ function Support() {
         </div>
       </div>
 
-      <Footer />
     </div>
   );
 }
