@@ -38,10 +38,10 @@
   width: 100%;
   max-width: 1400px;
   margin: 0 auto;
-  padding: 1.5rem 2rem 1rem;
+  padding: 0.75rem 1.5rem 0.5rem;
   display: flex;
   flex-direction: column;
-  gap: 1.2rem;
+  gap: 0.6rem;
   box-sizing: border-box;
   overflow: hidden;
 }
@@ -49,8 +49,10 @@
 /* ── Page Header ── */
 .msg-page-header {
   display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.75rem;
+  flex-shrink: 0;
 }
 
 .msg-back-btn {
@@ -66,19 +68,13 @@
   border: 1.5px solid #c4b5fd;
   padding: 0.38rem 0.9rem;
   border-radius: 9px;
-  width: fit-content;
+  white-space: nowrap;
+  flex-shrink: 0;
   transition: background 0.15s, border-color 0.15s;
 }
 .msg-back-btn:hover { background: #ede9fe; border-color: #a78bfa; }
 
-.msg-header-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.msg-title    { font-size: 1.7rem; font-weight: 800; color: #111; margin: 0; }
-.msg-subtitle { font-size: 0.88rem; color: #777; margin: 0.2rem 0 0; }
+.msg-title { font-size: 1.4rem; font-weight: 800; color: #111; margin: 0; flex: 1; }
 
 .msg-add-btn {
   all: unset;
@@ -243,7 +239,7 @@
   display: flex;
   align-items: center;
   gap: 0.85rem;
-  padding: 1rem 1.4rem;
+  padding: 0.7rem 1.2rem;
   border-bottom: 1px solid #f0f0f5;
   flex-shrink: 0;
 }
@@ -302,7 +298,7 @@
   display: flex;
   align-items: center;
   gap: 0.85rem;
-  padding: 0.75rem 1.4rem;
+  padding: 0.5rem 1.2rem;
   background: #f8f8ff;
   border-bottom: 1px solid #eeeef5;
   flex-shrink: 0;
@@ -413,7 +409,7 @@
   display: flex;
   align-items: flex-end;
   gap: 0.65rem;
-  padding: 1rem 1.4rem;
+  padding: 0.65rem 1.2rem;
   border-top: 1px solid #f0f0f5;
   flex-shrink: 0;
 }
@@ -443,7 +439,7 @@
   background: #f8f8ff;
   transition: border-color 0.2s, background 0.2s;
   resize: none;
-  height: 72px;
+  height: 56px;
   overflow-y: auto;
   line-height: 1.4;
   box-sizing: border-box;
@@ -624,19 +620,20 @@
 }
 
 @media (max-width: 640px) {
-  .msg-body   { padding: 1rem 1rem 2.5rem; }
+  .msg-body   { padding: 0.5rem 0.75rem 0.5rem; gap: 0.4rem; }
+  .msg-title  { font-size: 1.15rem; }
   .msg-layout {
     grid-template-columns: 1fr;
     height: auto;
     min-height: unset;
   }
-  .msg-sidebar { height: 240px; min-height: unset; }
+  .msg-sidebar { height: 220px; min-height: unset; }
   .msg-chat    { height: 420px; min-height: unset; }
-  .msg-header-row { flex-wrap: wrap; gap: 0.6rem; }
+  .msg-page-header { gap: 0.5rem; }
   .msg-footer-bar { gap: 0.3rem; }
 }
 
 @media (max-width: 400px) {
-  .msg-sidebar { height: 200px; }
+  .msg-sidebar { height: 180px; }
   .msg-chat    { height: 360px; }
 }

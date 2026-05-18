@@ -41,11 +41,11 @@ async function idQuery(listingId) {
     );
 }
 
- async function createListing(seller_id, title, description, tags, price, condition, location){
+ async function createListing(seller_id, title, description, tags, price, condition, location, status = 'Active'){
      return pool.query(
        `INSERT INTO listings (seller_id, title, description, tags, price, status, \`condition\`, location)
-        VALUES (?, ?, ?, ?, ?, 'Pending', ?, ?)`,
-        [seller_id, title, description, tags, price, condition, location]
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        [seller_id, title, description, tags, price, status, condition, location]
      );
  }
 
@@ -63,10 +63,10 @@ async function deleteById(listingId) {
     );
 }
 
-async function updateListing(listing_id, title, tags, condition, price, description, location) {
-    pool.query(
-    'UPDATE listings SET title = ?, tags = ?, \`condition\` = ?, price = ?, description = ?, location = ? WHERE listing_id = ?',
-    [title, tags, condition, price, description, location, listing_id]
+async function updateListing(listing_id, title, tags, condition, price, description, location, status) {
+    return pool.query(
+    'UPDATE listings SET title = ?, tags = ?, \`condition\` = ?, price = ?, description = ?, location = ?, status = ? WHERE listing_id = ?',
+    [title, tags, condition, price, description, location, status, listing_id]
     );
 }
 

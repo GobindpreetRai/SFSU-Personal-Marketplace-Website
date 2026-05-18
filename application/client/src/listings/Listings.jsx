@@ -127,14 +127,12 @@ function Listings() {
       <Navbar />
 
       <div className="gl-wrapper">
-        <div className="gl-topbar">
-          <button className="gl-back-btn" onClick={() => navigate(-1)}>‹ Back</button>
-        </div>
 
         <div className="gl-layout">
 
           {/* ── LEFT: Filter Sidebar ── */}
           <aside className="gl-sidebar">
+            <button className="gl-back-btn" onClick={() => navigate(-1)}>‹ Back</button>
             <div className="gl-filter-hdr">
               <span className="gl-filter-hdr-title">Filter Products</span>
               <button className="gl-reset-btn" onClick={handleReset}>Reset</button>

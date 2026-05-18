@@ -146,6 +146,7 @@
 .myl-badge--active  { background: #dcfce7; color: #16a34a; }
 .myl-badge--sold    { background: #e0e7ff; color: #4338ca; }
 .myl-badge--pending { background: #fff7ed; color: #ea580c; }
+.myl-badge--draft   { background: #f3f4f6; color: #6b7280; }
 
 /* ── Item menu dropdown ── */
 .myl-menu-wrap {

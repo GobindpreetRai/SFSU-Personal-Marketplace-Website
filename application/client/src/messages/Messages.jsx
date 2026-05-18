@@ -398,18 +398,13 @@ function Messages() {
         {/* ── Page Header ── */}
         <div className="msg-page-header">
           <button className="msg-back-btn" onClick={() => navigate(-1)}>‹ Back</button>
-          <div className="msg-header-row">
-            <div>
-              <h1 className="msg-title">Messages</h1>
-              <p className="msg-subtitle">Connect with buyers and sellers.</p>
-            </div>
-            <button
-              className="msg-add-btn"
-              onClick={() => navigate("/post-listing", { replace: location.pathname === "/post-listing" })}
-            >
-              + Add a Listing
-            </button>
-          </div>
+          <h1 className="msg-title">Messages</h1>
+          <button
+            className="msg-add-btn"
+            onClick={() => navigate("/post-listing", { replace: location.pathname === "/post-listing" })}
+          >
+            + Add a Listing
+          </button>
         </div>
 
         {/* ── Two-column layout ── */}

@@ -61,19 +61,21 @@ async function idSearch(req, res){
   }
 }
 
-async function createListing(req, res) { 
-  const { seller_id, title, description, tags, price, condition, location } = req.body;
+async function createListing(req, res) {
+  const { seller_id, title, description, tags, price, condition, location, status } = req.body;
 
   if (!req.session || !req.session.userId) {
     return res.status(401).json({ error: 'Session expired. Please log in again.' });
 }
 
-  if (!seller_id || !title || !description || price === undefined || price === null || price === "" || !condition || !location) {
+  const finalStatus = status === 'Draft' ? 'Draft' : 'Active';
+
+  if (finalStatus !== 'Draft' && (!seller_id || !title || !description || price === undefined || price === null || price === "" || !condition || !location)) {
     return res.status(400).json({ error: 'seller_id, title, description, price, and condition are required.' });
   }
 
   try {
-    const [result] = await listingModel.createListing(seller_id, title, description, tags, price, condition,location);
+    const [result] = await listingModel.createListing(seller_id, title, description, tags, price, condition, location, finalStatus);
     return res.status(201).json({
       message: 'Listing created successfully.',
       listing_id: result.insertId,
@@ -84,7 +86,7 @@ async function createListing(req, res) {
       price,
       condition,
       location,
-      status: 'Pending'
+      status: finalStatus
     });
   } catch (err) {
     console.error('[createListing]', err);
@@ -95,7 +97,7 @@ async function createListing(req, res) {
 async function updateStatus(req, res) {
   const listingId = parseInt(req.params.id, 10);
   const { status } = req.body;
-  const allowed = ['Active', 'Sold', 'Pending'];
+  const allowed = ['Active', 'Sold', 'Pending', 'Draft'];
 
   if (!req.session || !req.session.userId) {
     return res.status(401).json({ error: 'Session expired. Please log in again.' });
@@ -167,17 +169,22 @@ async function deleteListing(req, res) {
 }
 
 async function updateListing(req, res) {
-  const {seller_id, listing_id, title, tags, condition, price, description,location} = req.body; 
+  const { seller_id, listing_id, title, tags, condition, price, description, location, status } = req.body;
 
   if (!req.session || !req.session.userId) {
     return res.status(401).json({ error: 'Session expired. Please log in again.' });
   }
 
-  await listingModel.updateListing(listing_id,title,tags,condition,price,description,location);
-  return res.status(200).json({
-    message: 'Listing updated'
-  });
+  const allowedStatuses = ['Active', 'Sold', 'Pending', 'Draft'];
+  const finalStatus = allowedStatuses.includes(status) ? status : 'Active';
 
+  try {
+    await listingModel.updateListing(listing_id, title, tags, condition, price, description, location, finalStatus);
+    return res.status(200).json({ message: 'Listing updated', status: finalStatus });
+  } catch (err) {
+    console.error('[updateListing]', err);
+    return res.status(500).json({ error: 'Server error. Please try again later.' });
+  }
 }
 
 module.exports = { 
