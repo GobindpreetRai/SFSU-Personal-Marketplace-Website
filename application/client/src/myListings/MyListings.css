@@ -727,44 +727,6 @@
 .myl-ed-btn-save:hover { box-shadow: 0 6px 20px rgba(99,102,241,0.5); }
 .myl-ed-btn-save:disabled { opacity: 0.6; cursor: not-allowed; }
 
-<<<<<<< HEAD
-=======
-.myl-ed-btn-save--secondary {
-  background: #f3f4f6;
-  color: #374151;
-  box-shadow: none;
-}
-.myl-ed-btn-save--secondary:hover { background: #e5e7eb; box-shadow: none; }
-
-.myl-ed-btn-submit {
-  all: unset;
-  cursor: pointer;
-  flex: 2;
-  text-align: center;
-  padding: 0.8rem 1rem;
-  border-radius: 12px;
-  background: linear-gradient(135deg, #f0b429, #e0a520);
-  color: #1a1a1a;
-  font-size: 0.93rem;
-  font-weight: 700;
-  box-shadow: 0 4px 14px rgba(240,180,41,0.4);
-  transition: box-shadow 0.2s, opacity 0.15s;
-}
-.myl-ed-btn-submit:hover { box-shadow: 0 6px 20px rgba(240,180,41,0.6); }
-.myl-ed-btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
-
-.myl-ed-draft-notice {
-  background: #fffbeb;
-  border: 1.5px solid #fcd34d;
-  border-radius: 10px;
-  padding: 0.65rem 1rem;
-  font-size: 0.83rem;
-  color: #92400e;
-  line-height: 1.5;
-  margin-bottom: 0.5rem;
-}
-
->>>>>>> 7faab96914987ba50def780bab6202db94825896
 /* ── Report Issue Modal (legacy, kept for reference) ── */
 .myl-modal-save-btn--danger { background: #dc2626; }
 .myl-modal-save-btn--danger:hover { background: #b91c1c; }

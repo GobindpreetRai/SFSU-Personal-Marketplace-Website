@@ -6,11 +6,7 @@ import { isLoggedIn, goToLogin, getUser } from "../utils/auth";
 import { useEffect, useState, useRef } from "react";
 import "./MyListings.css";
 
-<<<<<<< HEAD
 const STATUSES    = ["Active", "Draft", "Pending", "Sold"];
-=======
-const STATUSES    = ["Pending", "Sold"];
->>>>>>> 7faab96914987ba50def780bab6202db94825896
 const CATEGORIES  = ["Textbooks","Dorm Furniture","Electronics","Daily Needs","Bicycles","Clothing","Sports & Outdoors","Musical Instruments","Study & Office","Appliances"];
 const MEETUP_LOCATIONS = [
   "J. Paul Leonard Library — Main Entrance",
@@ -162,13 +158,7 @@ function EditListingModal({ item, onClose, onSaved }) {
     }
   };
 
-<<<<<<< HEAD
   const handleSave = async () => {
-=======
-  const isDraft = item.status === "Pending";
-
-  const handleSave = async (submitForReview = false) => {
->>>>>>> 7faab96914987ba50def780bab6202db94825896
     setSaving(true);
     setError("");
     try {
@@ -180,11 +170,7 @@ function EditListingModal({ item, onClose, onSaved }) {
       const res = await fetch(`/api/listings/${item.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-<<<<<<< HEAD
         body: JSON.stringify({ ...form, listing_id: item.id }),
-=======
-        body: JSON.stringify({ ...form, listing_id: item.id, status: "Pending" }),
->>>>>>> 7faab96914987ba50def780bab6202db94825896
       });
       if (!res.ok) throw new Error();
       onSaved(item.id, form, submitForReview);
@@ -215,7 +201,6 @@ function EditListingModal({ item, onClose, onSaved }) {
 
         {/* Body */}
         <div className="myl-ed-body">
-<<<<<<< HEAD
           {error && <p className="myl-ed-error">{error}</p>}
 
           <div className="myl-ed-field">
@@ -233,30 +218,6 @@ function EditListingModal({ item, onClose, onSaved }) {
               <label className="myl-ed-label">Price <span className="myl-ed-label-hint">US$</span></label>
               <input className="myl-ed-input myl-ed-input--nospinner" type="number" min="0" step="0.01" value={form.price} onChange={(e) => setForm((f) => ({ ...f, price: e.target.value }))} />
             </div>
-=======
-          {isDraft && (
-            <div className="myl-ed-draft-notice">
-              📝 This listing is a draft. Complete all fields and click <strong>Submit for Review</strong> when ready.
-            </div>
-          )}
-          {error && <p className="myl-ed-error">{error}</p>}
-
-          <div className="myl-ed-field">
-            <label className="myl-ed-label">Title</label>
-            <input className="myl-ed-input" value={form.title} onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))} />
-          </div>
-
-          <div className="myl-ed-field">
-            <label className="myl-ed-label">Description</label>
-            <textarea className="myl-ed-textarea" value={form.description} onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))} rows={4} />
-          </div>
-
-          <div className="myl-ed-row">
-            <div className="myl-ed-field">
-              <label className="myl-ed-label">Price <span className="myl-ed-label-hint">US$</span></label>
-              <input className="myl-ed-input myl-ed-input--nospinner" type="number" min="0" step="0.01" value={form.price} onChange={(e) => setForm((f) => ({ ...f, price: e.target.value }))} />
-            </div>
->>>>>>> 7faab96914987ba50def780bab6202db94825896
             <div className="myl-ed-field">
               <label className="myl-ed-label">Condition</label>
               <select className="myl-ed-select" value={form.condition} onChange={(e) => setForm((f) => ({ ...f, condition: e.target.value }))}>
@@ -272,7 +233,6 @@ function EditListingModal({ item, onClose, onSaved }) {
               {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
             </select>
           </div>
-<<<<<<< HEAD
 
           <div className="myl-ed-field">
             <label className="myl-ed-label">Meetup Location</label>
@@ -333,79 +293,6 @@ function EditListingModal({ item, onClose, onSaved }) {
           </button>
         </div>
 
-=======
-
-          <div className="myl-ed-field">
-            <label className="myl-ed-label">Meetup Location</label>
-            <select className="myl-ed-select" value={form.location} onChange={(e) => setForm((f) => ({ ...f, location: e.target.value }))}>
-              {MEETUP_LOCATIONS.map((l) => <option key={l} value={l}>{l}</option>)}
-            </select>
-            <span className="myl-ed-field-hint">🛡 All meetup spots are safe, public locations on campus.</span>
-          </div>
-
-          {/* Photos */}
-          <div className="myl-ed-field">
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/jpeg,image/jpg,image/png,image/webp"
-              style={{ display: "none" }}
-              onChange={handleAddPhoto}
-            />
-            <div className="myl-ed-photos-header">
-              <label className="myl-ed-label">Photos</label>
-              <button
-                className="myl-ed-add-photo-btn"
-                onClick={() => fileInputRef.current?.click()}
-                disabled={uploading}
-              >
-                {uploading ? "Uploading…" : "+ Add Photos"}
-              </button>
-            </div>
-            {uploadError && <p className="myl-ed-error">{uploadError}</p>}
-            {loading ? (
-              <p className="myl-ed-hint">Loading photos…</p>
-            ) : photos.length === 0 ? (
-              <div className="myl-ed-upload-zone" onClick={() => fileInputRef.current?.click()} style={{ cursor: "pointer" }}>
-                <span className="myl-ed-upload-icon">🖼️</span>
-                <p className="myl-ed-upload-text">No photos yet. Click to add one.</p>
-              </div>
-            ) : (
-              <div className="myl-ed-photos-grid">
-                {photos.map((p) => (
-                  <div key={p.photo_id} className={`myl-ed-photo-wrap${pendingDeletes.has(p.photo_id) ? " myl-ed-photo-wrap--deleted" : ""}`}>
-                    <img src={`/${p.image_file_path}`} alt="" className="myl-ed-photo-thumb" />
-                    {pendingDeletes.has(p.photo_id)
-                      ? <button className="myl-ed-photo-undo" onClick={() => setPendingDeletes((prev) => { const s = new Set(prev); s.delete(p.photo_id); return s; })} title="Undo">↩</button>
-                      : <button className="myl-ed-photo-delete" onClick={() => markDelete(p)} title="Remove photo">✕</button>
-                    }
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Actions */}
-        <div className="myl-ed-actions">
-          <button className="myl-ed-btn-cancel" onClick={onClose}>Cancel</button>
-          {isDraft ? (
-            <>
-              <button className="myl-ed-btn-save myl-ed-btn-save--secondary" onClick={() => handleSave(false)} disabled={saving}>
-                {saving ? "Saving…" : "Save Draft"}
-              </button>
-              <button className="myl-ed-btn-submit" onClick={() => handleSave(true)} disabled={saving}>
-                {saving ? "Submitting…" : "Submit for Review →"}
-              </button>
-            </>
-          ) : (
-            <button className="myl-ed-btn-save" onClick={() => handleSave(false)} disabled={saving}>
-              {saving ? "Saving…" : "Save Changes"}
-            </button>
-          )}
-        </div>
-
->>>>>>> 7faab96914987ba50def780bab6202db94825896
       </div>
     </div>
   );
