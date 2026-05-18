@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useState, useRef, useCallback } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { isLoggedIn, goToLogin, getUser, authFetch } from "../utils/auth";
 import { getPerConvo } from "../utils/unreadStore";
 import "./Messages.css";
@@ -182,7 +182,6 @@ function ReportUserModal({ reportedUserId, reportedUsername, listingId, onClose 
 
 function Messages() {
   const navigate  = useNavigate();
-  const location  = useLocation();
   const user      = getUser();
   const messagesEndRef    = useRef(null);
   const chatContainerRef  = useRef(null);
