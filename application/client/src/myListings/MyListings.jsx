@@ -420,46 +420,7 @@ function SoldToModal({ item, currentUserId, onClose, onConfirm }) {
   );
 }
 
-/* ── Change Status Modal ── */
-function ChangeStatusModal({ item, onClose, onSave, onSoldSelected }) {
-  const [selected, setSelected] = useState(item.status);
-  const handleSave = () => {
-    if (selected === "Sold") {
-      onSoldSelected(item);
-    } else {
-      onSave(item.id, selected);
-    }
-  };
-  return (
-    <div className="myl-modal-overlay" onClick={onClose}>
-      <div className="myl-modal" onClick={(e) => e.stopPropagation()}>
-        <div className="myl-modal-header">
-          <h3 className="myl-modal-title">Change Status</h3>
-          <button className="myl-modal-close" onClick={onClose}>✕</button>
-        </div>
-        <p className="myl-modal-desc">Update the status for <strong>{item.title}</strong>:</p>
-        <div className="myl-status-options">
-          {STATUSES.map((s) => (
-            <label key={s} className={`myl-status-option ${selected === s ? "myl-status-option--active" : ""}`}>
-              <input
-                type="radio"
-                name="status"
-                value={s}
-                checked={selected === s}
-                onChange={() => setSelected(s)}
-              />
-              <StatusBadge status={s} />
-            </label>
-          ))}
-        </div>
-        <div className="myl-modal-actions">
-          <button className="myl-modal-save-btn" onClick={handleSave}>Save</button>
-          <button className="myl-modal-cancel-btn" onClick={onClose}>Cancel</button>
-        </div>
-      </div>
-    </div>
-  );
-}
+
 
 function ItemMenu({ item, openId, setOpenId, onChangeStatus, onEdit, onDelete, navigate }) {
   const btnRef = useRef(null);
@@ -506,8 +467,8 @@ function ItemMenu({ item, openId, setOpenId, onChangeStatus, onEdit, onDelete, n
             className="myl-drop-item"
             onClick={() => { setOpenId(null); onChangeStatus(item); }}
           >
-            🔄 Change Status
-          </button>
+              💰 Mark as Sold
+            </button>
           <button
             className="myl-drop-item myl-drop-item--danger"
             onClick={() => { setOpenId(null); onDelete(item); }}
@@ -526,7 +487,6 @@ function MyListings() {
   const [listings, setListings]         = useState([]);
   const [loading, setLoading]           = useState(true);
   const [openMenu, setOpenMenu]         = useState(null);
-  const [statusTarget, setStatusTarget] = useState(null);
   const [soldTarget, setSoldTarget]     = useState(null);
   const [editTarget, setEditTarget]     = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
@@ -659,15 +619,6 @@ function MyListings() {
         />
       )}
 
-      {statusTarget && (
-        <ChangeStatusModal
-          item={statusTarget}
-          onClose={() => setStatusTarget(null)}
-          onSave={handleSaveStatus}
-          onSoldSelected={handleSoldSelected}
-        />
-      )}
-
       {soldTarget && (
         <SoldToModal
           item={soldTarget}
@@ -730,7 +681,7 @@ function MyListings() {
                       item={item}
                       openId={openMenu}
                       setOpenId={setOpenMenu}
-                      onChangeStatus={setStatusTarget}
+                      onChangeStatus={setSoldTarget}
                       onEdit={setEditTarget}
                       onDelete={setDeleteTarget}
                       navigate={navigate}
