@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useState, useRef, useCallback } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { isLoggedIn, goToLogin, getUser, authFetch } from "../utils/auth";
+import { getPerConvo } from "../utils/unreadStore";
 import "./Messages.css";
 
 /* ─────────────────────────────────────────
@@ -213,7 +214,11 @@ function Messages() {
       const res = await authFetch(`/api/messages/conversations?user_id=${user.user_id}`);
       if (res.ok) {
         const data = await res.json();
-        const convos = data.conversations || [];
+        const perConvo = getPerConvo();
+        const convos = (data.conversations || []).map((c) => ({
+          ...c,
+          unread_count: perConvo[c.convo_id] || 0,
+        }));
         setConversations(convos);
         if (convos.length > 0 && !activeIdRef.current) setActiveId(convos[0].convo_id);
       }
@@ -423,10 +428,14 @@ function Messages() {
                     key={c.convo_id}
                     className={`msg-convo-item${c.convo_id === activeId ? " msg-convo-item--active" : ""}`}
                     onClick={() => {
+                      const unread = Number(c.unread_count) || 0;
                       setActiveId(c.convo_id);
                       setConversations((prev) =>
                         prev.map((x) => x.convo_id === c.convo_id ? { ...x, unread_count: 0 } : x)
                       );
+                      if (unread > 0) {
+                        window.dispatchEvent(new CustomEvent("conversationRead", { detail: { convoId: c.convo_id, count: unread } }));
+                      }
                     }}
                   >
                     <div className="msg-convo-avatar" style={{ background: avatarColor(otherUserId(c)) }}>

@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect, startTransition } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { isLoggedIn, getUser, clearUser, goToLogin } from "../utils/auth";
+import { incrementConvo, clearConvo, resetTotal } from "../utils/unreadStore";
 import "./Navbar.css";
 
 function Navbar() {
@@ -28,25 +29,22 @@ function Navbar() {
     });
   }, [location.pathname]);
 
-  // Clear badge only when the user visits /messages
+  // Clear badge when a conversation is opened in Messages page
   useEffect(() => {
-    if (location.pathname === "/messages") {
-      startTransition(() => setUnreadCount(0));
-    }
-  }, [location.pathname]);
+    const handler = (e) => {
+      const { convoId, count } = e.detail || {};
+      clearConvo(convoId, Number(count) || 0);
+      startTransition(() => setUnreadCount((c) => Math.max(0, c - (Number(count) || 0))));
+    };
+    window.addEventListener("conversationRead", handler);
+    return () => window.removeEventListener("conversationRead", handler);
+  }, []);
 
-  // Fetch initial unread count once on login, then keep via WebSocket
+  // No initial fetch needed — unread count is tracked purely via WebSocket
   useEffect(() => {
     if (!loggedIn || !userId) return;
-    fetch(`/api/messages/conversations?user_id=${userId}`)
-      .then((r) => r.ok ? r.json() : { conversations: [] })
-      .then((data) => {
-        const total = (data.conversations || []).reduce(
-          (sum, c) => sum + (Number(c.unread_count) || 0), 0
-        );
-        startTransition(() => setUnreadCount(total));
-      })
-      .catch(() => {});
+    resetTotal(0);
+    startTransition(() => setUnreadCount(0));
   }, [loggedIn, userId]);
 
   // Real-time: increment badge on new message from any page except /messages
@@ -62,6 +60,7 @@ function Navbar() {
       try {
         const data = JSON.parse(evt.data);
         if (data.type === "new_message" && location.pathname !== "/messages") {
+          incrementConvo(data.convo_id);
           startTransition(() => setUnreadCount((c) => c + 1));
         }
       } catch { /* ignore */ }

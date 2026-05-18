@@ -27,12 +27,16 @@ import Gobindpreet from "./about/members/Gobindpreet.jsx";
 import Tayjon from "./about/members/Tayjon.jsx";
 
 function Layout() {
+  const location = useLocation();
+  const hideFooter = location.pathname === "/messages";
   return (
-    <>
+    <div style={{ display: "flex", flexDirection: "column", minHeight: "100vh" }}>
       <Navbar />
-      <Outlet />
-      <Footer />
-    </>
+      <div style={{ flex: 1, display: "flex", flexDirection: "column", minHeight: 0 }}>
+        <Outlet />
+      </div>
+      {!hideFooter && <Footer />}
+    </div>
   );
 }
 
