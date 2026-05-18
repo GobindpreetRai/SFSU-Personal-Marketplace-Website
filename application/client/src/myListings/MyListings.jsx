@@ -6,7 +6,7 @@ import { isLoggedIn, goToLogin, getUser } from "../utils/auth";
 import { useEffect, useState, useRef } from "react";
 import "./MyListings.css";
 
-const STATUSES    = ["Active", "Sold", "Pending"];
+const STATUSES    = ["Active", "Draft", "Pending", "Sold"];
 const CATEGORIES  = ["Textbooks","Dorm Furniture","Electronics","Daily Needs","Bicycles","Clothing","Sports & Outdoors","Musical Instruments","Study & Office","Appliances"];
 const MEETUP_LOCATIONS = [
   "J. Paul Leonard Library — Main Entrance",
@@ -18,7 +18,7 @@ const MEETUP_LOCATIONS = [
 
 
 function StatusBadge({ status }) {
-  const cls = status === "Active" ? "active" : status === "Sold" ? "sold" : "pending";
+  const cls = status === "Active" ? "active" : status === "Sold" ? "sold" : status === "Draft" ? "draft" : "pending";
   return <span className={`myl-badge myl-badge--${cls}`}>{status}</span>;
 }
 

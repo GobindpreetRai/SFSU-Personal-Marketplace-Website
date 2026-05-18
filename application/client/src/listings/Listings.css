@@ -15,19 +15,9 @@
   width: 100%;
   max-width: 1280px;
   margin: 0 auto;
-  padding: 1rem 1.5rem 3rem;
+  padding: 1.5rem 1.5rem 3rem;
   box-sizing: border-box;
   flex: 1;
-}
-
-/* ── Back button row — sticky just below navbar ── */
-.gl-topbar {
-  position: sticky;
-  top: 64px;
-  z-index: 50;
-  background: #f0f1f7;
-  padding: 0.6rem 0;
-  margin-bottom: 0.75rem;
 }
 
 .gl-back-btn {
@@ -44,6 +34,10 @@
   padding: 0.38rem 0.9rem;
   border-radius: 9px;
   transition: background 0.15s, border-color 0.15s;
+  margin-bottom: 1rem;
+  width: 100%;
+  box-sizing: border-box;
+  justify-content: center;
 }
 .gl-back-btn:hover { background: #ede9fe; border-color: #a78bfa; }
 
@@ -73,8 +67,8 @@
   flex-direction: column;
   gap: 0;
   position: sticky;
-  top: calc(64px + 3.5rem);
-  max-height: calc(100vh - 64px - 3.5rem - 1rem);
+  top: calc(64px + 1rem);
+  max-height: calc(100vh - 64px - 2rem);
   overflow-y: auto;
   height: fit-content;
   flex-shrink: 0;
