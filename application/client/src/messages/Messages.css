@@ -354,6 +354,12 @@
   display: flex;
   flex-direction: column;
   gap: 0.8rem;
+  justify-content: flex-end;
+}
+
+/* When messages overflow (many msgs), allow normal top-to-bottom scroll */
+.msg-chat-messages > * {
+  flex-shrink: 0;
 }
 
 /* Hint text when no conversation selected */
