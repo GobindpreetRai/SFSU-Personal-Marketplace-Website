@@ -201,6 +201,12 @@ function Messages() {
   const [sending, setSending]             = useState(false);
   const [showReport, setShowReport]       = useState(false);
 
+  // Lock page scroll while Messages is open
+  useEffect(() => {
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = ""; };
+  }, []);
+
   useEffect(() => {
     if (!isLoggedIn()) { goToLogin(navigate, "/messages"); return; }
     fetchConversations();
