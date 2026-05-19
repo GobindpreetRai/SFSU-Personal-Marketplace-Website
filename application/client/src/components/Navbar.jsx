@@ -14,6 +14,8 @@ function Navbar() {
   const searchRef = useRef(null);
   const avatarRef = useRef(null);
   const menuRef   = useRef(null);
+  const pathnameRef = useRef(location.pathname);
+  useEffect(() => { pathnameRef.current = location.pathname; }, [location.pathname]);
 
   const loggedIn = isLoggedIn();
   const user     = getUser();
@@ -47,6 +49,14 @@ function Navbar() {
     startTransition(() => setUnreadCount(0));
   }, [loggedIn, userId]);
 
+  // Reset unread count when navigating to Messages
+  useEffect(() => {
+  if (location.pathname === "/messages") {
+    resetTotal(0);
+    startTransition(() => setUnreadCount(0));
+  }
+}, [location.pathname]);
+
   // Real-time: increment badge on new message from any page except /messages
   useEffect(() => {
     if (!loggedIn || !userId) return;
@@ -59,7 +69,7 @@ function Navbar() {
     ws.onmessage = (evt) => {
       try {
         const data = JSON.parse(evt.data);
-        if (data.type === "new_message" && location.pathname !== "/messages") {
+        if (data.type === "new_message" && pathnameRef.current !== "/messages") {
           incrementConvo(data.convo_id);
           startTransition(() => setUnreadCount((c) => c + 1));
         }
