@@ -614,38 +614,45 @@
 }
 
 /* ── Fix page scroll — only messages area should scroll ── */
-html, body, #root {
+.msg-page {
   height: 100%;
   overflow: hidden;
-}
-
-.msg-page {
-  height: 100vh;
-  overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
 
 .msg-body {
-  height: calc(100vh - 120px); /* account for navbar + footer */
+  flex: 1;
+  min-height: 0;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
 
 .msg-layout {
-  height: 100%;
+  flex: 1;
+  min-height: 0;
   overflow: hidden;
 }
 
 .msg-sidebar {
-  height: 100%;
+  min-height: 0;
   overflow: hidden;
 }
 
+.msg-convo-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
 .msg-chat {
-  height: 100%;
+  min-height: 0;
   overflow: hidden;
 }
 
 .msg-chat-messages {
   flex: 1;
-  overflow-y: auto;
   min-height: 0;
+  overflow-y: auto;
 }
