@@ -49,14 +49,6 @@ function Navbar() {
     startTransition(() => setUnreadCount(0));
   }, [loggedIn, userId]);
 
-  // Reset unread count when navigating to Messages
-  useEffect(() => {
-  if (location.pathname === "/messages") {
-    resetTotal(0);
-    startTransition(() => setUnreadCount(0));
-  }
-}, [location.pathname]);
-
   // Real-time: increment badge on new message from any page except /messages
   useEffect(() => {
     if (!loggedIn || !userId) return;
