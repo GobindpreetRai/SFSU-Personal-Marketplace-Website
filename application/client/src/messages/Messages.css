@@ -612,3 +612,40 @@
   .msg-sidebar { height: 180px; }
   .msg-chat    { height: 360px; }
 }
+
+/* ── Fix page scroll — only messages area should scroll ── */
+html, body, #root {
+  height: 100%;
+  overflow: hidden;
+}
+
+.msg-page {
+  height: 100vh;
+  overflow: hidden;
+}
+
+.msg-body {
+  height: calc(100vh - 120px); /* account for navbar + footer */
+  overflow: hidden;
+}
+
+.msg-layout {
+  height: 100%;
+  overflow: hidden;
+}
+
+.msg-sidebar {
+  height: 100%;
+  overflow: hidden;
+}
+
+.msg-chat {
+  height: 100%;
+  overflow: hidden;
+}
+
+.msg-chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  min-height: 0;
+}
