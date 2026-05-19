@@ -28,14 +28,20 @@ import Tayjon from "./about/members/Tayjon.jsx";
 
 function Layout() {
   const location = useLocation();
-  const hideFooter = location.pathname === "/messages";
+  const isMessages = location.pathname === "/messages";
   return (
-    <div style={{ display: "flex", flexDirection: "column", minHeight: "100vh" }}>
+    <div style={{
+      display: "flex",
+      flexDirection: "column",
+      height: isMessages ? "100vh" : "auto",
+      minHeight: isMessages ? "unset" : "100vh",
+      overflow: isMessages ? "hidden" : "visible",
+    }}>
       <Navbar />
-      <div style={{ flex: 1, display: "flex", flexDirection: "column", minHeight: 0 }}>
+      <div style={{ flex: 1, display: "flex", flexDirection: "column", minHeight: 0, overflow: "hidden" }}>
         <Outlet />
       </div>
-      {!hideFooter && <Footer />}
+      {!isMessages && <Footer />}
     </div>
   );
 }
